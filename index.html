@@ -2136,6 +2136,11 @@ html.ui-modern[data-theme="dark"] .pl-tabs button.on{background:var(--grad);bord
 .pl-riskc{color:var(--danger);font-weight:700;}
 @media (min-width:1280px){ .pl-grid.pl-fcg{grid-template-columns:minmax(0,52fr) minmax(0,48fr);} }
 .pl-fcg .pl-sl{min-width:96px;}
+.pl-ords{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:auto;padding:2px;}
+.pl-ord{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--border);border-radius:9px;background:var(--panel-2);font-size:12.5px;cursor:pointer;}
+.pl-ord.on{border-color:var(--primary-2);box-shadow:inset 0 0 0 1px var(--primary-2);}
+.pl-kpi.pl-kpi2{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+.pl-kpi.pl-kpi2 .value{font-size:22px;white-space:nowrap;}
 </style>
 </head>
 <body>
@@ -22127,6 +22132,7 @@ function hTbl(hd,rows){
 
 /* ---------- CHANGELOG (নতুনটা সবসময় সবার উপরে) ---------- */
 const CHANGELOG=[
+  {v:"20.03",d:"2026-11-30",t:"মাসিক Budget এ RM / PM ক্রয় — Factory ও Head Office", li:["মাসিক Budget পাতায় নতুন ঘর “২. RM / PM ক্রয়” — এই বিক্রির পণ্য বানাতে Factory আর Head Office এর কত কিনতে হবে","Order Requirement থেকে এই মাসের Order বাছুন → “Order থেকে নিচে বসান” চাপলে পণ্যভিত্তিক RM / PM হিসাব থেকে Factory RM, Factory PM, HO RM, HO PM বসে যায় — পরে হাতে বদলানো যায়; Order ছাড়া হাতেও বসানো যায়","পুরো হিসাবে: বিক্রি − Factory ক্রয় − Head Office ক্রয় − Factory খরচ − Head Office খরচ = বাকি থাকে, প্রতিটা বিক্রির কত %; আগের মাসের আসল ক্রয় পাশে","উপরের কার্ড: আশা করা বিক্রি · RM / PM ক্রয় · খরচ (Factory + HO) · বাকি থাকে","Print / PDF ও Excel এ ক্রয়ের ভাগ (2A) আর কোন Order থেকে নেওয়া — ইংরেজিতে","Print এ শূন্য সংখ্যা “-0” দেখাত — ঠিক করা হয়েছে"]},
   {v:"20.02",d:"2026-11-30",t:"মাসিক Budget আলাদা পাতা", li:["Budget মাস শুরুর আগে, P&L মাস শেষে — তাই “খরচ বনাম বিক্রি” এখন বাম মেনুতে আলাদা পাতা <b>🎯 মাসিক Budget</b> (P&L এর ঠিক উপরে)","Budget পাতা থেকেই নতুন মাস তৈরি করা যায় — P&L না খুলেই","একই মাস দুই পাতায়: উপরের “এই মাসের P&L →” / “এই মাসের Budget →” বোতামে এক পাতা থেকে অন্য পাতায়","মাসিক লাভ-ক্ষতি (P&L) পাতা আগের মতো একা — কোনো ট্যাব নেই","মাস মুছলে সতর্কতা: সেই মাসের Budget আর P&L দুটোই মুছবে (Recycle Bin থেকে ফেরত আনা যায়)"]},
   {v:"20.01",d:"2026-11-30",t:"নতুন ট্যাব: খরচ বনাম বিক্রি (Factory + Head Office)", li:["মাসিক P&L পাতায় আলাদা ট্যাব <b>🎯 খরচ বনাম বিক্রি</b> — আগের P&L ট্যাব হুবহু আগের মতো","মাস শুরুর আগে Section ধরে আশা করা বিক্রি, Factory Budget আর Head Office Budget বসালে পুরো হিসাব: খরচ বিক্রির কত %, আর খরচ বাদে কত থাকে","সবুজ / লাল বার্তায় সরাসরি উত্তর: আগের মাসের আসল হারের তুলনায় খরচ কম যাচ্ছে না বেশি, কত টাকা","খরচ দল ধরে: লোকজন, জ্বালানি, মেরামত ও যন্ত্রপাতি, ভাড়া, অফিস ও অন্যান্য, Head Office — দল বদলানো যায়","প্রতিটা খাতে আগের মাসের আসল খরচ পাশে; যে খাত আগের মাসের চেয়ে কম ধরা — ঝুঁকির তালিকায়, মোট কত বাড়তে পারে","কাঁচামাল (RM / PM) আনুমানিক দিলে আনুমানিক লাভ; মাস শেষে আসল সংখ্যা থাকলে পাশে আসল কলামও","Print / PDF (হিসাব + Summary + খাত ধরে Annexure) আর Excel — ইংরেজিতে"]},
   {v:"20.00",d:"2026-11-30",t:"Dark Mode এ লেখা ঝকঝকে", li:["Dark Mode এ লেখা ঝাপসা লাগছিল — Menu, পপআপ, খোঁজার তালিকার পেছনের blur সরানো হয়েছে (Windows এর Chrome এ blur এর উপরের লেখা নরম দেখায়)","প্যানেল ও পপআপ এখন প্রায় নিরেট — পেছনের নকশা লেখার নিচে দেখা যায় না","লেখা, হালকা লেখা, Menu ও ছকের শিরোনামের রং আরও উজ্জ্বল — পড়তে সহজ","Glass চেহারা (রঙিন আলো, কাচের কিনারা) আগের মতোই আছে"]},
@@ -24973,6 +24979,7 @@ const HELP=[
        'ঘরে <b>=200000+300000</b> লিখলে যোগফল বসে, আবার ঘরে ঢুকলে সূত্রটা দেখা যায়।',
        '↑ ↓ ← → Tab Enter দিয়ে ঘর থেকে ঘরে যাওয়া যায়। লিখলে শুধু মোট আর ডান দিকের হিসাব বদলায় — পাতা নড়ে না।',
        '<b>🔒 Lock</b>: মাস শেষ হলে Lock করুন, আর কেউ বদলাতে পারবে না। Print, PDF আর Excel ইংরেজিতে।',
+       'মাসিক Budget এ <b>RM / PM ক্রয়</b>: Order Requirement এর Order বেছে “Order থেকে নিচে বসান” চাপলে Factory আর Head Office এর ক্রয় নিজে থেকে বসে।',
        'বাম মেনুর <b>🎯 মাসিক Budget</b> পাতা: মাস শুরুর আগে আশা করা বিক্রি, Factory আর Head Office এর Budget বসালে দেখায় খরচ বিক্রির কত %, আগের মাসের আসল হারের চেয়ে কম না বেশি, দল ধরে খরচ আর ঝুঁকির খাত (আগের মাসের চেয়ে কম ধরা)।'])
 },
 {id:'production', title:'Production ও Variance ⭐', tags:'production উৎপাদন variance ভ্যারিয়েন্স yield usage price tally actual আসল standard requisition রিকুইজিশন',
@@ -25153,6 +25160,7 @@ const HELP=[
 
 /* ---------- User Guide engine ---------- */
 const CHANGELOG_EN=[
+  {v:"20.03",d:"2026-11-30",t:"RM / PM purchases in the Monthly Budget — factory and head office", li:["New section “RM / PM Purchase” on the Monthly Budget page — how much the factory and head office must buy to make this month's sales","Pick this month's orders from Order Requirement and press “Fill from orders” — factory RM, factory PM, HO RM and HO PM come from the product-wise RM / PM calculation and can be edited; they can also be entered by hand","The scenario shows Sales − factory purchase − head office purchase − factory expenses − head office expenses = remaining, each as % of sales, with last month's actual purchases alongside","Top cards: expected sales · RM / PM purchase · expenses (factory + HO) · remaining","Print / PDF and Excel include the purchase section (2A) and the orders used — in English","Zero values printed as “-0” — fixed"]},
   {v:"20.02",d:"2026-11-30",t:"Monthly Budget as its own page", li:["Budget comes before the month and P&L after it — Expenses vs Sales is now its own left-menu page <b>Monthly Budget</b>, just above P&L","A new month can be created from the Budget page without opening P&L","The same month on both pages: “This month's P&L →” / “This month's Budget →” buttons switch between them","The Monthly P&L page is on its own again — no tabs","Deleting a month warns that both its budget and P&L are removed (restorable from the Recycle Bin)"]},
   {v:"20.01",d:"2026-11-30",t:"New tab: Expenses vs Sales (factory + head office)", li:["Separate tab <b>Expenses vs Sales</b> on the Monthly P&L page — the existing P&L tab is unchanged","Before the month: enter expected sales by section, the factory budget and the head office budget to see expenses as % of sales and what remains","A green / red verdict: are expenses lower or higher than last month's actual rate, and by how much","Expenses by group: manpower, energy, repair & machinery, rent, admin & others, head office — groups can be changed","Last month's actual next to each head; heads budgeted below last month are listed as risks with the possible increase","Optional material estimate gives an estimated result; actual columns appear once the month's actuals are entered","Print / PDF (scenario, summary and annexure by head) and Excel — in English"]},
   {v:"20.00",d:"2026-11-30",t:"Crisp text in dark mode", li:["Text looked blurry in dark mode — the blur behind the menu, popups and pickers is removed (Chrome on Windows softens text over a blur)","Panels and popups are now nearly solid — the background pattern no longer shows under text","Brighter text, secondary text, menu and table headings — easier to read","The glass look (colour glows, glass edges) is kept"]},
@@ -28769,7 +28777,7 @@ function plTx(path,v,ro,ph){ return '<input class="pl-tx" data-p="'+path+'" valu
 function plDelBtn(list,id,ro){ return ro?'':'<button class="pl-x" title="মুছুন" tabindex="-1" onclick="plDelLine(\''+list+'\',\''+id+'\')">&#10005;</button>'; }
 /* v20.02 — Budget আলাদা পাতা (মাস শুরুর আগে), P&L আলাদা পাতা (মাস শেষে) — একই মাসের রেকর্ড দুই পাতায় */
 function renderPnlPage(){ PL_TAB='pl'; return plPageHTML(); }
-function renderPbudPage(){ PL_TAB='fc'; return plPageHTML(); }
+function renderPbudPage(){ PL_TAB='fc'; PL_OSC={}; return plPageHTML(); }
 function plPageHTML(){
   const r=plCur(), L=plSorted(), ro=plRO(r), isB=PL_TAB==='fc';
   let h='<div class="page-toolbar pl-tb"><div class="pl-tbin">'+
@@ -29032,7 +29040,12 @@ function plFcCalc(r){
   const F={p:p,P:P,A:A};
   F.secs=(r.secs||[]).map(function(s){ return {s:s, fs:n(s.fs)}; });
   F.sales=F.secs.reduce(function(t,x){ return t+x.fs; },0);
-  F.mat=n(r.fcMat);
+  const fp=r.fcPur||{}, g2=function(a,b){ return n(fp[a]&&fp[a][b]); };
+  F.pur={fac:{rm:g2('fac','rm'),pm:g2('fac','pm')},ho:{rm:g2('ho','rm'),pm:g2('ho','pm')}};
+  F.purFac=F.pur.fac.rm+F.pur.fac.pm; F.purHo=F.pur.ho.rm+F.pur.ho.pm; F.purT=F.purFac+F.purHo;
+  F.legacyMat = F.purT>0 ? 0 : n(r.fcMat);   /* আগের version এর "কাঁচামাল আনুমানিক" — ক্রয় বসালে আর লাগে না */
+  F.mat=F.purT+F.legacyMat;
+  F.ord=plFcOrders(r);
   F.fx=(r.fx||[]).map(function(x){ const q=p?plPrevFind(p.fx,x):null; return {x:x,g:plGrpOf(x),b:n(x.b),a:n(x.a),pa:q?n(q.a):null}; });
   F.ho=(r.ho||[]).map(function(x){ const q=p?plPrevFind(p.ho,x):null; return {x:x,b:n(x.b),a:n(x.a),pa:q?n(q.a):null}; });
   F.fxB=F.fx.reduce(function(t,x){ return t+x.b; },0); F.hoB=F.ho.reduce(function(t,x){ return t+x.b; },0);
@@ -29059,8 +29072,7 @@ function plFcPageHTML(r,ro){
   F.secs.forEach(function(x,i){ const pv=F.P?F.P.net[F.P.secs.findIndex(function(q){ return q.id===x.s.id||q.n===x.s.n; })]:null;
     b+='<tr><td>'+esc(x.s.n||'—')+'</td><td>'+plIn('secs.'+x.s.id+'.fs',x.s.fs,ro)+'</td><td class="num" id="fcSP_'+x.s.id+'">'+plPctTxt(F.sales?x.fs/F.sales*100:0)+'</td>'+(F.P?'<td class="num">'+(pv===undefined||pv===null?'—':plM(pv))+'</td>':'')+'</tr>'; });
   b+='</tbody><tfoot><tr><td>মোট বিক্রি</td><td class="num" id="fcT_sales">'+plM(F.sales)+'</td><td class="num">100.0%</td>'+(F.P?'<td class="num">'+plM(F.P.tNet)+'</td>':'')+'</tr></tfoot></table></div>'+
-    '<div class="field" style="margin-top:10px;max-width:340px;"><label style="font-size:12px;">কাঁচামাল RM / PM (আনুমানিক, ঐচ্ছিক)</label>'+plIn('fcMat',r.fcMat,ro)+'</div>'+
-    '<div class="pl-hint">Section এর নাম ও সংখ্যা "মাসিক লাভ-ক্ষতি (P&L)" পাতার Section থেকে আসে। কাঁচামাল না দিলে হিসাব হবে কাঁচামাল ছাড়া।</div>';
+    '<div class="pl-hint">Section এর নাম ও সংখ্যা "মাসিক লাভ-ক্ষতি (P&L)" পাতার Section থেকে আসে।'+(F.ord.sale>0?' বাছা Order গুলোর বিক্রয় মূল্য: <b>'+plM(F.ord.sale)+'</b>':'')+'</div>';
   h+=plCard('fcc1','১. আশা করা বিক্রি','মাস শুরুর আগের অনুমান',b);
   /* ২. Factory Budget */
   const grpSel=function(x){ const g=plGrpOf(x); return '<select class="pl-sl" data-p="fx.'+x.id+'.g" onchange="plSetTx(this)" '+(ro?'disabled':'')+' style="min-width:110px">'+PL_GRP.map(function(q){ return '<option value="'+q.k+'"'+(q.k===g?' selected':'')+'>'+q.l+'</option>'; }).join('')+'</select>'; };
@@ -29070,7 +29082,8 @@ function plFcPageHTML(r,ro){
       (F.P?'<td class="num">'+(x.pa===null?'—':plM(x.pa))+'</td><td class="num '+(d===null?'':(d<-0.5?'pl-riskc':''))+'" id="fcD_'+x.x.id+'">'+(d===null?'—':plSign(d))+'</td>':'')+'</tr>'; });
   b+='</tbody><tfoot><tr><td colspan="2">মোট Factory</td><td class="num" id="fcT_fx">'+plM(F.fxB)+'</td><td class="num" id="fcT_fxp">'+plPctTxt(F.pct(F.fxB))+'</td>'+(F.P?'<td class="num">'+plM(F.fxPA)+'</td><td class="num" id="fcT_fxd">'+plSign(F.fxB-F.fxPA)+'</td>':'')+'</tr></tfoot></table></div>'+
     '<div class="pl-hint">Budget এর ঘর "মাসিক লাভ-ক্ষতি (P&L)" পাতার কারখানার খরচের Budget এর সাথে একই — এক জায়গায় বদলালে দুই জায়গায় বদলায়। খাতের নাম বদলাতে বা নতুন খাত যোগ করতে "মাসিক লাভ-ক্ষতি (P&L)" পাতা ব্যবহার করুন। "আগের চেয়ে" (বন্ধনী) = আগের মাসের আসল খরচের চেয়ে কম ধরা — ঝুঁকি।</div>';
-  h+=plCard('fcc2','২. Factory খরচের Budget','খাত ধরে · দল বদলানো যায়',b);
+  h+=plCard('fcc4','২. RM / PM ক্রয় — Factory ও Head Office','এই বিক্রির পণ্য বানাতে কত কিনতে হবে',plFcPurHTML(r,F,ro,prevNm));
+  h+=plCard('fcc2','৩. Factory খরচের Budget','খাত ধরে · দল বদলানো যায়',b);
   /* ৩. Head Office Budget */
   b='<div class="table-wrap"><table class="pl-t no-fz"><thead><tr><th>খাত</th><th class="num">Budget</th><th class="num">বিক্রির %</th>'+(F.P?'<th class="num">'+esc(prevNm)+' আসল</th><th class="num">আগের চেয়ে</th>':'')+'</tr></thead><tbody>';
   F.ho.forEach(function(x){ const d=x.pa===null?null:x.b-x.pa;
@@ -29078,7 +29091,7 @@ function plFcPageHTML(r,ro){
       (F.P?'<td class="num">'+(x.pa===null?'—':plM(x.pa))+'</td><td class="num '+(d===null?'':(d<-0.5?'pl-riskc':''))+'" id="fcD_'+x.x.id+'">'+(d===null?'—':plSign(d))+'</td>':'')+'</tr>'; });
   b+='</tbody><tfoot><tr><td>মোট Head Office</td><td class="num" id="fcT_ho">'+plM(F.hoB)+'</td><td class="num" id="fcT_hop">'+plPctTxt(F.pct(F.hoB))+'</td>'+(F.P?'<td class="num">'+plM(F.hoPA)+'</td><td class="num" id="fcT_hod">'+plSign(F.hoB-F.hoPA)+'</td>':'')+'</tr></tfoot></table></div>'+
     '<div class="pl-hint">Head Office এর খাত "মাসিক লাভ-ক্ষতি (P&L)" পাতার Head Office খাত থেকে আসে।</div>';
-  h+=plCard('fcc3','৩. Head Office খরচের Budget','খাত ধরে',b);
+  h+=plCard('fcc3','৪. Head Office খরচের Budget','খাত ধরে',b);
   h+='</div><div class="pl-right"><div id="plFcRight">'+plFcRightHTML(r)+'</div></div></div>';
   return h;
 }
@@ -29087,29 +29100,33 @@ function plFcRightHTML(r){
   const F=plFcCalc(r), A=F.A, P=F.P, prevNm=F.p?plMonName(F.p.ym):'';
   const verdict = (F.prevRate===null||!F.sales) ? null : (F.cmpT/F.sales <= F.prevRate ? 'low' : 'high');
   const what = F.cmpHo ? 'Factory + Head Office' : 'Factory';
-  let h='<div class="grid-kpi pl-kpi">'+
-    '<div class="kpi primary"><div class="label">আশা করা বিক্রি</div><div class="value">'+plM(F.sales)+'</div><div class="sub">'+F.secs.map(function(x){ return esc(x.s.n)+' '+(F.sales?Math.round(x.fs/F.sales*100):0)+'%'; }).join(' · ')+'</div></div>'+
-    '<div class="kpi"><div class="label">Factory Budget</div><div class="value">'+plM(F.fxB)+'</div><div class="sub">বিক্রির '+plPctTxt(F.pct(F.fxB))+'</div></div>'+
-    '<div class="kpi"><div class="label">Head Office Budget</div><div class="value">'+plM(F.hoB)+'</div><div class="sub">বিক্রির '+plPctTxt(F.pct(F.hoB))+'</div></div>'+
-    '<div class="kpi accent"><div class="label">মোট খরচ (Factory + HO)</div><div class="value">'+plM(F.tot)+'</div><div class="sub">প্রতি ১০০ টাকা বিক্রিতে '+(F.sales?(F.tot/F.sales*100).toFixed(1):'0')+' টাকা</div></div></div>';
+  const rem=F.sales-F.mat-F.tot;
+  let h='<div class="grid-kpi pl-kpi pl-kpi2">'+
+    '<div class="kpi primary"><div class="label">আশা করা বিক্রি</div><div class="value">'+plM(F.sales)+'</div><div class="sub">'+F.secs.filter(function(x){ return x.fs>0; }).map(function(x){ return esc(x.s.n)+' '+(F.sales?Math.round(x.fs/F.sales*100):0)+'%'; }).join(' · ')+'</div></div>'+
+    '<div class="kpi"><div class="label">RM / PM ক্রয়</div><div class="value">'+plM(F.mat)+'</div><div class="sub">Factory '+plM(F.purFac)+' · HO '+plM(F.purHo)+' · বিক্রির '+plPctTxt(F.pct(F.mat))+'</div></div>'+
+    '<div class="kpi"><div class="label">খরচ (Factory + Head Office)</div><div class="value">'+plM(F.tot)+'</div><div class="sub">Factory '+plPctTxt(F.pct(F.fxB))+' · HO '+plPctTxt(F.pct(F.hoB))+' · প্রতি ১০০ টাকায় '+(F.sales?(F.tot/F.sales*100).toFixed(1):'0')+'</div></div>'+
+    '<div class="kpi accent"><div class="label">বাকি থাকে</div><div class="value '+plCls(rem)+'">'+plMs(rem)+'</div><div class="sub">বিক্রির '+plPctTxt(F.pct(rem))+(F.mat>0?'':' · ক্রয় বসানো হয়নি')+'</div></div></div>';
   if(verdict){
     const allow=F.sales*F.prevRate, d=allow-F.cmpT;
     h+='<div class="pl-verdict '+(verdict==='low'?'ok':'bad')+'"><b>'+(verdict==='low'?'✔ খরচ কম যাচ্ছে':'⚠ খরচ বেশি যাচ্ছে')+'</b> — '+what+' খরচ: এই বিক্রিতে প্রতি ১০০ টাকায় <b>'+(F.cmpT/F.sales*100).toFixed(1)+' টাকা</b>, '+esc(prevNm)+' এ আসলে ছিল <b>'+(F.prevRate*100).toFixed(1)+' টাকা</b>। '+esc(prevNm)+' এর হারে এই বিক্রিতে খরচ হতো '+plM(allow)+' — Budget তার চেয়ে <b>'+plM(Math.abs(d))+' '+(d>=0?'কম':'বেশি')+'</b>।'+(F.cmpHo?'':'<br><span class="muted" style="font-size:12px;">Head Office এর Budget বসানো হয়নি — তাই শুধু Factory তুলনা করা হলো। বসালে দুটো মিলিয়ে দেখাবে।</span>')+'</div>';
   } else if(!F.sales) h+='<div class="pl-verdict"><b>আশা করা বিক্রি বসান</b> — তাহলে খরচ বিক্রির তুলনায় বেশি না কম, সেটা দেখাবে।</div>';
   else h+='<div class="pl-verdict">আগের মাসের আসল হিসাব নেই, তাই তুলনা করা যাচ্ছে না।</div>';
   /* পুরো হিসাব */
-  const cols=[['Budget / অনুমান',F.sales,F.mat,F.fxB,F.hoB]];
-  if(P) cols.push([prevNm+' (আসল)',P.tNet,null,P.fxA,P.tHo]);
-  if(F.hasAct) cols.push(['এই মাস (আসল)',A.tNet,null,A.fxA,A.tHo]);
+  const cols=[{l:'Budget / অনুমান',s:F.sales,pf:F.purFac,ph:F.purHo,lm:F.legacyMat,fx:F.fxB,ho:F.hoB}];
+  if(P) cols.push({l:prevNm+' (আসল)',s:P.tNet,pf:P.purFac,ph:P.purHo,lm:0,fx:P.fxA,ho:P.tHo});
+  if(F.hasAct) cols.push({l:'এই মাস (আসল)',s:A.tNet,pf:A.purFac,ph:A.purHo,lm:0,fx:A.fxA,ho:A.tHo});
   const pc=function(v,s){ return s?plPctTxt(v/s*100):'—'; };
-  h+='<div class="panel pl-card"><div class="pl-ch"><b>পুরো হিসাব — '+esc(plMonName(r.ym))+'</b><small>খরচ বিক্রির কত %</small></div><div class="table-wrap"><table class="pl-st no-fz"><thead><tr><th>বিবরণ</th>'+cols.map(function(c){ return '<th class="num">'+esc(c[0])+'</th><th class="num">%</th>'; }).join('')+'</tr></thead><tbody>';
-  const line=function(lbl,ix,cls,neg){ return '<tr class="'+(cls||'')+'"><td>'+lbl+'</td>'+cols.map(function(c){ const v=c[ix]; return '<td class="num">'+(v===null?'—':plMs(neg?-v:v))+'</td><td class="num">'+(v===null||ix===1?'':pc(v,c[1]))+'</td>'; }).join('')+'</tr>'; };
-  h+=line('বিক্রি',1,'pl-tot');
-  if(F.mat>0) h+=line('(−) কাঁচামাল RM / PM (আনুমানিক)',2,'pl-s',true);
-  h+=line('(−) Factory খরচ',3,'pl-s',true)+line('(−) Head Office খরচ',4,'pl-s',true);
-  h+='<tr class="pl-tot"><td>মোট খরচ (Factory + HO)</td>'+cols.map(function(c){ const t=n(c[3])+n(c[4]); return '<td class="num">'+plM(t)+'</td><td class="num">'+pc(t,c[1])+'</td>'; }).join('')+'</tr>';
-  h+='<tr class="pl-np"><td>'+(F.mat>0?'আনুমানিক লাভ':'খরচ বাদে বাকি (কাঁচামাল ছাড়া)')+'</td>'+cols.map(function(c,k){ if(k>0 && F.mat>0) return '<td class="num">—</td><td class="num"></td>'; const t=n(c[1])-(k===0?n(c[2]):0)-n(c[3])-n(c[4]); return '<td class="num">'+plMs(t)+'</td><td class="num">'+pc(t,c[1])+'</td>'; }).join('')+'</tr>';
-  h+='</tbody></table></div><div class="pl-hint">'+(F.mat>0?'কাঁচামাল আনুমানিক, তাই লাভ শুধু Budget কলামে। আসল লাভ "মাসিক লাভ-ক্ষতি (P&L)" পাতায় Stock সহ হিসাব হয়।':'কাঁচামাল (RM / PM), Commission ও Stock ধরা হয়নি — এটা লাভ না, শুধু Factory আর Head Office এর খরচ বাদে বাকি। আসল লাভ "মাসিক লাভ-ক্ষতি (P&L)" পাতায়।')+'</div></div>';
+  const showPur = cols.some(function(c){ return c.pf>0.5||c.ph>0.5; });
+  h+='<div class="panel pl-card"><div class="pl-ch"><b>পুরো হিসাব — '+esc(plMonName(r.ym))+'</b><small>খরচ বিক্রির কত %</small></div><div class="table-wrap"><table class="pl-st no-fz"><thead><tr><th>বিবরণ</th>'+cols.map(function(c){ return '<th class="num">'+esc(c.l)+'</th><th class="num">%</th>'; }).join('')+'</tr></thead><tbody>';
+  const line=function(lbl,fn,cls,neg){ return '<tr class="'+(cls||'')+'"><td>'+lbl+'</td>'+cols.map(function(c){ const v=fn(c); return '<td class="num">'+(v===null?'—':plMs(neg?-v:v))+'</td><td class="num">'+(v===null?'':pc(v,c.s))+'</td>'; }).join('')+'</tr>'; };
+  h+=line('বিক্রি',function(c){ return c.s; },'pl-tot');
+  if(showPur){ h+=line('(−) RM / PM ক্রয় — Factory',function(c){ return c.pf; },'pl-s',true)+line('(−) RM / PM ক্রয় — Head Office',function(c){ return c.ph; },'pl-s',true); }
+  if(F.legacyMat>0) h+=line('(−) কাঁচামাল RM / PM (আনুমানিক)',function(c,k){ return c.lm||null; },'pl-s',true);
+  h+=line('(−) Factory খরচ',function(c){ return c.fx; },'pl-s',true)+line('(−) Head Office খরচ',function(c){ return c.ho; },'pl-s',true);
+  h+=line('মোট খরচ (Factory + HO)',function(c){ return c.fx+c.ho; },'pl-tot');
+  const hasMat = showPur || F.legacyMat>0;
+  h+='<tr class="pl-np"><td>'+(hasMat?'বাকি থাকে (ক্রয় ও খরচ বাদে)':'খরচ বাদে বাকি (ক্রয় ছাড়া)')+'</td>'+cols.map(function(c){ const t=c.s-(hasMat?(c.pf+c.ph+c.lm):0)-c.fx-c.ho; return '<td class="num">'+plMs(t)+'</td><td class="num">'+pc(t,c.s)+'</td>'; }).join('')+'</tr>';
+  h+='</tbody></table></div><div class="pl-hint">'+(hasMat?'ক্রয় মানে কেনা মাল — Stock বেড়ে বা কমে গেলে আসল লাভ আলাদা হয়, সেটা "মাসিক লাভ-ক্ষতি (P&L)" পাতায় Stock সহ হিসাব হয়। Commission ধরা হয়নি।':'RM / PM ক্রয়, Commission ও Stock ধরা হয়নি — এটা লাভ না, শুধু Factory আর Head Office এর খরচ বাদে বাকি। ২ নম্বর ঘরে ক্রয় বসালে সেটাও যোগ হবে।')+'</div></div>';
   /* দল ধরে */
   h+='<div class="panel pl-card"><div class="pl-ch"><b>দল ধরে খরচ</b><small>Factory 5 দল + Head Office</small></div><div class="table-wrap"><table class="pl-st no-fz"><thead><tr><th>দল</th><th class="num">Budget</th><th class="num">মোট খরচের %</th><th class="num">বিক্রির %</th>'+(P?'<th class="num">'+esc(prevNm)+' আসল</th><th class="num">আগের চেয়ে</th>':'')+'</tr></thead><tbody>';
   const gr=F.grp.concat([{g:{l:'Head Office'},b:F.hoB,pa:P?F.hoPA:null}]);
@@ -29135,6 +29152,8 @@ function plFcRefresh(r){
   setTxt('fcT_sales',plM(F.sales));
   F.fx.concat(F.ho).forEach(function(x){ setTxt('fcP_'+x.x.id, plPctTxt(F.pct(x.b)));
     const e=document.getElementById('fcD_'+x.x.id); if(e && x.pa!==null){ const d=x.b-x.pa; e.textContent=plSign(d); e.className='num '+(d<-0.5?'pl-riskc':''); } });
+  ['fac','ho'].forEach(function(k){ const x=F.pur[k]; setTxt('fcPu_'+k,plM(x.rm+x.pm)); setTxt('fcPuP_'+k,plPctTxt(F.pct(x.rm+x.pm))); });
+  setTxt('fcPu_rm',plM(F.pur.fac.rm+F.pur.ho.rm)); setTxt('fcPu_pm',plM(F.pur.fac.pm+F.pur.ho.pm)); setTxt('fcPu_t',plM(F.purT)); setTxt('fcPuP_t',plPctTxt(F.pct(F.purT)));
   setTxt('fcT_fx',plM(F.fxB)); setTxt('fcT_fxp',plPctTxt(F.pct(F.fxB))); setTxt('fcT_ho',plM(F.hoB)); setTxt('fcT_hop',plPctTxt(F.pct(F.hoB)));
   if(F.P){ setTxt('fcT_fxd',plSign(F.fxB-F.fxPA)); setTxt('fcT_hod',plSign(F.hoB-F.hoPA)); }
   const rt=document.getElementById('plFcRight'); if(rt) rt.innerHTML=plFcRightHTML(r);
@@ -29148,7 +29167,7 @@ function plFcPrintHTML(r){
   const TH=function(v,x){ return '<th style="'+cp+bd+'background:#e8edf3;color:#000;text-transform:none;letter-spacing:0;font-size:inherit;font-weight:bold;'+PE+(x||'text-align:right;')+'">'+v+'</th>'; };
   const B='font-weight:bold;', G='font-weight:bold;background:#e6f4ea;'+PE;
   const pc=function(v,s){ return s?(v/s*100).toFixed(1)+'%':'—'; };
-  const ms=function(v){ v=n(v); return v<-0.5?'('+money(-v,0)+')':money(v,0); };
+  const ms=function(v){ v=n(v); if(Math.abs(v)<0.5) return '0'; return v<-0.5?'('+money(-v,0)+')':money(v,0); };
   const sg=function(v){ v=n(v); if(Math.abs(v)<0.5) return '0'; return v<0?'('+money(-v,0)+')':'+'+money(v,0); };
   const sec=function(t){ return '<div style="font-weight:bold;font-size:12px;margin:10px 0 3px;page-break-after:avoid;">'+t+'</div>'; };
   const tbl=function(head,rows){ return '<table style="width:100%;border-collapse:collapse;font-size:10.5px;page-break-inside:auto;"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table>'; };
@@ -29162,13 +29181,27 @@ function plFcPrintHTML(r){
     F.secs.map(function(x){ const i=P?P.secs.findIndex(function(q){ return q.id===x.s.id||q.n===x.s.n; }):-1; return '<tr>'+TL(esc(x.s.n||''))+TD(ms(x.fs))+TD(pc(x.fs,F.sales))+(P?TD(i>=0?ms(P.net[i]):'—'):'')+'</tr>'; }).join('')+
     '<tr>'+TL('Total Sales',B)+TD(ms(F.sales),B)+TD('100.0%',B)+(P?TD(ms(P.tNet),B):'')+'</tr>');
   /* 2 scenario */
-  const cols=[['Budget',F.sales,F.mat,F.fxB,F.hoB]]; if(P) cols.push([prevNm+' Actual',P.tNet,null,P.fxA,P.tHo]); if(F.hasAct) cols.push([plMonName(r.ym)+' Actual',A.tNet,null,A.fxA,A.tHo]);
-  const ln=function(l,ix,st,neg){ return '<tr>'+TL(l,st)+cols.map(function(c){ const v=c[ix]; return TD(v===null?'—':ms(neg?-v:v),st)+TD(v===null||ix===1?'':pc(v,c[1]),st); }).join('')+'</tr>'; };
-  let rows=ln('Sales',1,B); if(F.mat>0) rows+=ln('Less: Raw &amp; Packing Material (estimate)',2,'padding-left:14px;',true);
-  rows+=ln('Less: Factory Expenses',3,'padding-left:14px;',true)+ln('Less: Head Office Expenses',4,'padding-left:14px;',true);
-  rows+='<tr>'+TL('Total Expenses (Factory + Head Office)',B)+cols.map(function(c){ const t=n(c[3])+n(c[4]); return TD(ms(t),B)+TD(pc(t,c[1]),B); }).join('')+'</tr>';
-  rows+='<tr>'+TL(F.mat>0?'Estimated Result':'Sales less Factory &amp; Head Office expenses (before material)',G)+cols.map(function(c,k){ if(k>0 && F.mat>0) return TD('—',G)+TD('',G); const t=n(c[1])-(k===0?n(c[2]):0)-n(c[3])-n(c[4]); return TD(ms(t),G)+TD(pc(t,c[1]),G); }).join('')+'</tr>';
-  h+=sec('2. Total Scenario')+tbl(TH('Particulars','text-align:left;')+cols.map(function(c){ return TH(esc(c[0]))+TH('%','text-align:right;width:44px;'); }).join(''),rows);
+  const cols=[{l:'Budget',s:F.sales,pf:F.purFac,ph:F.purHo,lm:F.legacyMat,fx:F.fxB,ho:F.hoB}];
+  if(P) cols.push({l:prevNm+' Actual',s:P.tNet,pf:P.purFac,ph:P.purHo,lm:0,fx:P.fxA,ho:P.tHo});
+  if(F.hasAct) cols.push({l:plMonName(r.ym)+' Actual',s:A.tNet,pf:A.purFac,ph:A.purHo,lm:0,fx:A.fxA,ho:A.tHo});
+  const showPur = cols.some(function(c){ return c.pf>0.5||c.ph>0.5; }), hasMat=showPur||F.legacyMat>0;
+  const ln=function(l,fn,st,neg){ return '<tr>'+TL(l,st)+cols.map(function(c){ const v=fn(c); return TD(v===null?'—':ms(neg?-v:v),st)+TD(v===null?'':pc(v,c.s),st); }).join('')+'</tr>'; };
+  const IN='padding-left:14px;';
+  let rows=ln('Sales',function(c){ return c.s; },B);
+  if(showPur) rows+=ln('Less: RM / PM Purchase — Factory',function(c){ return c.pf; },IN,true)+ln('Less: RM / PM Purchase — Head Office',function(c){ return c.ph; },IN,true);
+  if(F.legacyMat>0) rows+=ln('Less: Raw &amp; Packing Material (estimate)',function(c){ return c.lm||null; },IN,true);
+  rows+=ln('Less: Factory Expenses',function(c){ return c.fx; },IN,true)+ln('Less: Head Office Expenses',function(c){ return c.ho; },IN,true);
+  rows+=ln('Total Expenses (Factory + Head Office)',function(c){ return c.fx+c.ho; },B);
+  rows+='<tr>'+TL(hasMat?'Remaining after purchases &amp; expenses':'Sales less Factory &amp; Head Office expenses (before purchases)',G)+cols.map(function(c){ const t=c.s-(hasMat?(c.pf+c.ph+c.lm):0)-c.fx-c.ho; return TD(ms(t),G)+TD(pc(t,c.s),G); }).join('')+'</tr>';
+  h+=sec('2. Total Scenario')+tbl(TH('Particulars','text-align:left;')+cols.map(function(c){ return TH(esc(c.l))+TH('%','text-align:right;width:44px;'); }).join(''),rows);
+  if(F.purT>0 || (P&&P.tPur>0)){
+    const pr=function(lbl,a,b,pa){ return '<tr>'+TL(lbl)+TD(ms(a))+TD(ms(b))+TD(ms(a+b),B)+TD(pc(a+b,F.sales))+(P?TD(ms(pa)):'')+'</tr>'; };
+    const Pp=P?(F.p.pur||{}):{}, pg=function(k){ return P?n(Pp[k]&&Pp[k].rm)+n(Pp[k]&&Pp[k].pm):0; };
+    h+=sec('2A. RM / PM Purchase for this production')+tbl(TH('Purchased by','text-align:left;')+TH('Raw Material')+TH('Packing Material')+TH('Total')+TH('% of Sales')+(P?TH(esc(prevNm)+' Actual'):''),
+      pr('Factory',F.pur.fac.rm,F.pur.fac.pm,pg('fac'))+pr('Head Office',F.pur.ho.rm,F.pur.ho.pm,pg('ho'))+
+      '<tr>'+TL('Total',B)+TD(ms(F.pur.fac.rm+F.pur.ho.rm),B)+TD(ms(F.pur.fac.pm+F.pur.ho.pm),B)+TD(ms(F.purT),B)+TD(pc(F.purT,F.sales),B)+(P?TD(ms(P.tPur),B):'')+'</tr>');
+    if(F.ord.list.length) h+='<div style="font-size:9.5px;margin-top:2px;">Based on orders: '+F.ord.list.map(function(o){ return esc(o.ref||'Order')+(o.ctype?' ('+esc(ctypeLabel(o.ctype))+')':''); }).join(', ')+'.</div>';
+  }
   /* 3 groups */
   const gr=F.grp.map(function(x){ return {l:grpE[x.g.k],b:x.b,pa:x.pa}; }).concat([{l:'Head Office',b:F.hoB,pa:P?F.hoPA:null}]).filter(function(x){ return x.b||x.pa>0; });
   h+=sec('3. Expenses by Group')+tbl(TH('Group','text-align:left;')+TH('Budget')+TH('% of Total')+TH('% of Sales')+(P?TH(esc(prevNm)+' Actual')+TH('Change vs '+esc(prevNm)):''),
@@ -29181,7 +29214,8 @@ function plFcPrintHTML(r){
     li.push((F.cmpHo?'':'Head office budget not entered — comparison is for factory expenses only. ')+'In '+esc(prevNm)+' '+(F.cmpHo?'factory and head office':'factory')+' expenses were actually '+(F.prevRate*100).toFixed(1)+'% of sales. At that rate this level of sales would carry BDT '+money(allow,0)+' of expenses; the budget is <b>BDT '+money(Math.abs(d),0)+' '+(d>=0?'lower':'higher')+'</b>, so expenses are '+(d>=0?'<b>within</b>':'<b>above</b>')+' the previous level relative to sales.'); }
   if(F.risk.length){ const tr=F.risk.reduce(function(t,x){ return t+x.d; },0);
     li.push('<b>Risks:</b> '+F.risk.slice(0,5).map(function(x){ return esc(x.n)+' (budget '+money(x.b,0)+', '+esc(prevNm)+' actual '+money(x.pa,0)+')'; }).join('; ')+(F.risk.length>5?'; and '+(F.risk.length-5)+' more':'')+'. If these are spent at the '+esc(prevNm)+' level, expenses rise by BDT '+money(tr,0)+' to '+pc(F.tot+tr,F.sales)+' of sales.'); }
-  li.push(F.mat>0?'Raw and packing material is an estimate; commission, stock changes and depreciation are not included. The full profit &amp; loss is prepared at month end.':'Not included: raw and packing material, commission, stock changes and depreciation. This shows whether factory and head office expenses are in line with sales; it is not a profit &amp; loss.');
+  if(F.purT>0) li.push('RM / PM purchases needed for this production: factory BDT '+money(F.purFac,0)+' and head office BDT '+money(F.purHo,0)+' — total BDT '+money(F.purT,0)+' ('+pc(F.purT,F.sales)+' of sales). After purchases and expenses BDT '+money(F.sales-F.mat-F.tot,0)+' remains ('+pc(F.sales-F.mat-F.tot,F.sales)+').');
+  li.push(F.mat>0?'Purchases are not the same as consumption: commission, stock changes and depreciation are not included. The full profit &amp; loss is prepared at month end.':'Not included: RM / PM purchases, commission, stock changes and depreciation. This shows whether factory and head office expenses are in line with sales; it is not a profit &amp; loss.');
   h+='<div style="border:1px solid #000;padding:6px 9px;margin-top:10px;line-height:1.5;font-size:10.5px;page-break-inside:avoid;"><b>Summary</b><ul style="margin:3px 0 0 16px;padding:0;">'+li.map(function(x){ return '<li style="margin:2px 0;">'+x+'</li>'; }).join('')+'</ul></div>';
   h+='<div style="margin-top:30px;display:flex;justify-content:space-around;font-size:11px;page-break-inside:avoid;">'+['Prepared By','Checked By','Approved By'].map(function(t){ return '<div style="text-align:center;min-width:150px;"><div style="border-top:1px solid #000;padding-top:3px;">'+t+'</div></div>'; }).join('')+'</div>';
   /* annexure: heads */
@@ -29216,10 +29250,12 @@ function plFcExcel(){
   sty(ws.addRow(['','Particulars','','Budget','% of Sales'].concat(P?[prevNm+' Actual','% of Sales']:[])),{font:{bold:true},fill:'FFE8EDF3'});
   const sl=function(l,b,pa,ps,o){ const rw=sty(ws.addRow(['',l,'',Math.round(b),F.sales?b/F.sales:0].concat(P?[pa===null?'':Math.round(pa),(pa===null||!ps)?'':pa/ps]:[])),o); pctc(rw,5); if(P) pctc(rw,7); };
   sl('Sales',F.sales,P?P.tNet:null,P?P.tNet:0,{font:{bold:true}});
-  if(F.mat>0) sl('Less: Raw & Packing Material (estimate)',F.mat,null,0);
+  if(F.purT>0||(P&&P.tPur>0)){ sl('Less: RM / PM Purchase — Factory',F.purFac,P?P.purFac:null,P?P.tNet:0); sl('Less: RM / PM Purchase — Head Office',F.purHo,P?P.purHo:null,P?P.tNet:0); }
+  if(F.legacyMat>0) sl('Less: Raw & Packing Material (estimate)',F.legacyMat,null,0);
   sl('Less: Factory Expenses',F.fxB,P?P.fxA:null,P?P.tNet:0); sl('Less: Head Office Expenses',F.hoB,P?P.tHo:null,P?P.tNet:0);
   sl('Total Expenses (Factory + Head Office)',F.tot,P?P.fxA+P.tHo:null,P?P.tNet:0,{font:{bold:true}});
-  sl(F.mat>0?'Estimated Result':'Sales less expenses (before material)',F.sales-F.mat-F.tot,P?P.tNet-P.fxA-P.tHo:null,P?P.tNet:0,{font:{bold:true},fill:'FFE6F4EA'}); ws.addRow([]);
+  const hm=F.mat>0||(P&&P.tPur>0);
+  sl(hm?'Remaining after purchases & expenses':'Sales less expenses (before purchases)',F.sales-(hm?F.mat:0)-F.tot,P?P.tNet-(hm?P.tPur:0)-P.fxA-P.tHo:null,P?P.tNet:0,{font:{bold:true},fill:'FFE6F4EA'}); ws.addRow([]);
   sty(ws.addRow(['Sl','Expense Head','Group','Budget','% of Sales'].concat(P?[prevNm+' Actual','Change']:[])),{font:{bold:true},fill:'FFE8EDF3'});
   F.fx.forEach(function(x,i){ const rw=sty(ws.addRow([i+1,x.x.n||'',grpE[x.g],Math.round(x.b),F.sales?x.b/F.sales:0].concat(P?[x.pa===null?'':Math.round(x.pa),x.pa===null?'':Math.round(x.b-x.pa)]:[]))); pctc(rw,5); });
   sty(ws.addRow(['','Total Factory','',Math.round(F.fxB),F.sales?F.fxB/F.sales:0].concat(P?[Math.round(F.fxPA),Math.round(F.fxB-F.fxPA)]:[])),{font:{bold:true}}); pctc(ws.lastRow,5);
@@ -29228,6 +29264,65 @@ function plFcExcel(){
   audit('export','pnl',r.name,'Budget vs Sales Excel');
   xlsDL(wb,'Budget_vs_Sales_'+r.ym+'.xlsx'); toast('Excel তৈরি হচ্ছে…');
 }
+/* v20.03 — Budget এ RM / PM ক্রয়: Order Requirement এর বাছা Order থেকে Factory ও Head Office ক্রয় */
+var PL_OSC={};
+function plOrdSplit(id){
+  const o=(DB.orders||[]).find(function(x){ return x.id===id; }); if(!o) return null;
+  const key=id+'|'+(o.updatedAt||'')+'|'+(DB.rawMaterials||[]).length+'|'+(DB.packaging||[]).length;
+  if(PL_OSC[id] && PL_OSC[id].k===key) return PL_OSC[id].v;
+  const sv=OR_CUR; let v=null;
+  try{ OR_CUR=id; const op=orderPlan(); if(op && op.id){ const d=ordIsLocked(op)?orderCalc0():ordRatesApply(op,orderCalc0); v=orMatSplitData(d).T; } }
+  catch(e){ console.error(e); v=null; }
+  finally{ OR_CUR=sv; }
+  PL_OSC[id]={k:key,v:v}; return v;
+}
+function plFcOrders(r){
+  const ids=(r.fcOrd||[]).filter(function(id){ return (DB.orders||[]).some(function(o){ return o.id===id; }); });
+  const out={list:[],rmF:0,pkF:0,rmH:0,pkH:0,rmN:0,pkN:0,sale:0};
+  ids.forEach(function(id){ const o=DB.orders.find(function(x){ return x.id===id; }), T=plOrdSplit(id); if(!o) return;
+    out.list.push({id:id,ref:o.ref||o.buyer||'Order',ctype:o.ctype,T:T});
+    if(T){ ['rmF','pkF','rmH','pkH','rmN','pkN','sale'].forEach(function(k){ out[k]+=n(T[k]); }); } });
+  return out;
+}
+function plFcPurHTML(r,F,ro,prevNm){
+  const O=F.ord, P=F.P, Pp=P?(F.p.pur||{}):{};
+  const orders=(DB.orders||[]).slice().sort(function(a,b){ return String(b.date||b.createdAt||'').localeCompare(String(a.date||a.createdAt||'')); });
+  const sel=r.fcOrd||[];
+  let b='<div class="pl-sub">এই মাসের Order বাছুন (Order Requirement থেকে)</div>';
+  if(!orders.length) b+='<div class="muted" style="padding:4px 2px 8px;">Order Requirement এ কোনো Order নেই — নিচে হাতে বসান।</div>';
+  else b+='<div class="pl-ords">'+orders.slice(0,40).map(function(o){ const on=sel.indexOf(o.id)>-1;
+      return '<label class="pl-ord'+(on?' on':'')+'"><input type="checkbox" '+(on?'checked ':'')+(ro?'disabled ':'')+'onchange="plFcOrdTog(\''+o.id+'\',this.checked)"> <b>'+esc(o.ref||o.buyer||'Order')+'</b>'+
+        ' <span class="ctype-badge '+esc(o.ctype||'export')+'" style="font-size:10px;">'+esc(ctypeLabel(o.ctype||'export'))+'</span>'+(o.date?' <span class="muted" style="font-size:11px;">'+esc(o.date)+'</span>':'')+(ordIsDelivered(o)?' <span class="muted" style="font-size:11px;">· Delivered</span>':'')+'</label>'; }).join('')+'</div>';
+  if(O.list.length){
+    const c=function(v){ return '<td class="num">'+(Math.abs(v)<0.5?'<span class="muted">-</span>':plM(v))+'</td>'; };
+    const N=O.rmN>0.5||O.pkN>0.5;
+    b+='<div class="table-wrap" style="margin-top:8px;"><table class="pl-t no-fz"><thead><tr><th>Order</th><th class="num">Factory RM</th><th class="num">Factory PM</th><th class="num">HO RM</th><th class="num">HO PM</th>'+(N?'<th class="num" title="RM / PM তালিকায় “কে কিনবে” বসানো নেই">নির্ধারিত নয়</th>':'')+'<th class="num">বিক্রয় মূল্য</th></tr></thead><tbody>'+
+      O.list.map(function(x){ const T=x.T||{}; return '<tr><td>'+esc(x.ref)+'</td>'+c(n(T.rmF))+c(n(T.pkF))+c(n(T.rmH))+c(n(T.pkH))+(N?c(n(T.rmN)+n(T.pkN)):'')+c(n(T.sale))+'</tr>'; }).join('')+
+      '</tbody><tfoot><tr><td>মোট</td>'+c(O.rmF)+c(O.pkF)+c(O.rmH)+c(O.pkH)+(N?c(O.rmN+O.pkN):'')+c(O.sale)+'</tr></tfoot></table></div>'+
+      (ro?'':'<button class="btn btn-sm btn-primary pl-add" onclick="plFcFromOrders()">⬇ Order থেকে নিচে বসান</button>')+
+      (N?'<div class="pl-hint" style="color:var(--danger)">কিছু Material এ “কে কিনবে” (Factory / Head Office) বসানো নেই — বসানোর সময় সেগুলো Factory তে যাবে। ঠিক করতে RM / PM তালিকায় “কে কিনবে” বসান।</div>':'');
+  }
+  const pg=function(k,f){ return n(Pp[k]&&Pp[k][f]); };
+  b+='<div class="pl-sub" style="margin-top:12px">ক্রয়ের Budget</div><div class="table-wrap"><table class="pl-t no-fz"><thead><tr><th>কে কিনবে</th><th class="num">Raw Material</th><th class="num">Packing Material</th><th class="num">মোট</th><th class="num">বিক্রির %</th>'+(P?'<th class="num">'+esc(prevNm)+' আসল</th>':'')+'</tr></thead><tbody>'+
+    [['fac','Factory'],['ho','Head Office']].map(function(k){ const x=F.pur[k[0]];
+      return '<tr><td>'+k[1]+'</td><td>'+plIn('fcPur.'+k[0]+'.rm',x.rm,ro)+'</td><td>'+plIn('fcPur.'+k[0]+'.pm',x.pm,ro)+'</td><td class="num" id="fcPu_'+k[0]+'">'+plM(x.rm+x.pm)+'</td><td class="num" id="fcPuP_'+k[0]+'">'+plPctTxt(F.pct(x.rm+x.pm))+'</td>'+(P?'<td class="num">'+plM(pg(k[0],'rm')+pg(k[0],'pm'))+'</td>':'')+'</tr>'; }).join('')+
+    '</tbody><tfoot><tr><td>মোট ক্রয়</td><td class="num" id="fcPu_rm">'+plM(F.pur.fac.rm+F.pur.ho.rm)+'</td><td class="num" id="fcPu_pm">'+plM(F.pur.fac.pm+F.pur.ho.pm)+'</td><td class="num" id="fcPu_t">'+plM(F.purT)+'</td><td class="num" id="fcPuP_t">'+plPctTxt(F.pct(F.purT))+'</td>'+(P?'<td class="num">'+plM(P.tPur)+'</td>':'')+'</tr></tfoot></table></div>'+
+    '<div class="pl-hint">Order বেছে "Order থেকে নিচে বসান" চাপলে Order Requirement এর হিসাব (পণ্যভিত্তিক RM / PM) থেকে Factory আর Head Office এর ক্রয় বসে যায় — পরে হাতে বদলাতে পারবেন। Order ছাড়া হলে সরাসরি হাতে বসান।</div>';
+  return b;
+}
+function plFcOrdTog(id,on){
+  const r=plCur(); if(!r||plRO(r)) return;
+  r.fcOrd=(r.fcOrd||[]).filter(function(x){ return x!==id; }); if(on) r.fcOrd.push(id);
+  r.updatedAt=nowISO(); saveDB(); plRerender();
+}
+function plFcFromOrders(){
+  const r=plCur(); if(!r||plRO(r)) return; const O=plFcOrders(r); if(!O.list.length){ toast('আগে Order বাছুন',true); return; }
+  r.fcPur={fac:{rm:Math.round(O.rmF+O.rmN),pm:Math.round(O.pkF+O.pkN)},ho:{rm:Math.round(O.rmH),pm:Math.round(O.pkH)}};
+  if(r.f) Object.keys(r.f).forEach(function(k){ if(k.indexOf('fcPur.')===0) delete r.f[k]; });
+  r.updatedAt=nowISO(); saveDB(); plRerender();
+  toast('Order থেকে ক্রয় বসানো হলো'+((O.rmN+O.pkN)>0.5?' — “কে কিনবে” না থাকা '+plM(O.rmN+O.pkN)+' Factory তে ধরা হয়েছে':''));
+}
+
 function plExcelAny(){ if(PL_TAB==='fc') plFcExcel(); else plExcel(); }
 function plPrintAny(){ if(PL_TAB==='fc') plFcPrint(); else plPrint(); }
 function plPdfAny(){ if(PL_TAB==='fc') pdfRun(plFcPrint,function(){ return plFcPdfName(); }); else pdfRun(plPrint,function(){ return plPdfName(); }); }
@@ -29237,7 +29332,7 @@ function plPrintHTML(r){
   const C=plCalc(r), secs=C.secs, show=(r.alloc||'sales')!=='none' && secs.length>1, al=PL_ALLOC.find(function(a){ return a.v===(r.alloc||'sales'); })||PL_ALLOC[0];
   const S="font-family:'Times New Roman',serif;", bd='border:1px solid #000;', cp='padding:2px 5px;line-height:1.25;';
   const PE='-webkit-print-color-adjust:exact;print-color-adjust:exact;';
-  const ms=function(v){ v=n(v); return v<-0.5?'('+money(-v,0)+')':money(v,0); };
+  const ms=function(v){ v=n(v); if(Math.abs(v)<0.5) return '0'; return v<-0.5?'('+money(-v,0)+')':money(v,0); };
   const TD=function(v,x){ return '<td style="'+cp+bd+'text-align:right;white-space:nowrap;'+(x||'')+'">'+v+'</td>'; };
   const TL=function(v,x){ return '<td style="'+cp+bd+(x||'')+'">'+v+'</td>'; };
   const TH=function(v,x){ return '<th style="'+cp+bd+'background:#e8edf3;color:#000;text-transform:none;letter-spacing:0;font-size:inherit;font-weight:bold;'+PE+(x||'')+'">'+v+'</th>'; };
