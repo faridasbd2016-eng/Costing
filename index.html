@@ -5035,6 +5035,7 @@ const NAV=[
  {id:'exportset',label:'Export Setting',sub:'দেশভিত্তিক সাধারণ খরচ ও ডলার রেট',icon:'globe'},
  {id:'reports',label:'Reports',sub:'Cost summary & export',icon:'chart'},
  {id:'budget',label:'Budget / Projection',sub:'কোম্পানি বাজেট — Export ও Local',icon:'chart'},
+ {id:'pbud',label:'মাসিক Budget',sub:'মাস শুরুর আগে — আশা করা বিক্রিতে Factory ও Head Office খরচ',icon:'chart'},
  {id:'pnl',label:'মাসিক লাভ-ক্ষতি (P&L)',sub:'আসল বিক্রি, Stock, Purchase ও খরচ থেকে মাসের লাভ',icon:'chart'},
  {id:'analysis',label:'Analysis',sub:'ঝুঁকি, সংবেদনশীলতা ও তুলনা',icon:'chart'},
  {id:'userpanel',label:'User Panel',sub:'ব্যবহারকারী ও অনুমতি',icon:'users',kids:['users','roles','audit','loginhist']},
@@ -5245,6 +5246,7 @@ function renderCore(){
   else if(currentPage==='production') c.innerHTML=renderProduction();
   else if(currentPage==='budget') c.innerHTML=renderBudget();
   else if(currentPage==='pnl') c.innerHTML=renderPnlPage();
+  else if(currentPage==='pbud') c.innerHTML=renderPbudPage();
   document.getElementById('brandCompany').textContent=DB.settings.companyName;
   try{ motionAfterRender(); }catch(e){}
 }
@@ -19555,6 +19557,7 @@ const MODULES=[
  {k:'suppliers',   l:'Suppliers',          acts:['v','a','e','d'], alias:'packaging'},
  {k:'budget',      l:'Budget / Projection', acts:['v','a','e','d'], alias:'orderreq'},
  {k:'pnl',         l:'মাসিক লাভ-ক্ষতি (P&L)', acts:['v','a','e','d'], alias:'budget'},
+ {k:'pbud',        l:'মাসিক Budget (দেখা)', acts:['v'], alias:'pnl'},
  {k:'loginhist',   l:'Login History',      acts:['v'], alias:'audit'}
 ];
 /* v19.33 — প্রতিটা পেজের "বিশেষ কাজ": আলাদা করে দেওয়া/বন্ধ করা যায়।
@@ -21981,7 +21984,7 @@ const ROLE_GROUPS=[
  {l:'Costing', mods:['dashboard','products','approval']},
  {l:'Master (Material, Machine, FG)', mods:['rawmaterials','packaging','suppliers','machines','fgproducts']},
  {l:'বিক্রয় ও Order', mods:['quotation','orderreq','budget','exportset']},
- {l:'Report ও Analysis', mods:['reports','analysis','pnl']},
+ {l:'Report ও Analysis', mods:['reports','analysis','pnl','pbud']},
  {l:'সিস্টেম', mods:['settings','users','roles','audit','loginhist','recycle']}];
 /* Role এ নতুন সারি এখনো না থাকলে আগের নিয়মে (alias) যা চলত সেটাই দেখাই, যাতে খুললেই সব ঠিক দেখায় */
 function rpFill(P){ MODULES.forEach(function(m){ if(!P[m.k] && m.alias && P[m.alias]){ P[m.k]={}; m.acts.forEach(function(a){ P[m.k][a]=P[m.alias][a]?1:0; }); } }); return P; }
@@ -22124,6 +22127,7 @@ function hTbl(hd,rows){
 
 /* ---------- CHANGELOG (নতুনটা সবসময় সবার উপরে) ---------- */
 const CHANGELOG=[
+  {v:"20.02",d:"2026-11-30",t:"মাসিক Budget আলাদা পাতা", li:["Budget মাস শুরুর আগে, P&L মাস শেষে — তাই “খরচ বনাম বিক্রি” এখন বাম মেনুতে আলাদা পাতা <b>🎯 মাসিক Budget</b> (P&L এর ঠিক উপরে)","Budget পাতা থেকেই নতুন মাস তৈরি করা যায় — P&L না খুলেই","একই মাস দুই পাতায়: উপরের “এই মাসের P&L →” / “এই মাসের Budget →” বোতামে এক পাতা থেকে অন্য পাতায়","মাসিক লাভ-ক্ষতি (P&L) পাতা আগের মতো একা — কোনো ট্যাব নেই","মাস মুছলে সতর্কতা: সেই মাসের Budget আর P&L দুটোই মুছবে (Recycle Bin থেকে ফেরত আনা যায়)"]},
   {v:"20.01",d:"2026-11-30",t:"নতুন ট্যাব: খরচ বনাম বিক্রি (Factory + Head Office)", li:["মাসিক P&L পাতায় আলাদা ট্যাব <b>🎯 খরচ বনাম বিক্রি</b> — আগের P&L ট্যাব হুবহু আগের মতো","মাস শুরুর আগে Section ধরে আশা করা বিক্রি, Factory Budget আর Head Office Budget বসালে পুরো হিসাব: খরচ বিক্রির কত %, আর খরচ বাদে কত থাকে","সবুজ / লাল বার্তায় সরাসরি উত্তর: আগের মাসের আসল হারের তুলনায় খরচ কম যাচ্ছে না বেশি, কত টাকা","খরচ দল ধরে: লোকজন, জ্বালানি, মেরামত ও যন্ত্রপাতি, ভাড়া, অফিস ও অন্যান্য, Head Office — দল বদলানো যায়","প্রতিটা খাতে আগের মাসের আসল খরচ পাশে; যে খাত আগের মাসের চেয়ে কম ধরা — ঝুঁকির তালিকায়, মোট কত বাড়তে পারে","কাঁচামাল (RM / PM) আনুমানিক দিলে আনুমানিক লাভ; মাস শেষে আসল সংখ্যা থাকলে পাশে আসল কলামও","Print / PDF (হিসাব + Summary + খাত ধরে Annexure) আর Excel — ইংরেজিতে"]},
   {v:"20.00",d:"2026-11-30",t:"Dark Mode এ লেখা ঝকঝকে", li:["Dark Mode এ লেখা ঝাপসা লাগছিল — Menu, পপআপ, খোঁজার তালিকার পেছনের blur সরানো হয়েছে (Windows এর Chrome এ blur এর উপরের লেখা নরম দেখায়)","প্যানেল ও পপআপ এখন প্রায় নিরেট — পেছনের নকশা লেখার নিচে দেখা যায় না","লেখা, হালকা লেখা, Menu ও ছকের শিরোনামের রং আরও উজ্জ্বল — পড়তে সহজ","Glass চেহারা (রঙিন আলো, কাচের কিনারা) আগের মতোই আছে"]},
   {v:"19.99",d:"2026-11-30",t:"Costing থেকেই নতুন FG ও Machine · Order/Quotation/Budget এ নতুন খোঁজার তালিকা · Glass Dark Mode", li:["Costing এর Product Name ঘরে লিখলে FG Product Master থেকে তালিকা আসে — না মিললে “＋ নতুন FG Product হিসেবে যোগ করুন”, সেভ করলে Master এ যোগ হয়ে এই Costing এর সাথে যুক্ত হয়","Machine / Utility ঘরে না মিললে “＋ নতুন Machine / Utility” — পুরো Machine ফর্ম খোলে, সেভ করলে লাইনে বসে যায় (RM / PM এর জন্য আগে থেকেই আছে)","Order Requirement, দরপত্র (Quotation) আর Budget এ Product বাছা এখন Costing এর RM / PM এর মতো: লিখতে লিখতে নিজে থেকে কিছু বসে না — “Nim” লিখলে Nimki বসে যায় না, পুরো নাম লেখা যায়","↑ ↓ দিয়ে তালিকায় বাছুন, Enter / Tab / ক্লিকে বসে, সাথে সাথে Qty ঘরে কার্সর যায়; পুরো নাম হুবহু লিখে ঘর ছাড়লেও বসে; না মিললে লাল দাগ","Dark Mode এ ছকের ঘরে mouse রাখলে সাদা হয়ে যেত — ঠিক করা হয়েছে","Dark Mode এর নতুন Glass ডিজাইন: গাঢ় নীল-কালো পটভূমিতে হালকা রঙিন আলো, কাচের মতো Menu / উপরের বার / পপআপ, নরম কিনারা — Classic চেহারা ও Light Mode আগের মতোই"]},
@@ -24969,7 +24973,7 @@ const HELP=[
        'ঘরে <b>=200000+300000</b> লিখলে যোগফল বসে, আবার ঘরে ঢুকলে সূত্রটা দেখা যায়।',
        '↑ ↓ ← → Tab Enter দিয়ে ঘর থেকে ঘরে যাওয়া যায়। লিখলে শুধু মোট আর ডান দিকের হিসাব বদলায় — পাতা নড়ে না।',
        '<b>🔒 Lock</b>: মাস শেষ হলে Lock করুন, আর কেউ বদলাতে পারবে না। Print, PDF আর Excel ইংরেজিতে।',
-       '<b>🎯 খরচ বনাম বিক্রি</b> ট্যাব: মাস শুরুর আগে আশা করা বিক্রি, Factory আর Head Office এর Budget বসালে দেখায় খরচ বিক্রির কত %, আগের মাসের আসল হারের চেয়ে কম না বেশি, দল ধরে খরচ আর ঝুঁকির খাত (আগের মাসের চেয়ে কম ধরা)।'])
+       'বাম মেনুর <b>🎯 মাসিক Budget</b> পাতা: মাস শুরুর আগে আশা করা বিক্রি, Factory আর Head Office এর Budget বসালে দেখায় খরচ বিক্রির কত %, আগের মাসের আসল হারের চেয়ে কম না বেশি, দল ধরে খরচ আর ঝুঁকির খাত (আগের মাসের চেয়ে কম ধরা)।'])
 },
 {id:'production', title:'Production ও Variance ⭐', tags:'production উৎপাদন variance ভ্যারিয়েন্স yield usage price tally actual আসল standard requisition রিকুইজিশন',
  html:
@@ -25149,6 +25153,7 @@ const HELP=[
 
 /* ---------- User Guide engine ---------- */
 const CHANGELOG_EN=[
+  {v:"20.02",d:"2026-11-30",t:"Monthly Budget as its own page", li:["Budget comes before the month and P&L after it — Expenses vs Sales is now its own left-menu page <b>Monthly Budget</b>, just above P&L","A new month can be created from the Budget page without opening P&L","The same month on both pages: “This month's P&L →” / “This month's Budget →” buttons switch between them","The Monthly P&L page is on its own again — no tabs","Deleting a month warns that both its budget and P&L are removed (restorable from the Recycle Bin)"]},
   {v:"20.01",d:"2026-11-30",t:"New tab: Expenses vs Sales (factory + head office)", li:["Separate tab <b>Expenses vs Sales</b> on the Monthly P&L page — the existing P&L tab is unchanged","Before the month: enter expected sales by section, the factory budget and the head office budget to see expenses as % of sales and what remains","A green / red verdict: are expenses lower or higher than last month's actual rate, and by how much","Expenses by group: manpower, energy, repair & machinery, rent, admin & others, head office — groups can be changed","Last month's actual next to each head; heads budgeted below last month are listed as risks with the possible increase","Optional material estimate gives an estimated result; actual columns appear once the month's actuals are entered","Print / PDF (scenario, summary and annexure by head) and Excel — in English"]},
   {v:"20.00",d:"2026-11-30",t:"Crisp text in dark mode", li:["Text looked blurry in dark mode — the blur behind the menu, popups and pickers is removed (Chrome on Windows softens text over a blur)","Panels and popups are now nearly solid — the background pattern no longer shows under text","Brighter text, secondary text, menu and table headings — easier to read","The glass look (colour glows, glass edges) is kept"]},
   {v:"19.99",d:"2026-11-30",t:"New FG and machine right from the costing · new picker in Order / Quotation / Budget · glass dark mode", li:["Typing in the costing's Product Name lists the FG Product Master — if nothing matches, “＋ add as a new FG product” saves it to the master and links it to this costing","In the Machine / Utility cell, “＋ add as a new machine / utility” opens the full machine form and puts the new machine on the line (RM / PM already had this)","Product picking in Order Requirement, Quotation and Budget now works like the costing RM / PM picker: nothing is picked while typing — typing “Nim” no longer jumps to Nimki","Choose with ↑ ↓, pick with Enter / Tab / click and the cursor goes to Qty; an exact full name also picks on leaving the cell; no match shows a red border","Dark mode: table cells no longer turn white on mouse hover","New glass design for dark mode: deep navy background with soft colour glows, glass menu / top bar / popups — classic look and light mode unchanged"]},
@@ -28678,7 +28683,7 @@ function plNewAsk(){
   if(s.length){ const p=String(s[0].ym).split('-'); let y=+p[0], m=+p[1]+1; if(m>12){ m=1; y++; } def=y+'-'+String(m).padStart(2,'0'); }
   else { const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-1); def=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
   let ov=document.getElementById('plNewM'); if(!ov){ ov=document.createElement('div'); ov.className='modal-overlay'; ov.id='plNewM'; document.body.appendChild(ov); }
-  ov.innerHTML='<div class="modal" style="max-width:420px;"><div class="modal-head"><h3>📅 নতুন মাসের P&L</h3><button class="close-x" onclick="closeModal(\'plNewM\')">&#10005;</button></div>'+
+  ov.innerHTML='<div class="modal" style="max-width:420px;"><div class="modal-head"><h3>📅 '+(PL_TAB==='fc'?'নতুন মাসের Budget':'নতুন মাসের P&L')+'</h3><button class="close-x" onclick="closeModal(\'plNewM\')">&#10005;</button></div>'+
     '<div class="modal-body"><div class="field"><label>মাস</label><input type="month" id="plNewYm" value="'+def+'" onkeydown="if(event.key===\'Enter\'){ event.preventDefault(); plCreate(this.value); }"></div>'+
     '<div class="muted" style="font-size:12px;line-height:1.6;">'+(s.length?'আগের মাসের খাত, Budget, Commission এর হার আর Closing Stock (Opening হিসেবে) নিজে থেকে আসবে। সংখ্যাগুলো খালি থাকবে।':'প্রথম মাস — Petty Cash এর খাত আর Budget নিজে থেকে বসবে, পরে বদলাতে পারবেন।')+'</div></div>'+
     '<div class="modal-foot"><span style="flex:1"></span><button class="btn" onclick="closeModal(\'plNewM\')">বাতিল</button><button class="btn btn-primary" onclick="plCreate(document.getElementById(\'plNewYm\').value)">তৈরি করুন</button></div></div>';
@@ -28692,14 +28697,14 @@ function plCreate(ym){
   const p=plAll().filter(function(x){ return x.ym<ym; }).sort(function(a,b){ return String(b.ym).localeCompare(String(a.ym)); })[0]||null;
   const r=plFromPrev(ym,p); plAll().push(r); PL_CUR=r.id;
   audit('add','pnl',r.name,'নতুন মাসের P&L');
-  saveDB(); plCloseNew(); render(); toast(plMonName(ym)+' এর P&L তৈরি হয়েছে');
+  saveDB(); plCloseNew(); render(); toast(plMonName(ym)+(PL_TAB==='fc'?' এর Budget তৈরি হয়েছে':' এর P&L তৈরি হয়েছে'));
 }
 function plCloseNew(){ const m=document.getElementById('plNewM'); if(m) m.classList.remove('open'); }
 function plOpen(id){ PL_CUR=id; render(); }
 function plDelete(){
   const r=plCur(); if(!r) return; if(!need('pnl','d','P&L মোছা')) return;
   if(r.lock){ toast('Lock করা — আগে Unlock করুন',true); return; }
-  if(!confirm(plMonName(r.ym)+' এর P&L মুছে ফেলবেন? (Recycle Bin থেকে ফেরত আনা যাবে)')) return;
+  if(!confirm(plMonName(r.ym)+' মুছে ফেলবেন? এই মাসের Budget আর P&L দুটোই মুছবে। (Recycle Bin থেকে ফেরত আনা যাবে)')) return;
   DB.pnl=plAll().filter(function(x){ return x.id!==r.id; }); PL_CUR='';
   audit('delete','pnl',r.name,''); saveDB(); render(); toast('মুছে ফেলা হয়েছে');
 }
@@ -28753,7 +28758,7 @@ function plCalc(r){
 }
 /* ---------- পাতা ---------- */
 function plM(v){ return money(v,0); }
-function plMs(v){ v=n(v); return v<-0.5 ? '('+money(-v,0)+')' : money(v,0); }
+function plMs(v){ v=n(v); if(Math.abs(v)<0.5) return '0'; return v<-0.5 ? '('+money(-v,0)+')' : money(v,0); }
 function plCls(v){ return v<-0.5?'profit-neg':(v>0.5?'profit-pos':''); }
 function plIn(path,v,ro,extra){
   const r=plCur(), fx=r&&r.f&&r.f[path];
@@ -28762,12 +28767,16 @@ function plIn(path,v,ro,extra){
 }
 function plTx(path,v,ro,ph){ return '<input class="pl-tx" data-p="'+path+'" value="'+esc(v||'')+'" '+(ro?'readonly ':'')+'placeholder="'+esc(ph||'')+'" onchange="plSetTx(this)" autocomplete="off">'; }
 function plDelBtn(list,id,ro){ return ro?'':'<button class="pl-x" title="মুছুন" tabindex="-1" onclick="plDelLine(\''+list+'\',\''+id+'\')">&#10005;</button>'; }
-function renderPnlPage(){
-  const r=plCur(), L=plSorted(), ro=plRO(r);
+/* v20.02 — Budget আলাদা পাতা (মাস শুরুর আগে), P&L আলাদা পাতা (মাস শেষে) — একই মাসের রেকর্ড দুই পাতায় */
+function renderPnlPage(){ PL_TAB='pl'; return plPageHTML(); }
+function renderPbudPage(){ PL_TAB='fc'; return plPageHTML(); }
+function plPageHTML(){
+  const r=plCur(), L=plSorted(), ro=plRO(r), isB=PL_TAB==='fc';
   let h='<div class="page-toolbar pl-tb"><div class="pl-tbin">'+
-    '<span class="tb-title">📊 মাসিক লাভ-ক্ষতি (P&L)</span>'+
+    '<span class="tb-title">'+(isB?'🎯 মাসিক Budget — খরচ বনাম বিক্রি':'📊 মাসিক লাভ-ক্ষতি (P&L)')+'</span>'+
     (L.length?('<select class="pl-sel" onchange="plOpen(this.value)" title="মাস">'+L.map(function(x){ return '<option value="'+x.id+'"'+(r&&x.id===r.id?' selected':'')+'>'+esc(plMonName(x.ym))+(x.lock?' 🔒':'')+'</option>'; }).join('')+'</select>'):'')+
     (can('pnl','a')?'<button class="btn btn-sm btn-primary" onclick="plNewAsk()">+ নতুন মাস</button>':'')+
+    (r?'<button class="btn btn-sm btn-ghost" onclick="goTo(\''+(isB?'pnl':'pbud')+'\')" title="একই মাস অন্য পাতায়">'+(isB?'📊 এই মাসের P&L →':'🎯 এই মাসের Budget →')+'</button>':'')+
     '<span style="flex:1"></span>'+
     (r?((PL_TAB==='fc'?'':'<label class="pl-alc">খরচ ভাগ: <select onchange="plSetAlloc(this.value)" '+(ro?'disabled':'')+'>'+PL_ALLOC.map(function(a){ return '<option value="'+a.v+'"'+((r.alloc||'sales')===a.v?' selected':'')+'>'+a.l+'</option>'; }).join('')+'</select></label>')+
       '<button class="btn btn-sm" onclick="plExcelAny()">⬇ Excel</button>'+
@@ -28776,6 +28785,12 @@ function renderPnlPage(){
       (can('pnl','e')?'<button class="btn btn-sm btn-ghost" onclick="plLockTog()">'+(r.lock?'🔓 Unlock':'🔒 Lock')+'</button>':'')+
       (can('pnl','d')?'<button class="btn btn-sm btn-ghost" style="color:var(--danger)" onclick="plDelete()">মুছুন</button>':'')):'')+
     '</div></div>';
+  if(!r && isB){
+    return h+'<div class="panel"><div class="empty-state" style="padding:60px 20px;"><div style="font-size:40px;opacity:.5">🎯</div>'+
+      '<div style="font-size:15px;font-weight:700;margin:8px 0 6px;color:var(--text)">এখনো কোনো মাসের Budget নেই</div>'+
+      '<div style="max-width:540px;margin:0 auto 16px;line-height:1.7">মাস শুরুর আগে আশা করা বিক্রি, Factory আর Head Office এর Budget বসান — দেখাবে খরচ বিক্রির কত %, আগের মাসের চেয়ে কম না বেশি, আর কোন খাতে ঝুঁকি। মাস শেষে একই মাস "মাসিক লাভ-ক্ষতি (P&L)" পাতায় আসল হিসাবের জন্য খুলবে।</div>'+
+      (can('pnl','a')?'<button class="btn btn-primary" onclick="plNewAsk()">+ প্রথম মাসের Budget তৈরি করুন</button>':'')+'</div></div>';
+  }
   if(!r){
     return h+'<div class="panel"><div class="empty-state" style="padding:60px 20px;"><div style="font-size:40px;opacity:.5">📊</div>'+
       '<div style="font-size:15px;font-weight:700;margin:8px 0 6px;color:var(--text)">এখনো কোনো মাসের P&L নেই</div>'+
@@ -28784,9 +28799,7 @@ function renderPnlPage(){
   }
   if(r.lock) h+='<div class="pl-lockbar">🔒 এই মাস Lock করা — শুধু দেখা, Print ও Excel। বদলাতে উপরের <b>Unlock</b> চাপুন।</div>';
   else if(!plCanE()) h+='<div class="pl-lockbar">👁 আপনার শুধু দেখার অনুমতি আছে।</div>';
-  h+='<div class="pl-tabs"><button class="'+(PL_TAB==='pl'?'on':'')+'" onclick="plTabSet(\'pl\')">📊 মাসিক P&L <small>মাস শেষে আসল হিসাব</small></button>'+
-    '<button class="'+(PL_TAB==='fc'?'on':'')+'" onclick="plTabSet(\'fc\')">🎯 খরচ বনাম বিক্রি <small>আশা করা বিক্রিতে Factory + Head Office Budget</small></button></div>';
-  if(PL_TAB==='fc') return h+plFcPageHTML(r,ro);
+  if(isB) return h+plFcPageHTML(r,ro);
   h+='<div class="pl-nav">'+[['plc1','১. বিক্রি ও উৎপাদন'],['plc2','২. Stock'],['plc3','৩. Purchase'],['plc4','৪. কারখানার খরচ'],['plc5','৫. Accrual'],['plc6','৬. বিক্রির খরচ'],['plc7','৭. Head Office'],['plStmtBox','📄 হিসাব']].map(function(t){
       return '<a href="javascript:void(0)" onclick="plJump(\''+t[0]+'\')">'+t[1]+'</a>'; }).join('')+'</div>';
   h+='<div class="pl-grid"><div class="pl-left">'+plInputsHTML(r,ro)+'</div><div class="pl-right"><div id="plKpi">'+plKpiHTML(r)+'</div><div class="panel pl-card" id="plStmtBox"><div id="plStmt">'+plStmtHTML(r)+'</div></div></div></div>';
@@ -29012,8 +29025,7 @@ function plGrpAuto(name){ const s=String(name||'');
   if(/rent|ভাড়া/i.test(s)) return 'rent';
   return 'oth'; }
 function plGrpOf(x){ return (x && x.g && PL_GRP.some(function(g){ return g.k===x.g; })) ? x.g : plGrpAuto(x&&x.n); }
-function plTabSet(t){ PL_TAB=t; try{ localStorage.setItem('amazPlTab',t); }catch(e){} plRerender(); }
-try{ const t=localStorage.getItem('amazPlTab'); if(t==='fc'||t==='pl') PL_TAB=t; }catch(e){}
+
 function plPrevFind(list,x){ if(!list) return null; return list.find(function(q){ return q.id===x.id; }) || list.find(function(q){ return String(q.n||'').trim().toLowerCase()===String(x.n||'').trim().toLowerCase(); }) || null; }
 function plFcCalc(r){
   const p=plPrev(r), P=p?plCalc(p):null, A=plCalc(r);
@@ -29048,7 +29060,7 @@ function plFcPageHTML(r,ro){
     b+='<tr><td>'+esc(x.s.n||'—')+'</td><td>'+plIn('secs.'+x.s.id+'.fs',x.s.fs,ro)+'</td><td class="num" id="fcSP_'+x.s.id+'">'+plPctTxt(F.sales?x.fs/F.sales*100:0)+'</td>'+(F.P?'<td class="num">'+(pv===undefined||pv===null?'—':plM(pv))+'</td>':'')+'</tr>'; });
   b+='</tbody><tfoot><tr><td>মোট বিক্রি</td><td class="num" id="fcT_sales">'+plM(F.sales)+'</td><td class="num">100.0%</td>'+(F.P?'<td class="num">'+plM(F.P.tNet)+'</td>':'')+'</tr></tfoot></table></div>'+
     '<div class="field" style="margin-top:10px;max-width:340px;"><label style="font-size:12px;">কাঁচামাল RM / PM (আনুমানিক, ঐচ্ছিক)</label>'+plIn('fcMat',r.fcMat,ro)+'</div>'+
-    '<div class="pl-hint">Section এর নাম ও সংখ্যা "মাসিক P&L" ট্যাবের Section থেকে আসে। কাঁচামাল না দিলে হিসাব হবে কাঁচামাল ছাড়া।</div>';
+    '<div class="pl-hint">Section এর নাম ও সংখ্যা "মাসিক লাভ-ক্ষতি (P&L)" পাতার Section থেকে আসে। কাঁচামাল না দিলে হিসাব হবে কাঁচামাল ছাড়া।</div>';
   h+=plCard('fcc1','১. আশা করা বিক্রি','মাস শুরুর আগের অনুমান',b);
   /* ২. Factory Budget */
   const grpSel=function(x){ const g=plGrpOf(x); return '<select class="pl-sl" data-p="fx.'+x.id+'.g" onchange="plSetTx(this)" '+(ro?'disabled':'')+' style="min-width:110px">'+PL_GRP.map(function(q){ return '<option value="'+q.k+'"'+(q.k===g?' selected':'')+'>'+q.l+'</option>'; }).join('')+'</select>'; };
@@ -29057,7 +29069,7 @@ function plFcPageHTML(r,ro){
     b+='<tr><td>'+esc(x.x.n||'—')+'</td><td>'+grpSel(x.x)+'</td><td>'+plIn('fx.'+x.x.id+'.b',x.x.b,ro)+'</td><td class="num" id="fcP_'+x.x.id+'">'+plPctTxt(F.pct(x.b))+'</td>'+
       (F.P?'<td class="num">'+(x.pa===null?'—':plM(x.pa))+'</td><td class="num '+(d===null?'':(d<-0.5?'pl-riskc':''))+'" id="fcD_'+x.x.id+'">'+(d===null?'—':plSign(d))+'</td>':'')+'</tr>'; });
   b+='</tbody><tfoot><tr><td colspan="2">মোট Factory</td><td class="num" id="fcT_fx">'+plM(F.fxB)+'</td><td class="num" id="fcT_fxp">'+plPctTxt(F.pct(F.fxB))+'</td>'+(F.P?'<td class="num">'+plM(F.fxPA)+'</td><td class="num" id="fcT_fxd">'+plSign(F.fxB-F.fxPA)+'</td>':'')+'</tr></tfoot></table></div>'+
-    '<div class="pl-hint">Budget এর ঘর "মাসিক P&L" ট্যাবের কারখানার খরচের Budget এর সাথে একই — এক জায়গায় বদলালে দুই জায়গায় বদলায়। খাতের নাম বদলাতে বা নতুন খাত যোগ করতে "মাসিক P&L" ট্যাব ব্যবহার করুন। "আগের চেয়ে" (বন্ধনী) = আগের মাসের আসল খরচের চেয়ে কম ধরা — ঝুঁকি।</div>';
+    '<div class="pl-hint">Budget এর ঘর "মাসিক লাভ-ক্ষতি (P&L)" পাতার কারখানার খরচের Budget এর সাথে একই — এক জায়গায় বদলালে দুই জায়গায় বদলায়। খাতের নাম বদলাতে বা নতুন খাত যোগ করতে "মাসিক লাভ-ক্ষতি (P&L)" পাতা ব্যবহার করুন। "আগের চেয়ে" (বন্ধনী) = আগের মাসের আসল খরচের চেয়ে কম ধরা — ঝুঁকি।</div>';
   h+=plCard('fcc2','২. Factory খরচের Budget','খাত ধরে · দল বদলানো যায়',b);
   /* ৩. Head Office Budget */
   b='<div class="table-wrap"><table class="pl-t no-fz"><thead><tr><th>খাত</th><th class="num">Budget</th><th class="num">বিক্রির %</th>'+(F.P?'<th class="num">'+esc(prevNm)+' আসল</th><th class="num">আগের চেয়ে</th>':'')+'</tr></thead><tbody>';
@@ -29065,7 +29077,7 @@ function plFcPageHTML(r,ro){
     b+='<tr><td>'+esc(x.x.n||'—')+'</td><td>'+plIn('ho.'+x.x.id+'.b',x.x.b,ro)+'</td><td class="num" id="fcP_'+x.x.id+'">'+plPctTxt(F.pct(x.b))+'</td>'+
       (F.P?'<td class="num">'+(x.pa===null?'—':plM(x.pa))+'</td><td class="num '+(d===null?'':(d<-0.5?'pl-riskc':''))+'" id="fcD_'+x.x.id+'">'+(d===null?'—':plSign(d))+'</td>':'')+'</tr>'; });
   b+='</tbody><tfoot><tr><td>মোট Head Office</td><td class="num" id="fcT_ho">'+plM(F.hoB)+'</td><td class="num" id="fcT_hop">'+plPctTxt(F.pct(F.hoB))+'</td>'+(F.P?'<td class="num">'+plM(F.hoPA)+'</td><td class="num" id="fcT_hod">'+plSign(F.hoB-F.hoPA)+'</td>':'')+'</tr></tfoot></table></div>'+
-    '<div class="pl-hint">Head Office এর খাত "মাসিক P&L" ট্যাবের Head Office খাত থেকে আসে।</div>';
+    '<div class="pl-hint">Head Office এর খাত "মাসিক লাভ-ক্ষতি (P&L)" পাতার Head Office খাত থেকে আসে।</div>';
   h+=plCard('fcc3','৩. Head Office খরচের Budget','খাত ধরে',b);
   h+='</div><div class="pl-right"><div id="plFcRight">'+plFcRightHTML(r)+'</div></div></div>';
   return h;
@@ -29097,7 +29109,7 @@ function plFcRightHTML(r){
   h+=line('(−) Factory খরচ',3,'pl-s',true)+line('(−) Head Office খরচ',4,'pl-s',true);
   h+='<tr class="pl-tot"><td>মোট খরচ (Factory + HO)</td>'+cols.map(function(c){ const t=n(c[3])+n(c[4]); return '<td class="num">'+plM(t)+'</td><td class="num">'+pc(t,c[1])+'</td>'; }).join('')+'</tr>';
   h+='<tr class="pl-np"><td>'+(F.mat>0?'আনুমানিক লাভ':'খরচ বাদে বাকি (কাঁচামাল ছাড়া)')+'</td>'+cols.map(function(c,k){ if(k>0 && F.mat>0) return '<td class="num">—</td><td class="num"></td>'; const t=n(c[1])-(k===0?n(c[2]):0)-n(c[3])-n(c[4]); return '<td class="num">'+plMs(t)+'</td><td class="num">'+pc(t,c[1])+'</td>'; }).join('')+'</tr>';
-  h+='</tbody></table></div><div class="pl-hint">'+(F.mat>0?'কাঁচামাল আনুমানিক, তাই লাভ শুধু Budget কলামে। আসল লাভ "মাসিক P&L" ট্যাবে Stock সহ হিসাব হয়।':'কাঁচামাল (RM / PM), Commission ও Stock ধরা হয়নি — এটা লাভ না, শুধু Factory আর Head Office এর খরচ বাদে বাকি। আসল লাভ "মাসিক P&L" ট্যাবে।')+'</div></div>';
+  h+='</tbody></table></div><div class="pl-hint">'+(F.mat>0?'কাঁচামাল আনুমানিক, তাই লাভ শুধু Budget কলামে। আসল লাভ "মাসিক লাভ-ক্ষতি (P&L)" পাতায় Stock সহ হিসাব হয়।':'কাঁচামাল (RM / PM), Commission ও Stock ধরা হয়নি — এটা লাভ না, শুধু Factory আর Head Office এর খরচ বাদে বাকি। আসল লাভ "মাসিক লাভ-ক্ষতি (P&L)" পাতায়।')+'</div></div>';
   /* দল ধরে */
   h+='<div class="panel pl-card"><div class="pl-ch"><b>দল ধরে খরচ</b><small>Factory 5 দল + Head Office</small></div><div class="table-wrap"><table class="pl-st no-fz"><thead><tr><th>দল</th><th class="num">Budget</th><th class="num">মোট খরচের %</th><th class="num">বিক্রির %</th>'+(P?'<th class="num">'+esc(prevNm)+' আসল</th><th class="num">আগের চেয়ে</th>':'')+'</tr></thead><tbody>';
   const gr=F.grp.concat([{g:{l:'Head Office'},b:F.hoB,pa:P?F.hoPA:null}]);
