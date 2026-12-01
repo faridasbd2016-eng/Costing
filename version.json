@@ -1,1 +1,1 @@
-{"version": "20.03", "date": "2026-11-30", "notes": "মাসিক Budget এ RM / PM ক্রয় (Factory ও Head Office)", "notes_en": "RM / PM purchases in the Monthly Budget"}
+{"version": "20.05", "date": "2026-12-01", "notes": "Bug fix: Price List · Budget এর ক্রয় = ক্রয় সারাংশ", "notes_en": "Bug fix: Price List · Budget purchases match buy summary"}
