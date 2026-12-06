@@ -1,1 +1,1 @@
-{"version": "20.09", "date": "2026-12-06", "notes": "Export Setting এ ৬টা আলাদা কলাম · খাত/Material এর পুরো নাম দেখায়", "notes_en": "Six separate columns in Export Setting · full head / material names"}
+{"version": "20.10", "date": "2026-12-06", "notes": "জরুরি — Update এর পর Data ও Cloud সংযোগ চলে যাওয়ার সমস্যা ঠিক", "notes_en": "Urgent — data and cloud connection lost after update fixed"}

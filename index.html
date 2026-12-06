@@ -3233,6 +3233,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" onerror="amzLibFail(this)"></script>
 <script>
 const STORAGE_KEY = 'amaz_costing_v2';
+/* v20.10 — এগুলো loadDB() এর আগেই থাকতে হবে: চালুর সময় normDB → ccMigrate এগুলো পড়ে।
+   (v20.08/09 এ নিচে থাকায় চালুর সময় error হয়ে ফাঁকা ডাটা দেখাত) */
+var CC_EXTRA=[{k:'xMisc',l:'Misc Exp'},{k:'xFum',l:'Fumigation Fee'},{k:'xPrc',l:'PRC ISS'},{k:'xCom',l:'Commission Fee'},{k:'xExd',l:'Export Deal'},{k:'xAut',l:'Automation Fee'}];
+var CC_NEW_HEADS=CC_EXTRA.map(function(e){ return e.l; });
 let DB = loadDB();
 function normDB(d){
   d.rawMaterials = d.rawMaterials||[]; d.packaging = d.packaging||[]; d.products = d.products||[];
@@ -3251,7 +3255,7 @@ function normDB(d){
   if(d.settings.printHl===undefined) d.settings.printHl=true;
   if(d.settings.netWarnPct===undefined) d.settings.netWarnPct=2;
   d.exportPresets = d.exportPresets||[];
-  ccMigrate(d);
+  try{ ccMigrate(d); }catch(e){ console.error('ccMigrate',e); }
   d.sections = d.sections||[];      /* v18.41 — ব্যবহারকারীর বানানো কাস্টম Section */
   d.mixes = d.mixes||[];        /* v18.50 — Mix Carton Costing */
   d.users = d.users||[]; d.roles = d.roles||[]; d.versions = d.versions||[]; d.audit = d.audit||[];
@@ -3261,10 +3265,22 @@ function normDB(d){
 }
 const TS_KEY = 'amaz_costing_v2_ts', IDBONLY_KEY='amaz_costing_idb_only';
 function loadDB(){
-  try{
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if(raw){ return normDB(JSON.parse(raw)); }
-  }catch(e){ console.error(e); }
+  let raw=null;
+  try{ raw = localStorage.getItem(STORAGE_KEY); }catch(e){ console.error(e); }
+  if(raw){
+    let d=null;
+    try{ d=JSON.parse(raw); }catch(e){ console.error(e); }
+    if(d && typeof d==='object'){
+      try{ return normDB(d); }
+      catch(e){
+        /* v20.10 — সাজাতে গিয়ে কোনো ভুল হলেও আসল ডাটা ফেলে ফাঁকা ডাটা দেখানো যাবে না — আর সেভও হবে না, যাতে কিছুই মুছে না যায় */
+        console.error('normDB',e); window.__NOSAVE=true; window.__LOADERR=String(e&&e.message||e);
+        setTimeout(function(){ try{ alert('⚠ Data খুলতে সমস্যা হয়েছে ('+window.__LOADERR+')।\n\nআপনার Data নিরাপদ আছে — কিছুই মুছে ফেলা বা সেভ করা হবে না।\nSoftware এর বিক্রেতার সাথে যোগাযোগ করুন।'); }catch(x){} },800);
+        return d;
+      }
+    }
+    if(raw.length>2){ window.__NOSAVE=true; console.error('stored data unreadable — saving disabled'); }
+  }
   return { rawMaterials:[], packaging:[], machines:[], products:[], fgProducts:[], conversions:[], production:[], budgets:[], quotations:[], mixes:[],
     orderPlan:{ref:'',buyer:'',date:'',lines:[]}, orders:[], exportPresets:[], sections:[], users:[], roles:[], versions:[], audit:[],
     settings:{companyName:'Company Name', address:'', printDetail:true, printHl:true, netWarnPct:2} };
@@ -3755,8 +3771,7 @@ function blankPreset(name){ return {id:uid('pre'), name:name||'নতুন দ�
 /* v20.09 — Export Setting: Amount, VAT এর পরে ৬টা আলাদা কলাম (প্রতি সারিতে নির্দিষ্ট টাকা ভাগ করে বসানো)।
    সারির মোট = Amount/Rate এর হিসাব + এই ৬টা কলামের যোগফল।
    পুরনো "+ Fixed" টাকা (আর v20.08 এর "(Fixed)" সারি) Misc Exp কলামে চলে আসে — মোট খরচ একই থাকে। */
-const CC_EXTRA=[{k:'xMisc',l:'Misc Exp'},{k:'xFum',l:'Fumigation Fee'},{k:'xPrc',l:'PRC ISS'},{k:'xCom',l:'Commission Fee'},{k:'xExd',l:'Export Deal'},{k:'xAut',l:'Automation Fee'}];
-const CC_NEW_HEADS=CC_EXTRA.map(function(e){ return e.l; });
+/* CC_EXTRA / CC_NEW_HEADS উপরে (loadDB এর আগে) সংজ্ঞায়িত — চালুর সময় normDB এ লাগে */
 function ccX(r){ return r ? CC_EXTRA.reduce(function(t,e){ return t+n(r[e.k]); },0) : 0; }
 function ccFx(r){ return n(r&&r.fixed)+ccX(r); }
 function ccFold(lines, once){
@@ -22179,6 +22194,7 @@ function hTbl(hd,rows){
 
 /* ---------- CHANGELOG (নতুনটা সবসময় সবার উপরে) ---------- */
 const CHANGELOG=[
+  {v:"20.10",d:"2026-12-06",t:"জরুরি — Update এর পর Data ও Cloud সংযোগ চলে যাওয়ার সমস্যা ঠিক", li:["v20.08 ও v20.09 তে চালুর সময় একটা ভুলে আগের Data খোলা যেত না — Software ফাঁকা Data দিয়ে চালু হতো, Cloud সংযোগও দেখাত না। এখন ঠিক","আর কখনো চালুর সময় Data সাজাতে সমস্যা হলে Software ফাঁকা Data দেখাবে না ও কিছু সেভ করবে না — আসল Data অক্ষত থাকবে আর সতর্কবার্তা দেখাবে","Release এর আগে পরীক্ষায় যোগ হলো: পুরনো version এর Data রেখে নতুন version খুলে সব Data ঠিক আছে কিনা"]},
   {v:"20.09",d:"2026-12-06",t:"Export Setting এ ৬টা আলাদা কলাম · খাত/Material এর পুরো নাম · Print এ আগের মাস ঐচ্ছিক", li:["Export Setting এ Amount ও VAT এর পরে ৬টা কলাম: Misc Exp, Fumigation Fee, PRC ISS, Commission Fee, Export Deal, Automation Fee — প্রতিটা সারির নির্দিষ্ট টাকা ভাগ করে বসানো যায় (যেমন TT: PRC ISS 500 + Commission Fee 1000 + Export Deal 500 = 2000); সারির মোট = হিসাব + এই কলামগুলো","আগের “+ Fixed” টাকা (Phyto 220, TT 2000) আর v20.08 এর আলাদা “(Fixed)” সারি নিজে থেকে ওই সারির Misc Exp কলামে এসেছে — মোট খরচ একই; v20.08 এর ফাঁকা নতুন খাত-সারিগুলো সরানো","Cloud থেকে পুরনো ধরনের তথ্য এলেও নিজে থেকে নতুন কলামে বসে","Costing এর Forwarding টেবিলেও একই ৬টা কলাম; Print এ ভিত্তির পাশে নির্দিষ্ট টাকা দেখায়","মাসিক Budget ও P&L এ খাতের পুরো নাম দেখায় — ঘর নামের মাপে বড় হয়; ছোট পর্দায় (১৮০০px এর কম) পাতা এক কলামে, তাই কোনো কলাম কাটে না","Costing এর RM / PM টেবিলে Material এর পুরো নাম, Forwarding এর Mode এর পুরো লেখা দেখায়","মাসিক Budget এর উপরে “Print এ আগের মাস” টিক — তুলে দিলে Print / PDF / Excel এ আগের মাসের আসল, তুলনা ও ঝুঁকি বাদ, শুধু এই মাসের Budget আসে (পছন্দটা এই ডিভাইসে মনে থাকে)"]},
   {v:"20.08",d:"2026-12-06",t:"Export Setting — Min/Max ও + Fixed কলাম সরানো, ৬টা নতুন খাত", li:["“+ Fixed ৳” কলাম আর নেই — Phyto আর TT charge এর সাথে যে নির্দিষ্ট টাকা ছিল (যেমন 220, 2000) সেটা নিজে থেকে আলাদা “Phyto (Fixed)” / “TT charge (Fixed)” সারিতে চলে গেছে; কোনো Costing এর খরচ এক পয়সাও বদলায়নি","“সর্বনিম্ন ৳ / সর্বোচ্চ ৳” কলাম লুকানো — কোনো দেশের TT তে এগুলোতে আগে থেকে সংখ্যা থাকলে শুধু তখনই দেখায়","সব দেশে নতুন খাত: Misc Exp, Fumigation Fee, PRC ISS, Commission Fee, Export Deal, Automation Fee (Fixed, ফাঁকা — টাকা বসালেই হিসাবে যোগ হবে); নতুন দেশেও এগুলো থাকে","Costing এর Forwarding টেবিল থেকেও “+ Fixed” কলাম সরানো; নিজের মানে থাকা Costing গুলোর Fixed টাকাও আলাদা সারিতে গেছে","Help এর TT Charge অংশ নতুন নিয়মে"]},
   {v:"20.07",d:"2026-12-06",t:"মাসিক Budget — খাতে টিক দিয়ে বাকি (ঘাটতি) মেলানো", li:["Factory আর Head Office খরচের প্রতিটা খাতের বামে ☐ টিক বক্স — টিক দেওয়া খাতের সারি হালকা রঙে দেখায়","Budget এর নিচে নতুন “৫. বাকি মেলানো” — টিক দেওয়া খাতগুলো বড় থেকে ছোট সাজানো: Budget, বিক্রির %, ঘাটতির % আর ক্রমযোগ; তারপর বাকি থাকে → টিক দেওয়া খাত বাদ দিলে → এরপর বাকি থাকে; ঘাটতি মিলল কিনা সবুজ/লাল বার্তায়","কোনো টিক না থাকলে সবচেয়ে বেশি খরচের ৮টা খাত দেখায়","Budget এর সংখ্যা বদলালে হিসাব সাথে সাথে বদলায়; “সব টিক তুলুন” বোতাম; নতুন মাসে টিক আসে না","Print / PDF: Summary এর পর “4. Balancing the Remaining” আর ঠিক তার নিচে Factory ও Head Office এর খাতভিত্তিক খরচ (আলাদা পাতায় না), টিক দেওয়া খাতে ✓ চিহ্ন; Excel এও একই"]},
@@ -25212,6 +25228,7 @@ const HELP=[
 
 /* ---------- User Guide engine ---------- */
 const CHANGELOG_EN=[
+  {v:"20.10",d:"2026-12-06",t:"Urgent — data and cloud connection lost after update fixed", li:["In v20.08 and v20.09 a start-up error stopped existing data from opening — the app started with empty data and no cloud connection. Fixed","If preparing the data ever fails at start-up again, the app will not show empty data or save anything — the real data stays untouched and a warning is shown","Release checks now include opening the new version on top of an older version’s data and confirming everything is still there"]},
   {v:"20.09",d:"2026-12-06",t:"Six separate columns in Export Setting · full head / material names", li:["Export Setting now has six columns after Amount and VAT: Misc Exp, Fumigation Fee, PRC ISS, Commission Fee, Export Deal, Automation Fee — split each row’s fixed amount across them (e.g. TT: PRC ISS 500 + Commission Fee 1000 + Export Deal 500 = 2000); row total = calculation + these columns","The old “+ Fixed” amounts (Phyto 220, TT 2000) and the separate “(Fixed)” rows from v20.08 moved automatically into that row’s Misc Exp column — totals unchanged; the empty head rows added in v20.08 were removed","Old-format data arriving from the cloud is converted automatically","The costing’s forwarding table has the same six columns; prints show the fixed amount next to the basis","Monthly Budget and P&L show full head names — the field grows to fit; below 1800px the page uses one column so nothing is cut","Full material names in the costing RM / PM tables and full mode text in the forwarding table","New “Previous month in print” tick on the Monthly Budget toolbar — untick it and Print / PDF / Excel leave out last month’s actuals, comparison and risks, showing only this month’s budget (remembered on this device)"]},
   {v:"20.08",d:"2026-12-06",t:"Export Setting — Min/Max and + Fixed columns removed, 6 new heads", li:["The “+ Fixed ৳” column is gone — the fixed amount that sat with Phyto and TT charge (e.g. 220, 2000) moved automatically to its own “Phyto (Fixed)” / “TT charge (Fixed)” row; no costing changed by even a paisa","“Minimum ৳ / Maximum ৳” columns hidden — shown only if a country’s TT line already has values in them","New heads in every country: Misc Exp, Fumigation Fee, PRC ISS, Commission Fee, Export Deal, Automation Fee (Fixed, empty — enter an amount and it counts); new countries get them too","“+ Fixed” column also removed from the costing’s forwarding table; costings with their own values had their fixed amounts moved to separate rows too","Help section on TT charge updated"]},
   {v:"20.07",d:"2026-12-06",t:"Monthly Budget — tick heads to balance the remaining shortfall", li:["A ☐ tick box on the left of every Factory and Head Office expense head — ticked rows are highlighted","New “5. Balancing the remaining” below the budget — ticked heads sorted largest first with budget, % of sales, % of shortfall and cumulative total; then Remaining → ticked heads taken out → remaining after that, with a green/red message saying whether the shortfall is covered","With nothing ticked it lists the 8 heads with the highest spending","Updates instantly when budget figures change; “Clear all ticks” button; ticks are not carried to a new month","Print / PDF: “4. Balancing the Remaining” after the summary, with the Factory and Head Office expenses by head directly below it (no separate page) and ✓ on ticked heads; Excel too"]},
