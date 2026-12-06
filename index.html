@@ -3525,7 +3525,8 @@ function mhAll(){ mhScan(document.getElementById('content')); document.querySele
 function mhStart(){ if(MH_OBS) return; MH_OBS=new MutationObserver(function(){ if(MH_BUSY) return; clearTimeout(MH_T); MH_T=setTimeout(mhAll,30); });
   MH_OBS.observe(document.body,{childList:true,subtree:true}); setTimeout(mhAll,0); }
 function mhStop(){ if(MH_OBS){ MH_OBS.disconnect(); MH_OBS=null; } }
-function money(v,d){ d=(d===undefined)?2:d; return n(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function money(v,d){ d=(d===undefined)?2:d; let x=n(v); if(Math.abs(x)<0.5*Math.pow(10,-d)) x=0;   /* v20.12 — “-0.00” আর দেখাবে না */
+  return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
 function pct(v){ return (n(v)*100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'%'; }
 /* trailing zero ফেলে দেয় — 1.000000 -> 1, 0.001370 -> 0.00137 */
 function trimNum(v,d){ let s=money(v,(d===undefined)?6:d);
@@ -4313,7 +4314,8 @@ function calc(p0){
     totalCostCtn = mfgCtn + indirectCtn + fwdCtn + freightCtn + sellOhCtn;
   }
   const grossCtn=sellBdt-mfgCtn;
-  const netCtn=grossCtn-indirectCtn-fwdCtn-freightCtn-sellOhCtn;
+  let netCtn=grossCtn-indirectCtn-fwdCtn-freightCtn-sellOhCtn;
+  if(Math.abs(netCtn)<1e-6) netCtn=0;      /* v20.12 — Break-even দামে ভগ্নাংশের ভুলে “−0.00 লোকসান” দেখাত */
   function share(v){ return sellBdt>0 ? v/sellBdt : 0; }
   function toUsd(v){ return usd>0 ? v/usd : 0; }
   /* ---- Actual Sales Price (without VAT) — Export হলে USD, নাহলে ৳ ---- */
@@ -4326,7 +4328,8 @@ function calc(p0){
      প্রকৃত দাম ধরেই বের করা হয়। Break-even এর fwdCtn অপরিবর্তিত থাকে। */
   const actFwdCtn   = hasAct ? (ttLive ? fwdAt(actUsd) : fwdCtn) : 0;
   const actSellOhCtn= hasAct ? sohAt(actBdt) : 0;
-  const actNetCtn   = hasAct ? (actGrossCtn - indirectCtn - actFwdCtn - freightCtn - actSellOhCtn) : 0;
+  let actNetCtn   = hasAct ? (actGrossCtn - indirectCtn - actFwdCtn - freightCtn - actSellOhCtn) : 0;
+  if(Math.abs(actNetCtn)<1e-6) actNetCtn=0;
   const actCostCtn  = hasAct ? (mfgCtn + indirectCtn + actFwdCtn + freightCtn + actSellOhCtn) : 0;
   const actVsBe     = hasAct ? (actBdt - sellBdt) : 0;
   const actMargin   = actBdt>0 ? actNetCtn/actBdt : 0;
@@ -8322,6 +8325,7 @@ function openProductModal(id, forceType){
   PM_VIEW=pmView; pmViewUndo();
   if(!id && !forceType) return newCosting();          /* ধরন ছাড়া নতুন sheet খোলা যাবে না */
   CUR = PM_RESTORE ? JSON.parse(JSON.stringify(PM_RESTORE)) : (id ? JSON.parse(JSON.stringify(DB.products.find(function(x){return x.id===id;}))) : blankProduct());
+  try{ if(CUR && Array.isArray(CUR.commonCosts)) CUR.commonCosts=ccFold(CUR.commonCosts,false).v; }catch(e){}   /* v20.12 — পুরনো Version/Draft এর “+ Fixed” টাকা Misc Exp এ দেখাবে */
   if(!id && !PM_RESTORE) CUR.ctype=forceType;
   if(!id && !PM_RESTORE && NEW_TPL){ CUR=tplApply(CUR); CUR.ctype=forceType; }
   CUR.manpower=CUR.manpower||[]; CUR.powerLines=CUR.powerLines||[]; CUR.commonCosts=CUR.commonCosts||[];
@@ -17281,7 +17285,7 @@ function buildCostingWS(wb, p, sheetName, refs){
   if(ex){
     const rCcH=++R; put(rCcH,1,'Common cost (Forwarding)',{f:bold});
     put(rCcH,3,'Rate',{f:bold,a:rightA}); put(rCcH,4,'Amount',{f:bold,a:rightA});
-    put(rCcH,6,'VAT %',{f:bold,a:rightA}); put(rCcH,7,'+ Fixed',{f:bold,a:rightA});
+    put(rCcH,6,'VAT %',{f:bold,a:rightA}); put(rCcH,7,'Fees ৳',{f:bold,a:rightA});
     put(rCcH,9,'Mode',{f:bold});
     box(rCcH,1,11,{bottom:XT.med});
     const ccS=R+1;
@@ -22197,6 +22201,7 @@ function hTbl(hd,rows){
 
 /* ---------- CHANGELOG (নতুনটা সবসময় সবার উপরে) ---------- */
 const CHANGELOG=[
+  {v:"20.12",d:"2026-12-06",t:"পুরো Software স্ক্যান — হিসাবের ছোট ভুল ঠিক", li:["Break-even দামে (Selling Price auto) ভগ্নাংশের ভুলে Net −0.00 দেখাত আর সহকারী “লোকসান — ৳0.00” বলত; এখন ঠিক 0 আর কোনো লোকসান সতর্কতা নেই","কোথাও আর “-0.00” দেখাবে না","পুরনো Version / Draft থেকে Costing খুললে পুরনো “+ Fixed” টাকা Misc Exp কলামে দেখায় (হিসাব আগেও ঠিক ছিল, শুধু ঘরে দেখাত না)","Costing এর Excel এ Forwarding এর কলামের নাম “Fees ৳” (Misc Exp … Automation Fee এর যোগফল)","যাচাই: Export Setting এর নতুন কলামের টাকা Costing, নিজের মানের Costing, Order Requirement এর Forwarding, Lock করা Order আর Print — সব জায়গায় হুবহু মিলেছে"]},
   {v:"20.11",d:"2026-12-06",t:"Costing এর Forwarding টেবিলে শিরোনাম ও সংখ্যা এক লাইনে", li:["Forwarding Cost টেবিলে Amount / Rate, VAT % আর Misc Exp … Automation Fee এর শিরোনাম ও সংখ্যা এখন ডানে মিলিয়ে — প্রতিটা সংখ্যা ঠিক নিজের শিরোনামের নিচে, Amount (৳) এর মতো","Export Setting পাতার টেবিলেও একই রকম","টেবিলের নিচের সূত্রের লেখা নতুন কলাম অনুযায়ী"]},
   {v:"20.10",d:"2026-12-06",t:"জরুরি — Update এর পর Data ও Cloud সংযোগ চলে যাওয়ার সমস্যা ঠিক", li:["v20.08 ও v20.09 তে চালুর সময় একটা ভুলে আগের Data খোলা যেত না — Software ফাঁকা Data দিয়ে চালু হতো, Cloud সংযোগও দেখাত না। এখন ঠিক","আর কখনো চালুর সময় Data সাজাতে সমস্যা হলে Software ফাঁকা Data দেখাবে না ও কিছু সেভ করবে না — আসল Data অক্ষত থাকবে আর সতর্কবার্তা দেখাবে","Release এর আগে পরীক্ষায় যোগ হলো: পুরনো version এর Data রেখে নতুন version খুলে সব Data ঠিক আছে কিনা"]},
   {v:"20.09",d:"2026-12-06",t:"Export Setting এ ৬টা আলাদা কলাম · খাত/Material এর পুরো নাম · Print এ আগের মাস ঐচ্ছিক", li:["Export Setting এ Amount ও VAT এর পরে ৬টা কলাম: Misc Exp, Fumigation Fee, PRC ISS, Commission Fee, Export Deal, Automation Fee — প্রতিটা সারির নির্দিষ্ট টাকা ভাগ করে বসানো যায় (যেমন TT: PRC ISS 500 + Commission Fee 1000 + Export Deal 500 = 2000); সারির মোট = হিসাব + এই কলামগুলো","আগের “+ Fixed” টাকা (Phyto 220, TT 2000) আর v20.08 এর আলাদা “(Fixed)” সারি নিজে থেকে ওই সারির Misc Exp কলামে এসেছে — মোট খরচ একই; v20.08 এর ফাঁকা নতুন খাত-সারিগুলো সরানো","Cloud থেকে পুরনো ধরনের তথ্য এলেও নিজে থেকে নতুন কলামে বসে","Costing এর Forwarding টেবিলেও একই ৬টা কলাম; Print এ ভিত্তির পাশে নির্দিষ্ট টাকা দেখায়","মাসিক Budget ও P&L এ খাতের পুরো নাম দেখায় — ঘর নামের মাপে বড় হয়; ছোট পর্দায় (১৮০০px এর কম) পাতা এক কলামে, তাই কোনো কলাম কাটে না","Costing এর RM / PM টেবিলে Material এর পুরো নাম, Forwarding এর Mode এর পুরো লেখা দেখায়","মাসিক Budget এর উপরে “Print এ আগের মাস” টিক — তুলে দিলে Print / PDF / Excel এ আগের মাসের আসল, তুলনা ও ঝুঁকি বাদ, শুধু এই মাসের Budget আসে (পছন্দটা এই ডিভাইসে মনে থাকে)"]},
@@ -25232,6 +25237,7 @@ const HELP=[
 
 /* ---------- User Guide engine ---------- */
 const CHANGELOG_EN=[
+  {v:"20.12",d:"2026-12-06",t:"Full software scan — small calculation fixes", li:["At break-even price (auto selling price) a rounding error showed Net −0.00 and the assistant reported “Loss — ৳0.00”; it is now exactly 0 with no loss warning","“-0.00” no longer appears anywhere","Opening a costing from an old version / draft shows the old “+ Fixed” amount in the Misc Exp column (the calculation was already correct, it just wasn’t shown)","The costing Excel labels the forwarding column “Fees ৳” (total of Misc Exp … Automation Fee)","Verified: the new Export Setting columns match exactly across costing, own-value costing, Order Requirement forwarding, locked orders and prints"]},
   {v:"20.11",d:"2026-12-06",t:"Costing forwarding table — headings and figures aligned", li:["In the Forwarding Cost table, Amount / Rate, VAT % and Misc Exp … Automation Fee headings and figures are now right-aligned together — every figure sits exactly under its heading, like Amount (৳)","Same in the Export Setting table","The formula note under the table reflects the new columns"]},
   {v:"20.10",d:"2026-12-06",t:"Urgent — data and cloud connection lost after update fixed", li:["In v20.08 and v20.09 a start-up error stopped existing data from opening — the app started with empty data and no cloud connection. Fixed","If preparing the data ever fails at start-up again, the app will not show empty data or save anything — the real data stays untouched and a warning is shown","Release checks now include opening the new version on top of an older version’s data and confirming everything is still there"]},
   {v:"20.09",d:"2026-12-06",t:"Six separate columns in Export Setting · full head / material names", li:["Export Setting now has six columns after Amount and VAT: Misc Exp, Fumigation Fee, PRC ISS, Commission Fee, Export Deal, Automation Fee — split each row’s fixed amount across them (e.g. TT: PRC ISS 500 + Commission Fee 1000 + Export Deal 500 = 2000); row total = calculation + these columns","The old “+ Fixed” amounts (Phyto 220, TT 2000) and the separate “(Fixed)” rows from v20.08 moved automatically into that row’s Misc Exp column — totals unchanged; the empty head rows added in v20.08 were removed","Old-format data arriving from the cloud is converted automatically","The costing’s forwarding table has the same six columns; prints show the fixed amount next to the basis","Monthly Budget and P&L show full head names — the field grows to fit; below 1800px the page uses one column so nothing is cut","Full material names in the costing RM / PM tables and full mode text in the forwarding table","New “Previous month in print” tick on the Monthly Budget toolbar — untick it and Print / PDF / Excel leave out last month’s actuals, comparison and risks, showing only this month’s budget (remembered on this device)"]},
@@ -26605,7 +26611,7 @@ function costHealth(p, r, saleBasis){
   if(!(n(p.batchDay)>0)) add('bad',0,'p_batchDay','Batch / Day বসানো নেই — মজুরি ও O/H ভাগ হবে না','Batch / Day is empty — labour and overhead cannot be shared');
   const sf=r.isExport?'p_sellUsd':'p_sellBdt';
   if(!(B.sale>0)) add('bad',0,sf,'বিক্রয়মূল্য বসানো নেই','No selling price');
-  else if(B.net<0) add('bad',0,B.act?'p_sellNoVat':sf,(B.act?'প্রকৃত দামে ':'')+'লোকসান — প্রতি '+r.uLab+' ৳'+money(-B.net,2),(B.act?'At actual price: ':'')+'Loss — ৳'+money(-B.net,2)+' per '+r.uLab);
+  else if(B.net<-0.005) add('bad',0,B.act?'p_sellNoVat':sf,(B.act?'প্রকৃত দামে ':'')+'লোকসান — প্রতি '+r.uLab+' ৳'+money(-B.net,2),(B.act?'At actual price: ':'')+'Loss — ৳'+money(-B.net,2)+' per '+r.uLab);
   else if(B.net/B.sale*100<tgt) add('warn',5,'p_targetMargin',(B.act?'প্রকৃত দামে ':'')+'Margin '+money(B.net/B.sale*100,1)+'% — লক্ষ্য '+money(tgt,0)+'% এর নিচে',(B.act?'At actual price: ':'')+'margin '+money(B.net/B.sale*100,1)+'% — below the '+money(tgt,0)+'% target');
   if(r.isExport && !(r.usd>0)) add('bad',0,'p_usd','USD Rate নেই','USD rate is missing');
   if(n(p.loss)<0) add('bad',0,'p_loss','Process Loss ঋণাত্মক','Process loss is negative');
