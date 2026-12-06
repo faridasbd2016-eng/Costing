@@ -1998,7 +1998,10 @@ table.pl-t tbody tr:hover{background:transparent;}
 /* v20.09 — খাত / Material এর পুরো নাম দেখাবে: ঘর নামের মাপে বড় হয় */
 .pl-t .pl-tx{field-sizing:content;min-width:140px;max-width:460px;}
 #rmLinesTable td:first-child input,#pkLinesTable td:first-child input{field-sizing:content;min-width:230px;max-width:440px;}
-#ccTable td:nth-child(2) select{min-width:190px;} #ccTable td:first-child input{field-sizing:content;min-width:140px;max-width:300px;}
+#ccTable td:nth-child(2) select{min-width:190px;}
+#ccTable td:nth-child(n+3):nth-child(-n+10) input,.pre-cc td:nth-child(n+3):nth-child(-n+10) input{text-align:right;}
+.pre-cc td:nth-child(n+3) .num-cell{display:block;text-align:right;}
+#ccTable th,#ccTable td{vertical-align:middle;} #ccTable thead th.num{white-space:normal;line-height:1.2;} #ccTable td:first-child input{field-sizing:content;min-width:140px;max-width:300px;}
 .pl-in:focus,.pl-tx:focus,.pl-sl:focus{outline:2px solid var(--primary-2);border-color:var(--primary-2);background:var(--panel);}
 .pl-in[readonly],.pl-tx[readonly]{background:transparent;border-color:transparent;}
 .pl-in.pl-fx{border-left:3px solid var(--accent);}
@@ -2781,13 +2784,13 @@ html.ui-modern[data-theme="dark"] .pl-tabs button.on{background:var(--grad);bord
       <div style="display:flex; justify-content:flex-end; margin-bottom:6px;"><button class="btn btn-sm btn-ghost" id="ccAddBtn" onclick="addLine('cc')">+ Add Cost Head</button></div>
       <div style="overflow-x:auto;"><table class="line-table" id="ccTable">
         <thead><tr><th style="min-width:150px">Cost Head</th><th style="min-width:170px">Mode</th>
-        <th style="width:110px">Amount / Rate</th><th style="width:80px">VAT %</th>
-        <th style="width:88px">Misc Exp</th><th style="width:88px">Fumigation Fee</th><th style="width:88px">PRC ISS</th><th style="width:88px">Commission Fee</th><th style="width:88px">Export Deal</th><th style="width:88px">Automation Fee</th>
+        <th style="width:100px" class="num">Amount / Rate</th><th style="width:66px" class="num">VAT %</th>
+        <th style="width:88px" class="num">Misc Exp</th><th style="width:88px" class="num">Fumigation Fee</th><th style="width:88px" class="num">PRC ISS</th><th style="width:88px" class="num">Commission Fee</th><th style="width:88px" class="num">Export Deal</th><th style="width:88px" class="num">Automation Fee</th>
         <th style="width:120px" class="num">Amount (৳)</th><th style="width:38px" class="mid"></th></tr></thead>
         <tbody id="ccBody"></tbody><tfoot id="ccFoot"></tfoot>
       </table></div>
-      <p class="hint" style="margin-top:6px;"><b>Auto: Shipment Kg × Rate</b> (Phyto) = (PackSize × Pkt/Ctn × Loading Ctn) × Rate × (1+VAT%) + Fixed &nbsp;·&nbsp;
-      <b>Auto: Invoice USD × %</b> (TT charge) = (Sales USD × Loading Ctn × Rate%) × USD Rate + Fixed</p>
+      <p class="hint" style="margin-top:6px;"><b>Auto: Shipment Kg × Rate</b> (Phyto) = (PackSize × Pkt/Ctn × Loading Ctn) × Rate × (1+VAT%) &nbsp;·&nbsp;
+      <b>Auto: Invoice USD × %</b> (TT charge) = (Sales USD × Loading Ctn × Rate%) × USD Rate &nbsp;·&nbsp; Amount (৳) = this + Misc Exp … Automation Fee</p>
 
       <div class="sec-title">Freight</div>
       <div class="field-row cols-3">
@@ -3725,10 +3728,10 @@ function renderExportSettings(){
   h+='<div class="sec-title">Common Cost &mdash; প্রতি shipment (Forwarding পুল)</div>'+
      '<div style="display:flex;justify-content:flex-end;margin-bottom:6px;">'+
      '<button class="btn btn-sm btn-ghost" onclick="addPreLine(\''+pr.id+'\')">+ Cost Head</button></div>'+
-     '<div style="overflow-x:auto;"><table class="line-table"><thead><tr>'+
+     '<div style="overflow-x:auto;"><table class="line-table pre-cc"><thead><tr>'+
      '<th style="min-width:170px">Cost Head</th><th style="min-width:165px">Mode</th>'+
-     '<th style="width:100px">Amount / Rate</th><th style="width:64px">VAT %</th>'+
-     CC_EXTRA.map(function(e){ return '<th style="width:92px;white-space:normal;line-height:1.2;">'+e.l+' ৳</th>'; }).join('')+
+     '<th style="width:100px" class="num">Amount / Rate</th><th style="width:64px" class="num">VAT %</th>'+
+     CC_EXTRA.map(function(e){ return '<th class="num" style="width:92px;white-space:normal;line-height:1.2;">'+e.l+' ৳</th>'; }).join('')+
      (mmOn?'<th style="width:90px">সর্বনিম্ন ৳</th><th style="width:90px">সর্বোচ্চ ৳</th>':'')+
      '<th style="width:36px" class="mid"></th></tr></thead><tbody>'+
      (pr.lines||[]).map(function(l,i){ const md=l.mode||'fixed', auto=(md!=='fixed'), tt=(md==='tt');
@@ -9015,9 +9018,9 @@ function renderAllLines0(){
     ccB.innerHTML = (preL.lines||[]).map(function(l,i){ const d=r.cc[i]||{amount:0}; const md=l.mode||'fixed';
       const mL=(CC_MODES.find(function(m){return m.v===md;})||{l:md}).l;
       return '<tr><td>'+esc(l.label||'-')+'</td><td class="muted">'+esc(mL)+'</td>'+
-        '<td class="muted">'+esc(md==='fixed'?l.amount:l.rate)+'</td>'+
-        '<td class="muted">'+esc(md==='phyto'?l.vat:'-')+'</td>'+
-        CC_EXTRA.map(function(e){ return '<td class="muted">'+(n(l[e.k])?money(l[e.k],0):'-')+'</td>'; }).join('')+
+        '<td class="num-cell">'+(md==='fixed'?(n(l.amount)?money(l.amount,0):'-'):esc(l.rate==null?'':l.rate))+'</td>'+
+        '<td class="num-cell">'+(md==='phyto'&&n(l.vat)?esc(l.vat):'-')+'</td>'+
+        CC_EXTRA.map(function(e){ return '<td class="num-cell">'+(n(l[e.k])?money(l[e.k],0):'-')+'</td>'; }).join('')+
         '<td class="num-cell">'+money(d.amount)+'</td><td></td></tr>'; }).join('')+
       '<tr><td colspan="12" class="hint" style="padding:8px 6px;">🔗 <b>"'+esc(preL.name)+
       '"</b> Export Setting থেকে আসছে &mdash; বদলাতে সাইডবারে <b>Export Setting</b> পেজে যান।</td></tr>';
@@ -22194,6 +22197,7 @@ function hTbl(hd,rows){
 
 /* ---------- CHANGELOG (নতুনটা সবসময় সবার উপরে) ---------- */
 const CHANGELOG=[
+  {v:"20.11",d:"2026-12-06",t:"Costing এর Forwarding টেবিলে শিরোনাম ও সংখ্যা এক লাইনে", li:["Forwarding Cost টেবিলে Amount / Rate, VAT % আর Misc Exp … Automation Fee এর শিরোনাম ও সংখ্যা এখন ডানে মিলিয়ে — প্রতিটা সংখ্যা ঠিক নিজের শিরোনামের নিচে, Amount (৳) এর মতো","Export Setting পাতার টেবিলেও একই রকম","টেবিলের নিচের সূত্রের লেখা নতুন কলাম অনুযায়ী"]},
   {v:"20.10",d:"2026-12-06",t:"জরুরি — Update এর পর Data ও Cloud সংযোগ চলে যাওয়ার সমস্যা ঠিক", li:["v20.08 ও v20.09 তে চালুর সময় একটা ভুলে আগের Data খোলা যেত না — Software ফাঁকা Data দিয়ে চালু হতো, Cloud সংযোগও দেখাত না। এখন ঠিক","আর কখনো চালুর সময় Data সাজাতে সমস্যা হলে Software ফাঁকা Data দেখাবে না ও কিছু সেভ করবে না — আসল Data অক্ষত থাকবে আর সতর্কবার্তা দেখাবে","Release এর আগে পরীক্ষায় যোগ হলো: পুরনো version এর Data রেখে নতুন version খুলে সব Data ঠিক আছে কিনা"]},
   {v:"20.09",d:"2026-12-06",t:"Export Setting এ ৬টা আলাদা কলাম · খাত/Material এর পুরো নাম · Print এ আগের মাস ঐচ্ছিক", li:["Export Setting এ Amount ও VAT এর পরে ৬টা কলাম: Misc Exp, Fumigation Fee, PRC ISS, Commission Fee, Export Deal, Automation Fee — প্রতিটা সারির নির্দিষ্ট টাকা ভাগ করে বসানো যায় (যেমন TT: PRC ISS 500 + Commission Fee 1000 + Export Deal 500 = 2000); সারির মোট = হিসাব + এই কলামগুলো","আগের “+ Fixed” টাকা (Phyto 220, TT 2000) আর v20.08 এর আলাদা “(Fixed)” সারি নিজে থেকে ওই সারির Misc Exp কলামে এসেছে — মোট খরচ একই; v20.08 এর ফাঁকা নতুন খাত-সারিগুলো সরানো","Cloud থেকে পুরনো ধরনের তথ্য এলেও নিজে থেকে নতুন কলামে বসে","Costing এর Forwarding টেবিলেও একই ৬টা কলাম; Print এ ভিত্তির পাশে নির্দিষ্ট টাকা দেখায়","মাসিক Budget ও P&L এ খাতের পুরো নাম দেখায় — ঘর নামের মাপে বড় হয়; ছোট পর্দায় (১৮০০px এর কম) পাতা এক কলামে, তাই কোনো কলাম কাটে না","Costing এর RM / PM টেবিলে Material এর পুরো নাম, Forwarding এর Mode এর পুরো লেখা দেখায়","মাসিক Budget এর উপরে “Print এ আগের মাস” টিক — তুলে দিলে Print / PDF / Excel এ আগের মাসের আসল, তুলনা ও ঝুঁকি বাদ, শুধু এই মাসের Budget আসে (পছন্দটা এই ডিভাইসে মনে থাকে)"]},
   {v:"20.08",d:"2026-12-06",t:"Export Setting — Min/Max ও + Fixed কলাম সরানো, ৬টা নতুন খাত", li:["“+ Fixed ৳” কলাম আর নেই — Phyto আর TT charge এর সাথে যে নির্দিষ্ট টাকা ছিল (যেমন 220, 2000) সেটা নিজে থেকে আলাদা “Phyto (Fixed)” / “TT charge (Fixed)” সারিতে চলে গেছে; কোনো Costing এর খরচ এক পয়সাও বদলায়নি","“সর্বনিম্ন ৳ / সর্বোচ্চ ৳” কলাম লুকানো — কোনো দেশের TT তে এগুলোতে আগে থেকে সংখ্যা থাকলে শুধু তখনই দেখায়","সব দেশে নতুন খাত: Misc Exp, Fumigation Fee, PRC ISS, Commission Fee, Export Deal, Automation Fee (Fixed, ফাঁকা — টাকা বসালেই হিসাবে যোগ হবে); নতুন দেশেও এগুলো থাকে","Costing এর Forwarding টেবিল থেকেও “+ Fixed” কলাম সরানো; নিজের মানে থাকা Costing গুলোর Fixed টাকাও আলাদা সারিতে গেছে","Help এর TT Charge অংশ নতুন নিয়মে"]},
@@ -25228,6 +25232,7 @@ const HELP=[
 
 /* ---------- User Guide engine ---------- */
 const CHANGELOG_EN=[
+  {v:"20.11",d:"2026-12-06",t:"Costing forwarding table — headings and figures aligned", li:["In the Forwarding Cost table, Amount / Rate, VAT % and Misc Exp … Automation Fee headings and figures are now right-aligned together — every figure sits exactly under its heading, like Amount (৳)","Same in the Export Setting table","The formula note under the table reflects the new columns"]},
   {v:"20.10",d:"2026-12-06",t:"Urgent — data and cloud connection lost after update fixed", li:["In v20.08 and v20.09 a start-up error stopped existing data from opening — the app started with empty data and no cloud connection. Fixed","If preparing the data ever fails at start-up again, the app will not show empty data or save anything — the real data stays untouched and a warning is shown","Release checks now include opening the new version on top of an older version’s data and confirming everything is still there"]},
   {v:"20.09",d:"2026-12-06",t:"Six separate columns in Export Setting · full head / material names", li:["Export Setting now has six columns after Amount and VAT: Misc Exp, Fumigation Fee, PRC ISS, Commission Fee, Export Deal, Automation Fee — split each row’s fixed amount across them (e.g. TT: PRC ISS 500 + Commission Fee 1000 + Export Deal 500 = 2000); row total = calculation + these columns","The old “+ Fixed” amounts (Phyto 220, TT 2000) and the separate “(Fixed)” rows from v20.08 moved automatically into that row’s Misc Exp column — totals unchanged; the empty head rows added in v20.08 were removed","Old-format data arriving from the cloud is converted automatically","The costing’s forwarding table has the same six columns; prints show the fixed amount next to the basis","Monthly Budget and P&L show full head names — the field grows to fit; below 1800px the page uses one column so nothing is cut","Full material names in the costing RM / PM tables and full mode text in the forwarding table","New “Previous month in print” tick on the Monthly Budget toolbar — untick it and Print / PDF / Excel leave out last month’s actuals, comparison and risks, showing only this month’s budget (remembered on this device)"]},
   {v:"20.08",d:"2026-12-06",t:"Export Setting — Min/Max and + Fixed columns removed, 6 new heads", li:["The “+ Fixed ৳” column is gone — the fixed amount that sat with Phyto and TT charge (e.g. 220, 2000) moved automatically to its own “Phyto (Fixed)” / “TT charge (Fixed)” row; no costing changed by even a paisa","“Minimum ৳ / Maximum ৳” columns hidden — shown only if a country’s TT line already has values in them","New heads in every country: Misc Exp, Fumigation Fee, PRC ISS, Commission Fee, Export Deal, Automation Fee (Fixed, empty — enter an amount and it counts); new countries get them too","“+ Fixed” column also removed from the costing’s forwarding table; costings with their own values had their fixed amounts moved to separate rows too","Help section on TT charge updated"]},
@@ -30411,6 +30416,7 @@ idbBoot().then(bootApp);
   Object.assign(D,{"ডানের Misc Exp … Automation Fee কলামে ওই সারির সাথে নির্দিষ্ট টাকা ভাগ করে বসান (যেমন TT: PRC ISS 500 + Commission Fee 1000 + Export Deal 500) — সারির মোট = হিসাব + এই কলামগুলোর যোগফল।": "Split any fixed amount for that row across the Misc Exp … Automation Fee columns on the right (e.g. TT: PRC ISS 500 + Commission Fee 1000 + Export Deal 500) — row total = calculation + these columns.", "= প্রতি shipment এ নির্দিষ্ট টাকা (Transport, CNF, EXP)।": "= a fixed amount per shipment (Transport, CNF, EXP)."});
   Object.assign(D,{"আর নির্দিষ্ট চার্জ 1500 + 500 =": "And the fixed charge 1500 + 500 =", "একই সারির ডানের কলামগুলোতে ভাগ করে বসান — যেমন PRC ISS 500, Commission Fee 1000, Export Deal 500।": "is split across the columns on the right of the same row — e.g. PRC ISS 500, Commission Fee 1000, Export Deal 500.", "ব্যাংকের নির্দিষ্ট চার্জ থাকলে সেটা একই সারির Misc Exp / PRC ISS / Commission Fee … কলামে বসান — সেগুলো সারির মোটে যোগ হয়।": "If the bank takes a fixed charge, enter it in the Misc Exp / PRC ISS / Commission Fee … columns of the same row — they are added to the row total."});
   Object.assign(D,{"Container CBM থেকে (Ctn auto)":"From Container CBM (Ctn auto)"});
+  Object.assign(D,{"Export Setting থেকে আসছে":"comes from Export Setting"});
   var BN=/[ঀ-৿]/;
   var LET=/[ঀ-৥ৰ-৿]/;
   var SUF=/^(গুলোর|গুলোতে|গুলোকে|গুলো|গুলি|দের|টার|টায়|টাকে|টা|টির|টি|য়ের|ের|কে|তে|র|ে|য়|ই)/;
