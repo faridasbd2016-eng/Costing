@@ -1995,6 +1995,10 @@ table.pl-t tbody tr:hover{background:transparent;}
 .pl-in,.pl-tx,.pl-sl{box-sizing:border-box;width:100%;padding:5px 7px;border-radius:6px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);font:inherit;font-size:13px;}
 .pl-in{text-align:right;min-width:80px;font-variant-numeric:tabular-nums;}
 .pl-tx{min-width:110px;} .pl-sl{min-width:120px;}
+/* v20.09 — খাত / Material এর পুরো নাম দেখাবে: ঘর নামের মাপে বড় হয় */
+.pl-t .pl-tx{field-sizing:content;min-width:140px;max-width:460px;}
+#rmLinesTable td:first-child input,#pkLinesTable td:first-child input{field-sizing:content;min-width:230px;max-width:440px;}
+#ccTable td:nth-child(2) select{min-width:190px;} #ccTable td:first-child input{field-sizing:content;min-width:140px;max-width:300px;}
 .pl-in:focus,.pl-tx:focus,.pl-sl:focus{outline:2px solid var(--primary-2);border-color:var(--primary-2);background:var(--panel);}
 .pl-in[readonly],.pl-tx[readonly]{background:transparent;border-color:transparent;}
 .pl-in.pl-fx{border-left:3px solid var(--accent);}
@@ -2146,7 +2150,9 @@ html.ui-modern[data-theme="dark"] .pl-tabs button.on{background:var(--grad);bord
 .pl-verdict.bad b:first-child{color:var(--danger);}
 .pl-riskc{color:var(--danger);font-weight:700;}
 @media (min-width:1280px){ .pl-grid.pl-fcg{grid-template-columns:minmax(0,52fr) minmax(0,48fr);} }
+@media (max-width:1799px){ .pl-grid,.pl-grid.pl-fcg{grid-template-columns:minmax(0,1fr);} }   /* v20.09 — ছোট পর্দায় এক কলাম, খাতের পুরো নাম ও সব কলাম দেখা যায় */
 .pl-fcg .pl-sl{min-width:96px;}
+.pl-fcg .pl-t thead th{white-space:normal !important;line-height:1.25;vertical-align:bottom;} .pl-fcg .pl-t .pl-tx{min-width:170px;} .pl-fcg .pl-t .pl-in{width:104px;}
 .pl-ords{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:auto;padding:2px;}
 .pl-ord{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--border);border-radius:9px;background:var(--panel-2);font-size:12.5px;cursor:pointer;}
 .pl-ord.on{border-color:var(--primary-2);box-shadow:inset 0 0 0 1px var(--primary-2);}
@@ -2728,7 +2734,7 @@ html.ui-modern[data-theme="dark"] .pl-tabs button.on{background:var(--grad);bord
         <div class="field"><label>Carton Width (cm)</label><input type="text" id="p_ctnW" oninput="recalc()"></div>
         <div class="field"><label>Carton Height (cm)</label><input type="text" id="p_ctnH" oninput="recalc()"></div>
         <div class="field"><label>CBM হিসাব</label><select id="p_cbmMode" onchange="recalc()">
-          <option value="container">Container CBM থেকে (Loading Ctn auto)</option>
+          <option value="container">Container CBM থেকে (Ctn auto)</option>
           <option value="manual">Total CBM নিজে দিব</option></select></div>
       </div>
       <div id="demoBar" style="display:none;padding:13px 15px;background:var(--panel-2);border:1px solid var(--accent);border-radius:10px;margin-bottom:12px;">
@@ -2776,6 +2782,7 @@ html.ui-modern[data-theme="dark"] .pl-tabs button.on{background:var(--grad);bord
       <div style="overflow-x:auto;"><table class="line-table" id="ccTable">
         <thead><tr><th style="min-width:150px">Cost Head</th><th style="min-width:170px">Mode</th>
         <th style="width:110px">Amount / Rate</th><th style="width:80px">VAT %</th>
+        <th style="width:88px">Misc Exp</th><th style="width:88px">Fumigation Fee</th><th style="width:88px">PRC ISS</th><th style="width:88px">Commission Fee</th><th style="width:88px">Export Deal</th><th style="width:88px">Automation Fee</th>
         <th style="width:120px" class="num">Amount (৳)</th><th style="width:38px" class="mid"></th></tr></thead>
         <tbody id="ccBody"></tbody><tfoot id="ccFoot"></tfoot>
       </table></div>
@@ -3244,7 +3251,7 @@ function normDB(d){
   if(d.settings.printHl===undefined) d.settings.printHl=true;
   if(d.settings.netWarnPct===undefined) d.settings.netWarnPct=2;
   d.exportPresets = d.exportPresets||[];
-  ccMigrate2007(d);
+  ccMigrate(d);
   d.sections = d.sections||[];      /* v18.41 — ব্যবহারকারীর বানানো কাস্টম Section */
   d.mixes = d.mixes||[];        /* v18.50 — Mix Carton Costing */
   d.users = d.users||[]; d.roles = d.roles||[]; d.versions = d.versions||[]; d.audit = d.audit||[];
@@ -3703,8 +3710,9 @@ function renderExportSettings(){
      '<div style="display:flex;justify-content:flex-end;margin-bottom:6px;">'+
      '<button class="btn btn-sm btn-ghost" onclick="addPreLine(\''+pr.id+'\')">+ Cost Head</button></div>'+
      '<div style="overflow-x:auto;"><table class="line-table"><thead><tr>'+
-     '<th style="min-width:140px">Cost Head</th><th style="min-width:165px">Mode</th>'+
-     '<th style="width:105px">Amount / Rate</th><th style="width:70px">VAT %</th>'+
+     '<th style="min-width:170px">Cost Head</th><th style="min-width:165px">Mode</th>'+
+     '<th style="width:100px">Amount / Rate</th><th style="width:64px">VAT %</th>'+
+     CC_EXTRA.map(function(e){ return '<th style="width:92px;white-space:normal;line-height:1.2;">'+e.l+' ৳</th>'; }).join('')+
      (mmOn?'<th style="width:90px">সর্বনিম্ন ৳</th><th style="width:90px">সর্বোচ্চ ৳</th>':'')+
      '<th style="width:36px" class="mid"></th></tr></thead><tbody>'+
      (pr.lines||[]).map(function(l,i){ const md=l.mode||'fixed', auto=(md!=='fixed'), tt=(md==='tt');
@@ -3716,13 +3724,14 @@ function renderExportSettings(){
          '</select></td>'+
          '<td>'+(auto?inp('rate','rate'):inp('amount','৳'))+'</td>'+
          '<td>'+(md==='phyto'?inp('vat','0'):'<span class="num-cell">-</span>')+'</td>'+
+         CC_EXTRA.map(function(e){ return '<td>'+inp(e.k,'0')+'</td>'; }).join('')+
          (mmOn?'<td>'+(tt?inp('min','0'):'<span class="num-cell">-</span>')+'</td>'+
          '<td>'+(tt?inp('max','0'):'<span class="num-cell">-</span>')+'</td>':'')+
          '<td style="text-align:center;"><button class="btn btn-sm btn-ghost" onclick="delPreLine(\''+pr.id+'\','+i+')">&#10005;</button></td></tr>';
      }).join('')+'</tbody></table></div>'+
-     '<p class="hint" style="margin-top:6px;"><b>Fixed</b> = প্রতি shipment এ নির্দিষ্ট টাকা (Transport, CNF, EXP, Fumigation Fee…)। '+
+     '<p class="hint" style="margin-top:6px;"><b>Fixed</b> = প্রতি shipment এ নির্দিষ্ট টাকা (Transport, CNF, EXP)। '+
      '<b>Auto: Shipment Kg × Rate</b> = Phyto ধরনের। <b>Auto: Invoice USD × %</b> = TT charge ধরনের। '+
-     'Phyto বা TT এর সাথে নির্দিষ্ট টাকা থাকলে (যেমন certificate fee, SWIFT charge) সেটা আলাদা একটা <b>Fixed</b> সারিতে লিখুন।</p>';
+     'ডানের Misc Exp … Automation Fee কলামে ওই সারির সাথে নির্দিষ্ট টাকা ভাগ করে বসান (যেমন TT: PRC ISS 500 + Commission Fee 1000 + Export Deal 500) — সারির মোট = হিসাব + এই কলামগুলোর যোগফল।</p>';
 
   h+='<div class="sec-title">Freight</div><div class="field-row cols-3">'+
      '<div class="field"><label>Freight হিসাব</label><select onchange="updPreset(\''+pr.id+'\',\'freightMode\',this.value);render()">'+
@@ -3741,25 +3750,32 @@ function renderExportSettings(){
 function blankPreset(name){ return {id:uid('pre'), name:name||'নতুন দেশ', usd:120,
   containerCbm:28, freightMode:'total', freightTotal:'', freight:0,
   lines:[{label:'Transport',mode:'fixed',amount:''},{label:'CNF',mode:'fixed',amount:''},
-    {label:'EXP',mode:'fixed',amount:''},{label:'Phyto',mode:'phyto',rate:0.25,vat:15},{label:'Phyto (Fixed)',mode:'fixed',amount:220},
-    {label:'TT charge',mode:'fixed',amount:'',rate:'',vat:''}].concat(CC_NEW_HEADS.map(function(nm){ return {label:nm,mode:'fixed',amount:''}; })), h2007:1 }; }
-/* v20.07 — "+ Fixed" কলাম আর নেই: Phyto / TT এর নির্দিষ্ট টাকা নিজের আলাদা Fixed সারিতে যায় (মোট খরচ একই থাকে)।
-   আর Export Setting এ ৫টা নতুন খাত। দুটোই একবারই হয়, একই ফল দেয় (সব PC তে একই)। */
-const CC_NEW_HEADS=['Misc Exp','Fumigation Fee','PRC ISS','Commission Fee','Export Deal','Automation Fee'];
-function ccSplitFixed(lines){
-  if(!Array.isArray(lines)) return lines;
+    {label:'EXP',mode:'fixed',amount:''},{label:'Phyto',mode:'phyto',rate:0.25,vat:15,xMisc:220},
+    {label:'TT charge',mode:'fixed',amount:'',rate:'',vat:''}], h2007:1, h2009:1 }; }
+/* v20.09 — Export Setting: Amount, VAT এর পরে ৬টা আলাদা কলাম (প্রতি সারিতে নির্দিষ্ট টাকা ভাগ করে বসানো)।
+   সারির মোট = Amount/Rate এর হিসাব + এই ৬টা কলামের যোগফল।
+   পুরনো "+ Fixed" টাকা (আর v20.08 এর "(Fixed)" সারি) Misc Exp কলামে চলে আসে — মোট খরচ একই থাকে। */
+const CC_EXTRA=[{k:'xMisc',l:'Misc Exp'},{k:'xFum',l:'Fumigation Fee'},{k:'xPrc',l:'PRC ISS'},{k:'xCom',l:'Commission Fee'},{k:'xExd',l:'Export Deal'},{k:'xAut',l:'Automation Fee'}];
+const CC_NEW_HEADS=CC_EXTRA.map(function(e){ return e.l; });
+function ccX(r){ return r ? CC_EXTRA.reduce(function(t,e){ return t+n(r[e.k]); },0) : 0; }
+function ccFx(r){ return n(r&&r.fixed)+ccX(r); }
+function ccFold(lines, once){
+  if(!Array.isArray(lines)) return {v:lines,ch:false};
   let ch=false; const out=[];
-  lines.forEach(function(l){ out.push(l);
-    if(l && (l.mode==='phyto'||l.mode==='tt') && n(l.fixed)>0){ out.push({label:(String(l.label||'').trim()||'Charge')+' (Fixed)',mode:'fixed',amount:n(l.fixed)}); l.fixed=''; ch=true; } });
-  return ch?out:lines;
+  lines.forEach(function(l){ if(!l||typeof l!=='object'){ out.push(l); return; }
+    if(n(l.fixed)>0){ l.xMisc=n(l.xMisc)+n(l.fixed); l.fixed=''; ch=true; }
+    const md=l.mode||'fixed', lb=String(l.label||'').trim(), pv=out[out.length-1];
+    if(once && pv && (pv.mode==='phyto'||pv.mode==='tt') && md==='fixed' && !ccX(l) && lb===(String(pv.label||'').trim()||'Charge')+' (Fixed)'){
+      pv.xMisc=n(pv.xMisc)+n(l.amount); ch=true; return; }
+    if(once && md==='fixed' && !n(l.amount) && !ccX(l) && CC_NEW_HEADS.indexOf(lb)>=0){ ch=true; return; }   /* v20.08 এর ফাঁকা খাত-সারি */
+    out.push(l); });
+  return {v:out,ch:ch};
 }
-function ccMigrate2007(d){
-  (d.exportPresets||[]).forEach(function(pr){
-    pr.lines=ccSplitFixed(pr.lines||[]);
-    if(!pr.h2007){ const has=pr.lines.map(function(l){ return String(l&&l.label||'').trim().toLowerCase(); });
-      CC_NEW_HEADS.forEach(function(nm){ if(has.indexOf(nm.toLowerCase())<0) pr.lines.push({label:nm,mode:'fixed',amount:''}); });
-      pr.h2007=1; } });
-  (d.products||[]).forEach(function(c){ if(Array.isArray(c.commonCosts)) c.commonCosts=ccSplitFixed(c.commonCosts); });
+function ccMigrate(d){
+  let ch=false;
+  (d.exportPresets||[]).forEach(function(pr){ const r=ccFold(pr.lines||[], !!pr.h2007 && !pr.h2009); pr.lines=r.v; if(r.ch) ch=true; if(!pr.h2009){ pr.h2009=1; ch=true; } });
+  (d.products||[]).forEach(function(c){ if(!Array.isArray(c.commonCosts)) return; const r=ccFold(c.commonCosts, !c.cc2009); c.commonCosts=r.v; if(r.ch) ch=true; if(!c.cc2009 && r.ch) c.cc2009=1; });
+  return ch;
 }
 function presetById(id){ return (DB.exportPresets||[]).find(function(x){return x.id===id;}) || null; }
 /* কোন preset এই costing এ কার্যকর — Export হতে হবে, লক করা থাকলে না */
@@ -4182,18 +4198,18 @@ function calc(p0){
   const outPerDay = stdOut*batchDay;
   /* একটা cost head এর টাকা — su = ধরে নেওয়া বিক্রয়মূল্য (USD/Ctn) */
   function ccAmt(r, su){
-    if(r.mode==='phyto') return (shipKg*n(r.rate))*(1+n(r.vat)/100) + n(r.fixed);
+    if(r.mode==='phyto') return (shipKg*n(r.rate))*(1+n(r.vat)/100) + ccFx(r);
     if(r.mode==='tt'){
       let a=(n(su)*loadingCtn*n(r.rate)/100)*(n(p.usd)||1);
       if(n(r.min)>0 && a<n(r.min)) a=n(r.min);      /* ব্যাংকের সর্বনিম্ন */
       if(n(r.max)>0 && a>n(r.max)) a=n(r.max);      /* ব্যাংকের সর্বোচ্চ */
-      return a + n(r.fixed);
+      return a + ccFx(r);
     }
-    return n(r.amount);
+    return n(r.amount) + ccFx(r);
   }
   let cc=(p.commonCosts||[]).map(function(r){
     return {label:r.label||'', amount:ccAmt(r, n(p.sellUsd)), mode:r.mode||'fixed',
-      rate:n(r.rate), vat:n(r.vat), fixed:n(r.fixed), min:n(r.min), max:n(r.max)};
+      rate:n(r.rate), vat:n(r.vat), fixed:((r.mode||'fixed')==='fixed'?0:ccFx(r)), min:n(r.min), max:n(r.max)};
   });
   let ccTotal=cc.reduce(function(s,x){return s+x.amount;},0);
   let costPerCbm= totalCbm>0 ? ccTotal/totalCbm : 0;
@@ -4270,7 +4286,7 @@ function calc(p0){
     if(ttLive){
       cc=(p.commonCosts||[]).map(function(r){
         return {label:r.label||'', amount:ccAmt(r, sellUsd), mode:r.mode||'fixed',
-          rate:n(r.rate), vat:n(r.vat), fixed:n(r.fixed), min:n(r.min), max:n(r.max)}; });
+          rate:n(r.rate), vat:n(r.vat), fixed:((r.mode||'fixed')==='fixed'?0:ccFx(r)), min:n(r.min), max:n(r.max)}; });
       ccTotal=cc.reduce(function(s,x){return s+x.amount;},0);
       costPerCbm= totalCbm>0 ? ccTotal/totalCbm : 0;
       fwdCtn = costPerCbm*cbmPerCtn;
@@ -7971,8 +7987,8 @@ function blankProduct(){ return {id:'',code:'',createdAt:'',name:'',unitLabel:''
   otherLabor:0,otherFOH:'',otherFohMode:'monthly',otherFohCost:'',otherFohProdVal:'',otherFohPct:'',assets:[],depAsset:0,depRate:10,powerLines:[],
   hoOH:'',hoMode:'monthly',hoCost:'',hoProdVal:'',hoPct:'',bank:1,risk:2,
   commonCosts:[{label:'Transport',mode:'fixed',amount:''},{label:'CNF',mode:'fixed',amount:''},
-    {label:'EXP',mode:'fixed',amount:''},{label:'Phyto',mode:'phyto',rate:0.25,vat:15},{label:'Phyto (Fixed)',mode:'fixed',amount:220},
-    {label:'TT charge',mode:'fixed',amount:''}],
+    {label:'EXP',mode:'fixed',amount:''},{label:'Phyto',mode:'phyto',rate:0.25,vat:15,xMisc:220},
+    {label:'TT charge',mode:'fixed',amount:''}], cc2009:1,
   cbmMode:'container', containerCbm:28, totalCbm:0, ctnL:0,ctnW:0,ctnH:0,
   freightMode:'total', freightTotal:'', freight:0}; }
 function setV(id,v){ const e=document.getElementById(id); if(e) e.value=(v===undefined||v===null)?'':v;}
@@ -8986,14 +9002,15 @@ function renderAllLines0(){
       return '<tr><td>'+esc(l.label||'-')+'</td><td class="muted">'+esc(mL)+'</td>'+
         '<td class="muted">'+esc(md==='fixed'?l.amount:l.rate)+'</td>'+
         '<td class="muted">'+esc(md==='phyto'?l.vat:'-')+'</td>'+
+        CC_EXTRA.map(function(e){ return '<td class="muted">'+(n(l[e.k])?money(l[e.k],0):'-')+'</td>'; }).join('')+
         '<td class="num-cell">'+money(d.amount)+'</td><td></td></tr>'; }).join('')+
-      '<tr><td colspan="6" class="hint" style="padding:8px 6px;">🔗 <b>"'+esc(preL.name)+
+      '<tr><td colspan="12" class="hint" style="padding:8px 6px;">🔗 <b>"'+esc(preL.name)+
       '"</b> Export Setting থেকে আসছে &mdash; বদলাতে সাইডবারে <b>Export Setting</b> পেজে যান।</td></tr>';
     renderSohLines(r);   /* v18.18 — preset যুক্ত থাকলেও বিক্রয়/বিতরণ অংশ নতুন করে আঁকা হবে */
     renderFoots(r); refreshComputed(r); return;
   }
   ccB.innerHTML = CUR.commonCosts.length===0
-    ? '<tr><td colspan="6" class="muted" style="text-align:center;padding:12px;">কোনো cost head নেই।</td></tr>'
+    ? '<tr><td colspan="12" class="muted" style="text-align:center;padding:12px;">কোনো cost head নেই।</td></tr>'
     : CUR.commonCosts.map(function(l,i){ const d=r.cc[i]; const md=l.mode||'fixed'; const auto=(md!=='fixed');
       return '<tr><td><input type="text" value="'+esc(l.label)+'" oninput="updLine(\'cc\','+i+',\'label\',this.value)"></td>'+
         '<td><select onchange="updLine(\'cc\','+i+',\'mode\',this.value)">'+
@@ -9002,6 +9019,7 @@ function renderAllLines0(){
           ? '<input type="text" value="'+esc(l.rate)+'" placeholder="rate" oninput="updLine(\'cc\','+i+',\'rate\',this.value)">'
           : '<input type="text" value="'+esc(l.amount)+'" oninput="updLine(\'cc\','+i+',\'amount\',this.value)">')+'</td>'+
         '<td>'+(md==='phyto'?'<input type="text" value="'+esc(l.vat)+'" placeholder="0" oninput="updLine(\'cc\','+i+',\'vat\',this.value)">':'<span class="num-cell">-</span>')+'</td>'+
+        CC_EXTRA.map(function(e){ return '<td><input type="text" value="'+esc(l[e.k]==null?'':l[e.k])+'" placeholder="0" oninput="updLine(\'cc\','+i+',\''+e.k+'\',this.value)"></td>'; }).join('')+
         '<td class="num-cell" id="c_cc_a'+i+'">'+money(d.amount)+'</td>'+
         '<td style="text-align:center;"><button class="btn btn-sm btn-ghost" onclick="removeLine(\'cc\','+i+')">&#10005;</button></td></tr>'; }).join('');
   renderSohLines(r);
@@ -9465,7 +9483,7 @@ function renderFoots(r){
   if(el('pwFoot')) el('pwFoot').innerHTML='<tr style="'+F+'">'+
     '<td colspan="6">Total Power Cost / Ctn</td><td '+C+'>'+money(r.powerCtn,4)+'</td><td colspan="2"></td></tr>';
   if(el('ccFoot')) el('ccFoot').innerHTML='<tr style="'+F+'">'+
-    '<td colspan="4">Total Common Cost</td><td '+C+'>'+money(r.ccTotal)+'</td><td></td></tr>';
+    '<td colspan="10">Total Common Cost</td><td '+C+'>'+money(r.ccTotal)+'</td><td></td></tr>';
 }
 function refreshComputed(r){
   r.rm.forEach(function(d,i){
@@ -11559,14 +11577,14 @@ function ordLineData(o, l, idx){
 function ordPoolLines(pr, shipKg, invUsd, usdRate){
   return (pr.lines||[]).map(function(r){
     const mode=r.mode||'fixed'; let a;
-    if(mode==='phyto') a=(shipKg*n(r.rate))*(1+n(r.vat)/100)+n(r.fixed);
+    if(mode==='phyto') a=(shipKg*n(r.rate))*(1+n(r.vat)/100)+ccFx(r);
     else if(mode==='tt'){
       a=(invUsd*n(r.rate)/100)*(usdRate||1);
       if(n(r.min)>0 && a<n(r.min)) a=n(r.min);
       if(n(r.max)>0 && a>n(r.max)) a=n(r.max);
-      a+=n(r.fixed);
-    } else a=n(r.amount);
-    return {label:r.label||'', mode:mode, amount:a, rate:n(r.rate), vat:n(r.vat), fixed:n(r.fixed)};
+      a+=ccFx(r);
+    } else a=n(r.amount)+ccFx(r);
+    return {label:r.label||'', mode:mode, amount:a, rate:n(r.rate), vat:n(r.vat), fixed:(mode==='fixed'?0:ccFx(r))};
   });
 }
 function ordPreset(o){
@@ -13610,8 +13628,8 @@ function renderOrSummary(d){
        '<span class="muted" style="font-size:12.5px;">'+esc(d.preset.name||'')+'</span></div><div class="table-wrap"><table>'+
        '<thead><tr><th>Cost Head</th><th>ভিত্তি</th><th class="num">মোট ৳</th><th class="num">প্রতি CBM ৳</th></tr></thead><tbody>'+
        d.ccLines.map(function(c){
-         const basis = c.mode==='phyto' ? (money(d.totKg,2)+' kg × ৳'+money(c.rate,2)+(c.vat?(' + '+money(c.vat,0)+'% VAT'):''))
-           : c.mode==='tt' ? ('$'+money(d.invUsd,2)+' × '+money(c.rate,2)+'%')
+         const basis = c.mode==='phyto' ? (money(d.totKg,2)+' kg × ৳'+money(c.rate,2)+(c.vat?(' + '+money(c.vat,0)+'% VAT'):'')+(c.fixed>0?' + ৳'+money(c.fixed,0):''))
+           : c.mode==='tt' ? ('$'+money(d.invUsd,2)+' × '+money(c.rate,2)+'%'+(c.fixed>0?' + ৳'+money(c.fixed,0):''))
            : 'প্রতি shipment নির্দিষ্ট';
          return '<tr><td><b>'+esc(c.label||'-')+'</b></td><td class="muted" style="font-size:11.5px;">'+esc(basis)+'</td>'+
            '<td class="num">'+money(c.amount)+'</td><td class="num">'+(d.totCbm>0?money(c.amount/d.totCbm,2):'-')+'</td></tr>'; }).join('')+
@@ -13760,8 +13778,8 @@ function orderPLHTML(d, pageBreak){
       '<td style="'+cl+'">হিসাবের ভিত্তি</td><td style="'+cl+'text-align:right;">মোট ৳</td>'+
       '<td style="'+cl+'text-align:right;">প্রতি CBM ৳</td></tr></thead><tbody>'+
       d.ccLines.map(function(c){
-        const basis = c.mode==='phyto' ? (money(d.totKg,2)+' kg × ৳'+money(c.rate,2)+(c.vat?(' + '+money(c.vat,0)+'% VAT'):''))
-          : c.mode==='tt' ? ('$'+money(d.invUsd,2)+' × '+money(c.rate,2)+'%')
+        const basis = c.mode==='phyto' ? (money(d.totKg,2)+' kg × ৳'+money(c.rate,2)+(c.vat?(' + '+money(c.vat,0)+'% VAT'):'')+(c.fixed>0?' + ৳'+money(c.fixed,0):''))
+          : c.mode==='tt' ? ('$'+money(d.invUsd,2)+' × '+money(c.rate,2)+'%'+(c.fixed>0?' + ৳'+money(c.fixed,0):''))
           : 'প্রতি shipment নির্দিষ্ট';
         return '<tr style="border-bottom:0.5px solid #ccc;"><td style="'+cl+'">'+esc(c.label||'-')+'</td>'+
           '<td style="'+cl+'">'+esc(basis)+'</td>'+R(c.amount)+
@@ -18571,6 +18589,7 @@ function applyRemote(rows){
     if(cur) updated++; else added++;
   });
   SYNC_APPLYING=false;
+  try{ if(rows.some(function(r){ return r.c==='exportPresets'||r.c==='products'; })) ccMigrate(DB); }catch(e){ console.error(e); }   /* v20.09 — পুরনো ধরনের সারি এলে নতুন কলামে */
   try{ if(rows.some(function(r){ return r.c==='photos'; }) && mediaApply()){ saveDB(); } }catch(e){ console.error(e); }
   try{ cfAfterApply(); }catch(e){}
   try{ undoResync(); }catch(e){}
@@ -22160,6 +22179,7 @@ function hTbl(hd,rows){
 
 /* ---------- CHANGELOG (নতুনটা সবসময় সবার উপরে) ---------- */
 const CHANGELOG=[
+  {v:"20.09",d:"2026-12-06",t:"Export Setting এ ৬টা আলাদা কলাম · খাত/Material এর পুরো নাম · Print এ আগের মাস ঐচ্ছিক", li:["Export Setting এ Amount ও VAT এর পরে ৬টা কলাম: Misc Exp, Fumigation Fee, PRC ISS, Commission Fee, Export Deal, Automation Fee — প্রতিটা সারির নির্দিষ্ট টাকা ভাগ করে বসানো যায় (যেমন TT: PRC ISS 500 + Commission Fee 1000 + Export Deal 500 = 2000); সারির মোট = হিসাব + এই কলামগুলো","আগের “+ Fixed” টাকা (Phyto 220, TT 2000) আর v20.08 এর আলাদা “(Fixed)” সারি নিজে থেকে ওই সারির Misc Exp কলামে এসেছে — মোট খরচ একই; v20.08 এর ফাঁকা নতুন খাত-সারিগুলো সরানো","Cloud থেকে পুরনো ধরনের তথ্য এলেও নিজে থেকে নতুন কলামে বসে","Costing এর Forwarding টেবিলেও একই ৬টা কলাম; Print এ ভিত্তির পাশে নির্দিষ্ট টাকা দেখায়","মাসিক Budget ও P&L এ খাতের পুরো নাম দেখায় — ঘর নামের মাপে বড় হয়; ছোট পর্দায় (১৮০০px এর কম) পাতা এক কলামে, তাই কোনো কলাম কাটে না","Costing এর RM / PM টেবিলে Material এর পুরো নাম, Forwarding এর Mode এর পুরো লেখা দেখায়","মাসিক Budget এর উপরে “Print এ আগের মাস” টিক — তুলে দিলে Print / PDF / Excel এ আগের মাসের আসল, তুলনা ও ঝুঁকি বাদ, শুধু এই মাসের Budget আসে (পছন্দটা এই ডিভাইসে মনে থাকে)"]},
   {v:"20.08",d:"2026-12-06",t:"Export Setting — Min/Max ও + Fixed কলাম সরানো, ৬টা নতুন খাত", li:["“+ Fixed ৳” কলাম আর নেই — Phyto আর TT charge এর সাথে যে নির্দিষ্ট টাকা ছিল (যেমন 220, 2000) সেটা নিজে থেকে আলাদা “Phyto (Fixed)” / “TT charge (Fixed)” সারিতে চলে গেছে; কোনো Costing এর খরচ এক পয়সাও বদলায়নি","“সর্বনিম্ন ৳ / সর্বোচ্চ ৳” কলাম লুকানো — কোনো দেশের TT তে এগুলোতে আগে থেকে সংখ্যা থাকলে শুধু তখনই দেখায়","সব দেশে নতুন খাত: Misc Exp, Fumigation Fee, PRC ISS, Commission Fee, Export Deal, Automation Fee (Fixed, ফাঁকা — টাকা বসালেই হিসাবে যোগ হবে); নতুন দেশেও এগুলো থাকে","Costing এর Forwarding টেবিল থেকেও “+ Fixed” কলাম সরানো; নিজের মানে থাকা Costing গুলোর Fixed টাকাও আলাদা সারিতে গেছে","Help এর TT Charge অংশ নতুন নিয়মে"]},
   {v:"20.07",d:"2026-12-06",t:"মাসিক Budget — খাতে টিক দিয়ে বাকি (ঘাটতি) মেলানো", li:["Factory আর Head Office খরচের প্রতিটা খাতের বামে ☐ টিক বক্স — টিক দেওয়া খাতের সারি হালকা রঙে দেখায়","Budget এর নিচে নতুন “৫. বাকি মেলানো” — টিক দেওয়া খাতগুলো বড় থেকে ছোট সাজানো: Budget, বিক্রির %, ঘাটতির % আর ক্রমযোগ; তারপর বাকি থাকে → টিক দেওয়া খাত বাদ দিলে → এরপর বাকি থাকে; ঘাটতি মিলল কিনা সবুজ/লাল বার্তায়","কোনো টিক না থাকলে সবচেয়ে বেশি খরচের ৮টা খাত দেখায়","Budget এর সংখ্যা বদলালে হিসাব সাথে সাথে বদলায়; “সব টিক তুলুন” বোতাম; নতুন মাসে টিক আসে না","Print / PDF: Summary এর পর “4. Balancing the Remaining” আর ঠিক তার নিচে Factory ও Head Office এর খাতভিত্তিক খরচ (আলাদা পাতায় না), টিক দেওয়া খাতে ✓ চিহ্ন; Excel এও একই"]},
   {v:"20.06",d:"2026-12-01",t:"English ভাষায় বাকি থাকা বাংলা লেখা ঠিক করা", li:["English বাছলে মাসিক Budget, মাসিক লাভ-ক্ষতি (P&L), Order Requirement, Costing সহকারী, Settings, License, Sync Conflict, Work Order, Bin সহ সব পাতায় যে বাংলা বা আধা-ইংরেজি লেখা থেকে যেত — সেগুলো এখন পুরো English","Budget এর সিদ্ধান্ত বাক্স, KPI কার্ড, ঝুঁকির লেখা আর Order থেকে ক্রয়ের লেখা English এ সঠিক বাক্যে দেখায়","Toast, নিশ্চিত করার বার্তা আর সাহায্য (Help) এর P&L / O/H Divisor অংশও English","বাংলা বাছলে আগের মতোই সব বাংলা — কিছু বদলায়নি; Print / Excel আগের মতোই English"]},
@@ -25128,7 +25148,7 @@ const HELP=[
    ['<b>Fixed</b>','ব্যাংক প্রতি shipment এ নির্দিষ্ট টাকা কাটলে','সরাসরি টাকাটা লিখুন'],
    ['<b>Auto: Invoice USD × %</b>','ইনভয়েস মূল্যের শতাংশ কাটলে','(বিক্রয়মূল্য USD × Loading Ctn × Rate%) × ডলার রেট']
   ])+
-  hP('ব্যাংকের নির্দিষ্ট চার্জ (SWIFT ইত্যাদি) থাকলে সেটা আলাদা একটা <b>Fixed</b> সারিতে লিখুন।')+
+  hP('ব্যাংকের নির্দিষ্ট চার্জ থাকলে সেটা একই সারির Misc Exp / PRC ISS / Commission Fee … কলামে বসান — সেগুলো সারির মোটে যোগ হয়।')+
   hT('আপনার Excel এর সাথে মেলানো')+
   hP('আপনার sheet এ TT এর পাশের সাহায্যকারী ঘরে আছে:')+
   hCode('=((($I$50*$I$89)*1.25%)*120)+1500+500\n\n  I50 = Break-even USD / Ctn\n  I89 = Loading Carton\n  120 = ডলার রেট\n  1500 + 500 = নির্দিষ্ট চার্জ')+
@@ -25139,7 +25159,7 @@ const HELP=[
    ['VAT %','—'],
    ['VAT %','—']
   ])+
-  hP('আর নির্দিষ্ট চার্জ 1500 + 500 = <b>2000</b> আলাদা একটা সারিতে: Cost Head <b>TT charge (Fixed)</b>, Mode <b>Fixed</b>, Amount <b>2000</b>।')+
+  hP('আর নির্দিষ্ট চার্জ 1500 + 500 = <b>2000</b> একই সারির ডানের কলামগুলোতে ভাগ করে বসান — যেমন PRC ISS 500, Commission Fee 1000, Export Deal 500।')+
   hWarn('<b>120 টাইপ করবেন না</b> — ডলার রেট Export Setting থেকে নিজে থেকেই আসে। ফলে রেট ১২৫ করলে TT ও নিজে থেকেই বদলাবে, Excel এর মতো হাতে ঠিক করতে হবে না।')+
   hT('⚠️ একটা জরুরি ব্যাপার — গোল ঘুরপাক')+
   hP('TT যদি বিক্রয়মূল্যের % হয়, তাহলে একটা চক্র তৈরি হয়:')+
@@ -25192,6 +25212,7 @@ const HELP=[
 
 /* ---------- User Guide engine ---------- */
 const CHANGELOG_EN=[
+  {v:"20.09",d:"2026-12-06",t:"Six separate columns in Export Setting · full head / material names", li:["Export Setting now has six columns after Amount and VAT: Misc Exp, Fumigation Fee, PRC ISS, Commission Fee, Export Deal, Automation Fee — split each row’s fixed amount across them (e.g. TT: PRC ISS 500 + Commission Fee 1000 + Export Deal 500 = 2000); row total = calculation + these columns","The old “+ Fixed” amounts (Phyto 220, TT 2000) and the separate “(Fixed)” rows from v20.08 moved automatically into that row’s Misc Exp column — totals unchanged; the empty head rows added in v20.08 were removed","Old-format data arriving from the cloud is converted automatically","The costing’s forwarding table has the same six columns; prints show the fixed amount next to the basis","Monthly Budget and P&L show full head names — the field grows to fit; below 1800px the page uses one column so nothing is cut","Full material names in the costing RM / PM tables and full mode text in the forwarding table","New “Previous month in print” tick on the Monthly Budget toolbar — untick it and Print / PDF / Excel leave out last month’s actuals, comparison and risks, showing only this month’s budget (remembered on this device)"]},
   {v:"20.08",d:"2026-12-06",t:"Export Setting — Min/Max and + Fixed columns removed, 6 new heads", li:["The “+ Fixed ৳” column is gone — the fixed amount that sat with Phyto and TT charge (e.g. 220, 2000) moved automatically to its own “Phyto (Fixed)” / “TT charge (Fixed)” row; no costing changed by even a paisa","“Minimum ৳ / Maximum ৳” columns hidden — shown only if a country’s TT line already has values in them","New heads in every country: Misc Exp, Fumigation Fee, PRC ISS, Commission Fee, Export Deal, Automation Fee (Fixed, empty — enter an amount and it counts); new countries get them too","“+ Fixed” column also removed from the costing’s forwarding table; costings with their own values had their fixed amounts moved to separate rows too","Help section on TT charge updated"]},
   {v:"20.07",d:"2026-12-06",t:"Monthly Budget — tick heads to balance the remaining shortfall", li:["A ☐ tick box on the left of every Factory and Head Office expense head — ticked rows are highlighted","New “5. Balancing the remaining” below the budget — ticked heads sorted largest first with budget, % of sales, % of shortfall and cumulative total; then Remaining → ticked heads taken out → remaining after that, with a green/red message saying whether the shortfall is covered","With nothing ticked it lists the 8 heads with the highest spending","Updates instantly when budget figures change; “Clear all ticks” button; ticks are not carried to a new month","Print / PDF: “4. Balancing the Remaining” after the summary, with the Factory and Head Office expenses by head directly below it (no separate page) and ✓ on ticked heads; Excel too"]},
   {v:"20.06",d:"2026-12-01",t:"Remaining Bangla text fixed in English mode", li:["With English selected, Bangla or half-translated text that remained on Monthly Budget, Monthly P&L, Order Requirement, the Costing assistant, Settings, License, Sync Conflict, Work Order, Bin and other pages is now fully English","Budget verdict, KPI cards, risk notes and order purchase hints read as proper English sentences","Toasts, confirmation messages and the Help sections for P&L / O/H Divisor are in English too","Bangla mode is unchanged; Print / Excel remain English"]},
@@ -28824,6 +28845,7 @@ function plPageHTML(){
     (r?'<button class="btn btn-sm btn-ghost" onclick="goTo(\''+(isB?'pnl':'pbud')+'\')" title="একই মাস অন্য পাতায়">'+(isB?'📊 এই মাসের P&L →':'🎯 এই মাসের Budget →')+'</button>':'')+
     '<span style="flex:1"></span>'+
     (r?((PL_TAB==='fc'?'':'<label class="pl-alc">খরচ ভাগ: <select onchange="plSetAlloc(this.value)" '+(ro?'disabled':'')+'>'+PL_ALLOC.map(function(a){ return '<option value="'+a.v+'"'+((r.alloc||'sales')===a.v?' selected':'')+'>'+a.l+'</option>'; }).join('')+'</select></label>')+
+      (PL_TAB==='fc'?'<label class="pl-alc" title="'+lgL('টিক তুলে দিলে Print / PDF / Excel এ শুধু এই মাসের Budget আসবে','Untick to print only this month\'s budget in Print / PDF / Excel')+'"><input type="checkbox" '+(plFcPrPrev()?'checked ':'')+'onchange="plFcPrPrevSet(this.checked)" style="width:16px;height:16px;vertical-align:middle;margin-right:4px;">'+lgL('Print এ আগের মাস','Previous month in print')+'</label>':'')+
       '<button class="btn btn-sm" onclick="plExcelAny()">⬇ Excel</button>'+
       '<button class="btn btn-sm" onclick="plPrintAny()">🖨 Print</button>'+
       '<button class="btn btn-sm" onclick="plPdfAny()">PDF</button>'+
@@ -29252,8 +29274,11 @@ function plFcRefresh(r){
   const rc=document.getElementById('plFcRec'); if(rc) rc.innerHTML=plFcRecHTML(r,F);
 }
 /* ---------- Print (English) ---------- */
+/* v20.09 — Budget এর Print / PDF / Excel এ আগের মাসের হিসাব থাকবে কিনা (এই ডিভাইসের পছন্দ) */
+function plFcPrPrev(){ try{ return localStorage.getItem('amazBudPrPrev')!=='off'; }catch(e){ return true; } }
+function plFcPrPrevSet(on){ try{ localStorage.setItem('amazBudPrPrev',on?'on':'off'); }catch(e){} toast(on?lgL('Print এ আগের মাসের হিসাব থাকবে','Previous month will be included in print'):lgL('Print এ শুধু এই মাসের Budget আসবে','Only this month\'s budget will be printed')); }
 function plFcPrintHTML(r){
-  const F=plFcCalc(r), A=F.A, P=F.P, prevNm=F.p?plMonName(F.p.ym):'';
+  const F=plFcCalc(r), A=F.A, P=plFcPrPrev()?F.P:null, prevNm=(P&&F.p)?plMonName(F.p.ym):'';
   const S="font-family:'Times New Roman',serif;", bd='border:1px solid #000;', cp='padding:2px 5px;line-height:1.25;', PE='-webkit-print-color-adjust:exact;print-color-adjust:exact;';
   const TD=function(v,x){ return '<td style="'+cp+bd+'text-align:right;white-space:nowrap;'+(x||'')+'">'+v+'</td>'; };
   const TL=function(v,x){ return '<td style="'+cp+bd+(x||'')+'">'+v+'</td>'; };
@@ -29296,16 +29321,16 @@ function plFcPrintHTML(r){
     if(F.ord.list.length) h+='<div style="font-size:9.5px;margin-top:2px;">Based on orders: '+F.ord.list.map(function(o){ return esc(o.ref||'Order')+(o.ctype?' ('+esc(ctypeLabel(o.ctype))+')':''); }).join(', ')+'.</div>';
   }
   /* 3 groups */
-  const gr=F.grp.map(function(x){ return {l:grpE[x.g.k],b:x.b,pa:x.pa}; }).concat([{l:'Head Office',b:F.hoB,pa:P?F.hoPA:null}]).filter(function(x){ return x.b||x.pa>0; });
+  const gr=F.grp.map(function(x){ return {l:grpE[x.g.k],b:x.b,pa:P?x.pa:null}; }).concat([{l:'Head Office',b:F.hoB,pa:P?F.hoPA:null}]).filter(function(x){ return x.b||x.pa>0; });
   h+=sec('3. Expenses by Group')+tbl(TH('Group','text-align:left;')+TH('Budget')+TH('% of Total')+TH('% of Sales')+(P?TH(esc(prevNm)+' Actual')+TH('Change vs '+esc(prevNm)):''),
     gr.map(function(x){ return '<tr>'+TL(x.l)+TD(ms(x.b))+TD(F.tot?(x.b/F.tot*100).toFixed(1)+'%':'—')+TD(pc(x.b,F.sales))+(P?TD(ms(x.pa||0))+TD(sg(x.b-(x.pa||0)),(x.b-(x.pa||0))<-0.5?'color:#c00000;'+PE:''):'')+'</tr>'; }).join('')+
     '<tr>'+TL('Total',B)+TD(ms(F.tot),B)+TD('100.0%',B)+TD(pc(F.tot,F.sales),B)+(P?TD(ms(F.fxPA+F.hoPA),B)+TD(sg(F.tot-F.fxPA-F.hoPA),B):'')+'</tr>');
   /* summary */
   const li=[];
   if(F.sales) li.push('Against expected sales of BDT '+money(F.sales,0)+', factory and head office expenses are budgeted at BDT '+money(F.tot,0)+' — <b>'+(F.tot/F.sales*100).toFixed(1)+'% of sales</b> (factory '+pc(F.fxB,F.sales)+', head office '+pc(F.hoB,F.sales)+').');
-  if(F.prevRate!==null && F.sales){ const allow=F.sales*F.prevRate, d=allow-F.cmpT;
+  if(P && F.prevRate!==null && F.sales){ const allow=F.sales*F.prevRate, d=allow-F.cmpT;
     li.push((F.cmpHo?'':'Head office budget not entered — comparison is for factory expenses only. ')+'In '+esc(prevNm)+' '+(F.cmpHo?'factory and head office':'factory')+' expenses were actually '+(F.prevRate*100).toFixed(1)+'% of sales. At that rate this level of sales would carry BDT '+money(allow,0)+' of expenses; the budget is <b>BDT '+money(Math.abs(d),0)+' '+(d>=0?'lower':'higher')+'</b>, so expenses are '+(d>=0?'<b>within</b>':'<b>above</b>')+' the previous level relative to sales.'); }
-  if(F.risk.length){ const tr=F.risk.reduce(function(t,x){ return t+x.d; },0);
+  if(P && F.risk.length){ const tr=F.risk.reduce(function(t,x){ return t+x.d; },0);
     li.push('<b>Risks:</b> '+F.risk.slice(0,5).map(function(x){ return esc(x.n)+' (budget '+money(x.b,0)+', '+esc(prevNm)+' actual '+money(x.pa,0)+')'; }).join('; ')+(F.risk.length>5?'; and '+(F.risk.length-5)+' more':'')+'. If these are spent at the '+esc(prevNm)+' level, expenses rise by BDT '+money(tr,0)+' to '+pc(F.tot+tr,F.sales)+' of sales.'); }
   if(F.purT>0) li.push('RM / PM purchases needed for this production: factory BDT '+money(F.purFac,0)+' and head office BDT '+money(F.purHo,0)+' — total BDT '+money(F.purT,0)+' ('+pc(F.purT,F.sales)+' of sales). After purchases and expenses BDT '+money(F.sales-F.mat-F.tot,0)+' remains ('+pc(F.sales-F.mat-F.tot,F.sales)+').');
   li.push(F.mat>0?'Purchases are not the same as consumption: commission, stock changes and depreciation are not included. The full profit &amp; loss is prepared at month end.':'Not included: RM / PM purchases, commission, stock changes and depreciation. This shows whether factory and head office expenses are in line with sales; it is not a profit &amp; loss.');
@@ -29323,7 +29348,7 @@ function plFcPrintHTML(r){
   /* reference: heads (directly below) */
   const ckMark=function(x){ return x.x.ck?' &#10003;':''; };
   h+=sec((F.ck.length?'5':'4')+'. Reference — Factory &amp; Head Office Expenses by Head ('+esc(plMonName(r.ym))+')'+(F.ck.length?' <span style="font-weight:normal;font-size:10px;">(&#10003; = selected in section 4)</span>':''));
-  const hr=function(list,isHo){ return list.filter(function(x){ return x.b||x.pa; }).map(function(x,i){ return '<tr>'+TD(i+1,'text-align:center;width:22px;')+TL(esc(x.x.n||'')+ckMark(x))+(isHo?'':TL(grpE[x.g]))+TD(ms(x.b))+TD(pc(x.b,F.sales))+(P?TD(x.pa===null?'—':ms(x.pa))+TD(x.pa===null?'—':sg(x.b-x.pa),(x.pa!==null&&x.b<x.pa-0.5)?'color:#c00000;'+PE:''):'')+'</tr>'; }).join(''); };
+  const hr=function(list,isHo){ return list.filter(function(x){ return x.b||(P&&x.pa); }).map(function(x,i){ return '<tr>'+TD(i+1,'text-align:center;width:22px;')+TL(esc(x.x.n||'')+ckMark(x))+(isHo?'':TL(grpE[x.g]))+TD(ms(x.b))+TD(pc(x.b,F.sales))+(P?TD(x.pa===null?'—':ms(x.pa))+TD(x.pa===null?'—':sg(x.b-x.pa),(x.pa!==null&&x.b<x.pa-0.5)?'color:#c00000;'+PE:''):'')+'</tr>'; }).join(''); };
   h+=sec('A. Factory Expenses')+tbl(TH('Sl','text-align:center;')+TH('Expense Head','text-align:left;')+TH('Group','text-align:left;')+TH('Budget')+TH('% of Sales')+(P?TH(esc(prevNm)+' Actual')+TH('Change'):''),
     hr(F.fx,false)+'<tr>'+TD('')+TL('Total',B)+TL('')+TD(ms(F.fxB),B)+TD(pc(F.fxB,F.sales),B)+(P?TD(ms(F.fxPA),B)+TD(sg(F.fxB-F.fxPA),B):'')+'</tr>');
   h+=sec('B. Head Office Expenses')+tbl(TH('Sl','text-align:center;')+TH('Expense Head','text-align:left;')+TH('Budget')+TH('% of Sales')+(P?TH(esc(prevNm)+' Actual')+TH('Change'):''),
@@ -29338,7 +29363,7 @@ function plFcPdfName(){ const r=plCur(); return pdfSafe('Expense Budget vs Sales
 function plFcExcel(){
   if(!needTool('excel','Excel Export')) return; const r=plCur(); if(!r){ toast('আগে একটা মাস খুলুন',true); return; }
   if(typeof ExcelJS==='undefined'){ toast('Excel এর লাইব্রেরি লোড হয়নি — একবার ইন্টারনেট সহ খুলুন',true); return; }
-  const F=plFcCalc(r), P=F.P, prevNm=F.p?plMonName(F.p.ym):'';
+  const F=plFcCalc(r), P=plFcPrPrev()?F.P:null, prevNm=(P&&F.p)?plMonName(F.p.ym):'';
   const grpE={man:'Manpower',ene:'Energy',rm:'Repair, Tools & Machinery',rent:'Rent',oth:'Admin & Others'};
   const wb=new ExcelJS.Workbook(); const ws=wb.addWorksheet('Budget vs Sales',{views:[{showGridLines:false}]});
   const TN={name:'Times New Roman',size:10.5}, bord={top:XT.thin,left:XT.thin,bottom:XT.thin,right:XT.thin};
@@ -30366,6 +30391,9 @@ idbBoot().then(bootApp);
   Object.assign(D,{"ডাটা নিরাপদ আছে — কিছু সেভ করা বন্ধ রাখা হয়েছে যাতে মুছে না যায়। পেজ আবার লোড করুন বা অন্য ব্রাউজার/প্রোফাইল চেষ্টা করুন।": "Data is safe — some saving has been paused so nothing is lost. Reload the page or try another browser/profile.", "ধরা হচ্ছে": "being used", "নিজস্ব মান — Settings বদলালেও এটা থাকবে। মুছে দিলে Default (": "Own value — stays even if Settings change. Clear it to use the default (", ") নেবে": ") again", ") নিচ্ছে": ") in use", "ইন্টারনেট নেই — Print খুলছে, সেখানে Destination এ “Save as PDF” বাছুন": "No internet — Print is opening; choose “Save as PDF” as the Destination there", "ঘরে লিখে Enter চাপলে নিচের সারিতে যায়। হেডারের": "Type in a field and press Enter to go to the next row. Press the header's", "চাপলে ওই কলামের সব সারিতে একই মান বসে (যেমন Paper = Bangla, Liner = Both, Country = Malaysia)। Rate বদলালে Rate-ইতিহাসে জমা হয়।": "to put the same value in every row of that column (e.g. Paper = Bangla, Liner = Both, Country = Malaysia). Changing a rate saves it to the rate history.", "দেখেছি": "Seen", "সেভ হয়নি": "Not saved", "(PDF: Dashboard → সাপ্তাহিক সারাংশ → PDF নামিয়ে এই Email এ জুড়ে দিন)": "(PDF: Dashboard → Weekly summary → download the PDF and attach it to this email)", "সাপ্তাহিক সারাংশ কোন Email এ যাবে? (কমা দিয়ে একাধিক)": "Which email should the weekly summary go to? (separate several with commas)", "Email ঠিকানা রাখা হলো": "Email address saved", "যাচাই ধাপ চালু": "Check step on", "যাচাই ধাপ বন্ধ — সরাসরি অনুমোদন": "Check step off — direct approval", "· 🔎 যাচাই:": "· 🔎 Check:", "✔ এখন কোনো Costing অনুমোদনের অপেক্ষায় নেই।": "✔ No Costing is waiting for approval now.", "% বা বেশি বেড়েছে": "% or more increase", "Machine Master এ যোগ হয়ে লাইনে বসেছে": "Added to the Machine Master and placed in the line", "দাম বদলানোর অনুমতি আপনার নেই": "You don't have permission to change prices", "Rate বদলানোর অনুমতি আপনার নেই": "You don't have permission to change rates", "সব Packing Material এর তথ্য পূর্ণ — কিছু ফাঁকা নেই।": "All Packing Material data is complete — nothing is missing.", "কিছু মিলল না": "No match", "\" নামে Template আগে থেকেই আছে — বদলে দেবেন?": "\" template already exists — replace it?", "\" Template সেভ হয়েছে — নতুন Costing খোলার সময় বাছাই করা যাবে": "\" template saved — you can pick it when opening a new Costing", "O/H Divisor (পুরোনো)": "O/H Divisor (old)", "দাম / Margin বদলানোর অনুমতি আপনার নেই — দাম আগের মতো রাখা হলো": "You don't have permission to change price / margin — the price was kept as before", "— Costing অনুযায়ী বনাম আসল কেনা (সিলিন্ডার ধরে)": "— as per Costing vs. actual purchase (by cylinder)", "সিলিন্ডার": "Cylinders", "Order লক করা — আগে আবার খুলুন": "Order is locked — reopen it first", "এই Order বানানোর সময়ের RM/PM দরই সবসময় ধরা থাকে — Master এ দর বদলালেও Order বদলায় না।": "This Order always keeps the RM/PM rates from when it was made — changing a rate in the Master does not change the Order.", "নিচে যেগুলোর দর Master এ বদলেছে তার তালিকা।": "Below is the list of items whose rate changed in the Master.", "কোনো Material বাছা হয়নি": "No material selected", "নতুন দর নেওয়া —": "New rate taken —", "টি Material এ নতুন দর বসেছে — বাকিগুলো আগের দরেই": "materials got the new rate — the rest keep the old rate", "কোনো Demand Sheet এ Item নেই": "No items in any Demand Sheet", "Required By (কবে লাগবে)": "Required By (when needed)", "সর্বোচ্চ ৫টা সই": "At most 5 signatures", "অন্তত একটা সই রাখুন — না চাইলে টিক তুলে দিন": "Keep at least one signature — untick if you don't want it", "Print সেটিং": "Print settings", "— সব Work Order এ একই, এখানে বদলালেই হবে": "— the same for every Work Order; change it here once", "Settings এ আপলোড করা Letter Head ছবির উপর Print": "Print on the Letter Head image uploaded in Settings", "আগে থেকে ছাপা Letter Head কাগজ Printer এ দিয়ে Print — শুধু লেখা ছাপা হবে": "Print on pre-printed Letter Head paper in the printer — only the text is printed", "Letter Head ছাড়া": "Without Letter Head", "সাধারণ কাগজে, উপরে কোম্পানির নাম-ঠিকানা": "Plain paper, company name and address at the top", "আপনার Letter Head কাগজের হেডার আর ফুটার যতটা জায়গা নেয় ততটা দিন — লেখা তার মাঝখানে ছাপা হবে, সই ফুটারের ঠিক উপরে": "Enter as much space as your Letter Head paper's header and footer take — the text prints in between, signatures just above the footer", "সই (Print এর নিচে)": "Signatures (bottom of the print)", "শিরোনাম (Title)": "Title", "পদবি / নিচের লেখা": "Designation / text below", "করা সই": "signature", "disabled title=\"Settings এ সই আপলোড করা নেই\"": "disabled title=\"No signature uploaded in Settings\"", "+ আরেকটা সই": "+ Another signature", "এই Demand থেকে এখনো কোনো Work Order বানানো হয়নি।": "No Work Order has been made from this Demand yet.", "একই Demand থেকে আলাদা আলাদা Supplier এর জন্য আলাদা Work Order বানানো যায়": "Separate Work Orders can be made for different suppliers from the same Demand", "খালি থাকলে নিজে থেকে": "Automatic if left empty", "টিক দেওয়া Item গুলো Work Order এ যাবে — Qty আর Rate এখানে বদলানো যায় (Demand বদলায় না)": "Ticked items go to the Work Order — Qty and Rate can be changed here (the Demand doesn't change)", "{FAC} লিখলে Demand এর Factory ঠিকানা বসে": "Type {FAC} to insert the Demand's factory address", "Note (ঐচ্ছিক — Print এ ছকের নিচে)": "Note (optional — printed below the table)", "অন্তত একটা Item টিক দিন": "Tick at least one item", "ব্যবহার হচ্ছে — মুছা যাবে না": "” — merge into one? (", "” এর সাথে মিলিয়ে এক করবেন? (": "”? (", "জায়গায় বদলাবে)": "places will change)", "জায়গায় বদলাবে। ঠিক আছে?": "places will change. OK?", "এখনো নিজের কোনো ধরন নেই": "No custom types yet", "টি Factory/অন্য Purchase — লুকানো": "Factory/other purchases — hidden", "টি PM Head Office বাছা নেই — দেখাচ্ছে না": "PM with no Head Office selected — not shown", "Order আবার চলমান হবে (Lock খুলবে), RM/PM এর দর আগের মতোই থাকবে। Challan No.": "The Order will be active again (unlocked); RM/PM rates stay as before. Challan No.", "কিছু Material এ “কে কিনবে” (Factory / Head Office) বসানো নেই — সেগুলো “নির্ধারিত নয়” ঘরে। Raw / Packing Materials তালিকা থেকে বসিয়ে দিলে এখানে নিজেই ভাগ হয়ে যাবে।": "Some materials have no “Who buys” (Factory / Head Office) — they are in the “Not assigned” column. Set it in the Raw / Packing Materials list and they will be split here automatically.", "কিছু Material এ “কে কিনবে” বসানো নেই — সেগুলো “নির্ধারিত নয়”।": "Some materials have no “Who buys” — they are “Not assigned”.", "যাচাই হয়েছে": "Checked", "যাচাই করা": "Check", "যাচাই করার অনুমতি আপনার নেই": "You don't have permission to check", "যাচাই করা হয়েছে": "Checked", "যাচাই হয়েছে — এখন অনুমোদনের অপেক্ষায়": "Checked — now waiting for approval", "আগে যাচাই (Checked) হতে হবে — যাচাইকারী এখনো যাচাই করেননি": "It must be checked first — the checker hasn't checked it yet", "\" এখনো যাচাই হয়নি।": "\" has not been checked yet.", "যাচাই আর অনুমোদন — দুটোই আপনি একসাথে করবেন?": "Do both check and approval yourself at once?", "% লাভ রেখে)": "% profit)", "% লাভ রেখেও": "% profit", "দেওয়া যায় — বাড়তি থাকে ৳": "can be given — still leaves ৳", "এই দামে দিতে হলে প্রতি": "To sell at this price, per", "কমাতে হবে — সব খরচ সমান হারে কমালে": "must be cut — cutting all costs at the same rate", "। অথবা যেকোনো একটা খাত থেকে:": ". Or from any single head:", "বাড়ছে": "rising", "কমছে": "falling", "টির Net বদলাবে": "will change Net", "কোনো Costing এ ব্যবহার নেই": "Not used in any Costing", "সবচেয়ে বেশি:": "Most affected:", ");}},60)\">বিস্তারিত →": ");}},60)\">Details →", "ছাপা Letter Head এর হেডার ও ফুটার যতটা জায়গা নেয়, ততটা দিন (যেমন উপরে 38–45, নিচে 20–30)। সই-এর জায়গা ফুটারের ঠিক উপরে বসবে।": "Enter as much space as the printed Letter Head's header and footer take (e.g. top 38–45, bottom 20–30). The signature area sits just above the footer.", "দরপত্রের কোনো লাইন Costing এর সাথে মেলেনি — Order এ পাঠানোর মতো কিছু নেই": "No quotation line matches a Costing — nothing to send to the Order", "টি লাইন কোনো Costing এর সাথে মেলেনি, তাই Order এ যায়নি:": "lines did not match any Costing, so they were not sent to the Order:", "Supplier কে পাঠানোর বার্তা": "Message to send to the supplier", "ফাইলটা নেমে গেছে — WhatsApp এ বার্তার সাথে ফাইলটা জুড়ে দিন।": "The file has been downloaded — attach it to the message in WhatsApp.", "বার্তা কপি হয়েছে": "Message copied", "কপি হয়নি — নিজে select করে কপি করুন": "Not copied — select and copy it yourself", "ফাইল": "File", "Download (ফোনে রাখুন)": "Download (keep on phone)", "\" target=\"_blank\" rel=\"noopener\" style=\"text-align:center;text-decoration:none;\">💬 শুধু বার্তা WhatsApp এ": "\" target=\"_blank\" rel=\"noopener\" style=\"text-align:center;text-decoration:none;\">💬 Message only on WhatsApp", "Share এর সাথে যে বার্তা যাবে": "Message sent with the share", "Download না হলে": "If it doesn't download", "চেপে Drive/WhatsApp এ রাখুন, অথবা": "press it to keep it in Drive/WhatsApp, or", "থেকে ফোনের Download চিহ্ন চাপুন। Home Screen App বা WhatsApp/Facebook এর ভেতরের ব্রাউজারে Download আটকে যেতে পারে — তখন Chrome এ খুলুন।": "press the phone's Download icon. Downloads can be blocked in a Home Screen app or the in-app browser of WhatsApp/Facebook — open it in Chrome then.", "Download শুরু হয়েছে — ফোনের Downloads এ দেখুন": "Download started — check the phone's Downloads", "Share হয়নি — Download চাপুন": "Not shared — press Download", "আলাদা ফাইল": "Separate file", "একসাথে দর আপডেট:": "Update rates together:", "দিয়ে দিলেও চলবে — Confirm এর আগে পুরনো → নতুন দর আর কোন Costing এর লাভ কত বদলাবে দেখাবে; Unit/Category আগের মতোই থাকবে।": "also works — before Confirm it shows old → new rates and how much each Costing's profit changes; Unit/Category stay the same.", "কোনো দর বদলাচ্ছে না — Costing এ প্রভাব নেই।": "No rate is changing — no effect on Costings.", "টি দর বদলাবে": "rates will change", "টি বাড়বে,": "up,", "টি কমবে) —": "down) —", "এর লাভ বদলাবে": "profit will change", "প্রতি Unit যোগফল": "Total per unit", "Import Confirm করলে পুরনো দর ইতিহাসে জমা থাকবে; অনুমোদিত Costing এর Break-even পুরোনো হয়ে গেলে \"Break-even পুরোনো\" তালিকায় আসবে।": "After Import Confirm, the old rates are kept in history; approved Costings whose break-even becomes outdated appear in the \"Break-even outdated\" list.", "পুরনো ট্যাব নতুন ডাটা মুছে দেয়": "An old tab erases new data", "দুইজন একসাথে করলে ডাটা নষ্ট হয়": "Data gets corrupted when two people work at once", "snapshot এর ভিতরে snapshot ঢুকে যায় / জায়গা শেষ": "Snapshot inside snapshot / storage full", "হার্ডকোড করা ডাটা ক্লাউডের ডাটা মুছে দেয়": "Hard-coded data erases cloud data", "খুব পুরনো": "Very old", "টি জিনিস একই সময়ে দুই জায়গায় বদলেছে — চাপা পড়া কপি রাখা আছে (Sync Conflict দেখুন)": "items changed in two places at the same time — the overwritten copy is kept (see Sync Conflict)", "⚠ Sync Conflict — একসাথে বদল": "⚠ Sync Conflict — changed at the same time", "একই জিনিস দুই ডিভাইসে (বা দুইজন) Sync এর আগে বদলালে যেটা পরে সেভ হয়েছে সেটাই থাকে। যেটা চাপা পড়েছে তার কপি এখানে — দরকার হলে": "When the same item is changed on two devices (or by two people) before syncing, the one saved later stays. A copy of the overwritten one is here — if needed press", "এটাই রাখুন": "Keep this", "চাপুন, তখন সেটা আবার সবখানে যাবে।": ", and it will go everywhere again.", "কোনটা থাকল": "Which was kept", "অন্য ডিভাইসের বদল থাকল —": "The other device's change was kept —", "আপনার বদল": "Your change", "চাপা পড়েছে": "was overwritten", "আপনার বদল থাকল —": "Your change was kept —", "\\')\">↺ এটাই রাখুন": "')\">↺ Keep this", "✔ কোনো Conflict নেই।": "✔ No conflicts.", "এটা বদলানোর অনুমতি আপনার নেই": "You don't have permission to change this", "\" — চাপা পড়া কপিটাই রাখবেন? এখনকারটা বদলে যাবে।": "\" — keep the overwritten copy? The current one will be replaced.", "ফেরানো যায়নি": "Could not restore", "Sync Conflict থেকে চাপা পড়া কপি ফেরানো": "Restored overwritten copy from Sync Conflict", "ফিরিয়ে আনা হয়েছে — পরের Sync এ সবখানে যাবে": "Restored — it will go everywhere on the next sync", "টি জিনিস একই সময়ে দুই জায়গায় বদলেছে": "items changed in two places at the same time", "— একটার বদল চাপা পড়েছে, কপি রাখা আছে": "— one change was overwritten, a copy is kept", "এখানে যেটা দেবেন সেটা": "The value you enter here", "টা Costing এ নিজস্ব মান": "Costings have their own value", "টা Costing এর হিসাব বদলাবে (যেগুলোতে নিজস্ব মান নেই)। নিজস্ব মান দেওয়া Costing একই থাকবে।": "Costings' calculations will change (those without their own value). Costings with their own value stay the same.", "যাচাই করা (Checked)": "Check (Checked)", "টাকার অঙ্ক দেখা (দাম / খরচ / লাভ) — টিক না থাকলে শুধু Qty দেখবে": "See money figures (price / cost / profit) — without the tick only Qty is shown", "টি রেকর্ড আছে। এখন “সংযুক্ত করুন ও ডাটা আনুন” চাপুন।": "records found. Now press “Connect & bring data”.", "Login পাতা থেকে Cloud এর ডাটা আনা —": "Bringing cloud data from the Login page —", "টি রেকর্ড আনা হচ্ছে…": "records being brought…", "টি রেকর্ড এসেছে (": "records arrived (", "জন User)। এখন আপনার আগের Username ও Password দিয়ে ঢুকুন।": "users). Now log in with your previous Username and Password.", "আপডেট": "Update", "প্রতি User এর সারাংশ (৩০ দিন)": "Summary per user (30 days)", "খোলা Costing এ সেভ না করা পরিবর্তন আছে — আপডেট করলে Draft থেকে ফেরত পাবেন।": "The open Costing has unsaved changes — after updating you can get them back from Draft.", "এখনই আপডেট করবেন?": "Update now?", "হিসেবে যোগ করুন": "add as", "Master এ যোগ হবে আর এই লাইনে বসে যাবে — Costing ছাড়তে হবে না।": "It will be added to the Master and placed in this line — no need to leave Costing.", "টি Costing এ আছে — দর বদলালে সেগুলোর খরচও বদলাবে।": "Costings use it — changing the rate changes their cost too.", "শেষ বদল": "Last changed", "টা ঘর মেলানো হয়েছে:": "fields matched:", "রেসিপি": "Recipe", ") — সফটওয়্যার READ-ONLY। Renew করতে vendor এর সাথে যোগাযোগ করুন।": ") — the software is READ-ONLY. Contact the vendor to renew.", "টা PC — এই PC সীমার বাইরে, তাই READ-ONLY। Admin: Settings ▸ License থেকে পুরনো PC সরান।": "PCs — this PC is over the limit, so READ-ONLY. Admin: remove an old PC in Settings ▸ License.", "এ শেষ —": "ends —", "দিন পর READ-ONLY হবে। তাড়াতাড়ি renew করুন।": "days until READ-ONLY. Please renew soon.", "এ শেষ হবে (": "ends (", "· মেয়াদ": "· Valid until", "\" PC টা License থেকে সরাবেন? (ওই PC আবার খুললে আবার যোগ হবে — জায়গা থাকলে।)": "\" — remove this PC from the License? (It will be added again when that PC opens — if there is room.)", "দিন না খোলা PC নিজেই গোনা থেকে বাদ যায়। PC গোনা Cloud Sync দিয়ে হয়।": "A PC not opened for these days is dropped from the count automatically. PCs are counted through Cloud Sync.", "প্রতি বছর": "Every year", "এর পরের সময়ের। মেয়াদ শেষের আগে pay করলে কাজ বন্ধ হবে না।": "for the next period. Paying before expiry means work never stops.", "এই রেকর্ড নেই": "This record does not exist", "” চিরতরে মুছে ফেলবেন?": "” permanently?", "এরপর আর ফেরত আনা যাবে না।": "It cannot be restored after this.", "টি জিনিস চিরতরে মুছে ফেলবেন?": "items permanently?", "টি নতুন মেশিন যোগ হয়েছে — Particulars ঘরে নাম লিখে বাছুন": "new machines added — type the name in the Particulars field and select it", "এর কোনো কাজ এখনো Activity Log এ নেই": "has no activity in the Activity Log yet", "User এর আলাদা অনুমতি দেওয়ার অনুমতি আপনার নেই": "You don't have permission to give users custom permissions", "অনুমতি সাজানো হয়েছে — User জানালায় Save চাপুন": "Permissions set — press Save in the User window", "শিরোনাম": "Title", "কী কী বদলালো": "What changed", "দর শূন্য:": "Rate zero:", "% — বেশি মনে হচ্ছে": "% — seems high", "৬ মাসের বেশি আগে শেষ বদলানো": "Last changed more than 6 months ago", "পণ্যের নাম। FG Product Master থেকে বাছলে একক, Carton মাপ ও দাম নিজে থেকে আসে।": "Product name. Picking from the FG Product Master fills unit, carton size and price automatically.", "এক Carton এ কয়টা Pkt। প্রতি Pkt এর খরচ আর Output এর উপর নির্ভর করে।": "How many Pkt in one carton. Cost per Pkt and output depend on it.", "এক Pkt এর নিট ওজন (Kg)। Batch এর তৈরি মাল ÷ (এই ওজন × Pkt/Ctn) = Output। ভুল হলে পুরো হিসাব ভুল হয়।": "Net weight of one Pkt (Kg). Batch output ÷ (this weight × Pkt/Ctn) = Output. If wrong, the whole calculation is wrong.", "Process Loss — রান্না / বেকিং / কাটায় যে ওজন কমে বা নষ্ট হয় (%)। বেকারিতে সাধারণত ৩–১২%। বেশি দিলে Output কমে, খরচ বাড়ে। আসল উৎপাদন থেকে মেপে বসান।": "Process Loss — weight lost or wasted in cooking / baking / cutting (%). Usually 3–12% in bakeries. Higher means lower output and higher cost. Measure it from actual production.", "দিনে কয়টা Batch হয়। মজুরি, বিদ্যুৎ ও O/H এই সংখ্যা দিয়ে ভাগ হয় — কম দিলে প্রতি unit খরচ বাড়ে, বেশি দিলে কম দেখায়।": "Batches per day. Labour, power and O/H are divided by this — lower means higher per-unit cost, higher shows lower cost.", "মাসে কয় দিন কাজ হয় (সাধারণত ২৬)। মাসিক খরচ এই দিন দিয়ে ভাগ হয়।": "Working days per month (usually 26). Monthly costs are divided by these days.", "এই Costing মাসিক Others Factory O/H এর কত ভাগ নেবে — পুরোটা = 1, অর্ধেক = 2। খালি রাখলে Settings এর Default।": "What share of the monthly Others Factory O/H this Costing takes — whole = 1, half = 2. Empty uses the Settings default.", "এই Costing মাসিক Depreciation এর কত ভাগ নেবে। খালি রাখলে Settings এর Default।": "What share of monthly depreciation this Costing takes. Empty uses the Settings default.", "এই Costing মাসিক Head Office O/H এর কত ভাগ নেবে। খালি রাখলে Settings এর Default।": "What share of the monthly Head Office O/H this Costing takes. Empty uses the Settings default.", "ডলারের দর — Export দাম টাকায় রূপান্তর হয় এটা দিয়ে।": "Dollar rate — Export prices are converted to Taka with this.", "প্রতি unit বিক্রয়মূল্য (টাকা)। না থাকলে লাভ-লোকসান দেখানো যায় না।": "Selling price per unit (Taka). Without it profit / loss cannot be shown.", "লক্ষ্য Margin % — এর নিচে গেলে সহকারী হলুদ সতর্কতা দেয়; প্রস্তাবিত দামও এটা ধরে হয়।": "Target Margin % — below it the assistant shows a yellow warning; the suggested price also uses it.", "মাসিক অন্যান্য Factory খরচ (ভাড়া, মেরামত, গ্যাস, পরিষ্কার ইত্যাদি) — দিন, Batch ও Output দিয়ে ভাগ হয়ে প্রতি unit এ আসে।": "Other monthly factory costs (rent, repairs, gas, cleaning etc.) — divided by days, batches and output to reach per unit.", "Head Office এর মাসিক খরচের যে অংশ এই পণ্য বহন করবে।": "The part of Head Office monthly costs this product carries.", "মেশিন / সম্পদের বার্ষিক অবচয় (%)।": "Annual depreciation of machines / assets (%).", "Manpower এর বাইরে অন্য মজুরি (যেমন Packing এর ঠিকা লোক)।": "Other labour beyond Manpower (e.g. contract packing workers).", "Container এর ব্যবহারযোগ্য CBM — 20ft ≈ 28–33, 40ft ≈ 58–67, 40HC ≈ 68–76।": "Usable CBM of the container — 20ft ≈ 28–33, 40ft ≈ 58–67, 40HC ≈ 68–76.", "Carton এর দৈর্ঘ্য (cm) — CBM আর Container এ কত Carton ধরবে তা এর থেকে।": "Carton length (cm) — CBM and how many cartons fit in a container come from this.", "Carton এর প্রস্থ (cm)।": "Carton width (cm).", "Carton এর উচ্চতা (cm)।": "Carton height (cm).", "পৌঁছে গেছে": "Reached", "” কে “": "” into “"});
   Object.assign(D,{"বদল":"Change","বদল ":"Change "});
   Object.assign(D,{"(বিক্রয়মূল্য USD × Loading Ctn × Rate%) × ডলার রেট": "(Selling price USD × Loading Ctn × Rate%) × Dollar rate", "ব্যাংকের নির্দিষ্ট চার্জ (SWIFT ইত্যাদি) থাকলে সেটা আলাদা একটা": "If the bank also takes a fixed charge (SWIFT etc.), enter it on a separate", "সারিতে লিখুন।": "row.", "আর নির্দিষ্ট চার্জ 1500 + 500 =": "And the fixed charge 1500 + 500 =", "আলাদা একটা সারিতে: Cost Head": "on a separate row: Cost Head", "= প্রতি shipment এ নির্দিষ্ট টাকা (Transport, CNF, EXP, Fumigation Fee…)।": "= a fixed amount per shipment (Transport, CNF, EXP, Fumigation Fee…).", "= TT charge ধরনের।": "= TT charge type.", "Phyto বা TT এর সাথে নির্দিষ্ট টাকা থাকলে (যেমন certificate fee, SWIFT charge) সেটা আলাদা একটা": "If Phyto or TT also has a fixed amount (e.g. certificate fee, SWIFT charge), enter it on a separate"});
+  Object.assign(D,{"ডানের Misc Exp … Automation Fee কলামে ওই সারির সাথে নির্দিষ্ট টাকা ভাগ করে বসান (যেমন TT: PRC ISS 500 + Commission Fee 1000 + Export Deal 500) — সারির মোট = হিসাব + এই কলামগুলোর যোগফল।": "Split any fixed amount for that row across the Misc Exp … Automation Fee columns on the right (e.g. TT: PRC ISS 500 + Commission Fee 1000 + Export Deal 500) — row total = calculation + these columns.", "= প্রতি shipment এ নির্দিষ্ট টাকা (Transport, CNF, EXP)।": "= a fixed amount per shipment (Transport, CNF, EXP)."});
+  Object.assign(D,{"আর নির্দিষ্ট চার্জ 1500 + 500 =": "And the fixed charge 1500 + 500 =", "একই সারির ডানের কলামগুলোতে ভাগ করে বসান — যেমন PRC ISS 500, Commission Fee 1000, Export Deal 500।": "is split across the columns on the right of the same row — e.g. PRC ISS 500, Commission Fee 1000, Export Deal 500.", "ব্যাংকের নির্দিষ্ট চার্জ থাকলে সেটা একই সারির Misc Exp / PRC ISS / Commission Fee … কলামে বসান — সেগুলো সারির মোটে যোগ হয়।": "If the bank takes a fixed charge, enter it in the Misc Exp / PRC ISS / Commission Fee … columns of the same row — they are added to the row total."});
+  Object.assign(D,{"Container CBM থেকে (Ctn auto)":"From Container CBM (Ctn auto)"});
   var BN=/[ঀ-৿]/;
   var LET=/[ঀ-৥ৰ-৿]/;
   var SUF=/^(গুলোর|গুলোতে|গুলোকে|গুলো|গুলি|দের|টার|টায়|টাকে|টা|টির|টি|য়ের|ের|কে|তে|র|ে|য়|ই)/;
