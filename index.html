@@ -3242,6 +3242,7 @@ const STORAGE_KEY = 'amaz_costing_v2';
    (v20.08/09 এ নিচে থাকায় চালুর সময় error হয়ে ফাঁকা ডাটা দেখাত) */
 var CC_EXTRA=[{k:'xMisc',l:'Misc Exp'},{k:'xFum',l:'Fumigation Fee'},{k:'xPrc',l:'PRC ISS'},{k:'xCom',l:'Commission Fee'},{k:'xExd',l:'Export Deal'},{k:'xAut',l:'Automation Fee'}];
 var CC_NEW_HEADS=CC_EXTRA.map(function(e){ return e.l; });
+var SYNC_SKIP_KEYS = {_ts:1,_dev:1,letterhead:1,logo:1,seal:1,sign:1,lastLogin:1};   /* fpOf() চালুর সময়ও লাগে */
 let DB = loadDB();
 function normDB(d){
   d.rawMaterials = d.rawMaterials||[]; d.packaging = d.packaging||[]; d.products = d.products||[];
@@ -3792,10 +3793,22 @@ function ccFold(lines, once){
     out.push(l); });
   return {v:out,ch:ch};
 }
+/* v20.14 — জরুরি: এই রূপান্তর শুধু “চেহারা বদল” (হিসাব একই)। তাই এটাকে নতুন বদল ধরে Cloud এ পাঠানো যাবে না —
+   নইলে পুরনো কপি থাকা কোনো PC update হলে তার পুরনো Export Setting / Costing নতুন সময় নিয়ে Cloud এ গিয়ে
+   অন্য PC র নতুন Entry মুছে দিত। এখন: রেকর্ডটা আগে sync-করা অবস্থায় থাকলে রূপান্তরের পরও sync-করা অবস্থাই থাকে
+   (আঙুলের ছাপ নতুন করে বসে), আর আসল না-পাঠানো বদল থাকলে সেটা আগের মতোই যায়। */
+function ccMigKeep(d,k,rec,fn){
+  const S=d&&d._sync, fm=S&&S.fp&&S.fp[k];
+  const was=(fm && rec && rec.id && fm[rec.id]!==undefined) ? fm[rec.id] : null;
+  const clean = was!==null && was===fpOf(rec);
+  const ch=fn();
+  if(ch && clean) fm[rec.id]=fpOf(rec);
+  return ch;
+}
 function ccMigrate(d){
   let ch=false;
-  (d.exportPresets||[]).forEach(function(pr){ const r=ccFold(pr.lines||[], !!pr.h2007 && !pr.h2009); pr.lines=r.v; if(r.ch) ch=true; if(!pr.h2009){ pr.h2009=1; ch=true; } });
-  (d.products||[]).forEach(function(c){ if(!Array.isArray(c.commonCosts)) return; const r=ccFold(c.commonCosts, !c.cc2009); c.commonCosts=r.v; if(r.ch) ch=true; if(!c.cc2009 && r.ch) c.cc2009=1; });
+  (d.exportPresets||[]).forEach(function(pr){ if(ccMigKeep(d,'exportPresets',pr,function(){ let c=false; const r=ccFold(pr.lines||[], !!pr.h2007 && !pr.h2009); pr.lines=r.v; if(r.ch) c=true; if(!pr.h2009){ pr.h2009=1; c=true; } return c; })) ch=true; });
+  (d.products||[]).forEach(function(c){ if(!Array.isArray(c.commonCosts)) return; if(ccMigKeep(d,'products',c,function(){ const r=ccFold(c.commonCosts, !c.cc2009); c.commonCosts=r.v; if(!c.cc2009 && r.ch) c.cc2009=1; return r.ch; })) ch=true; });
   return ch;
 }
 function presetById(id){ return (DB.exportPresets||[]).find(function(x){return x.id===id;}) || null; }
@@ -18149,7 +18162,7 @@ function collDel(k,id){
    কারণ: Google Sheet এর প্রতি সেলে সর্বোচ্চ ৫০,০০০ অক্ষর; custom letterhead তার চেয়ে
    অনেক বড় → settings sync ভেঙে যেত। তাই এগুলো প্রতি ডিভাইসে আলাদা (per-device) থাকে।
    fingerprint ও push — দুই জায়গাতেই এই key গুলো বাদ, যাতে ping-pong sync না হয়। */
-const SYNC_SKIP_KEYS = {_ts:1,_dev:1,letterhead:1,logo:1,seal:1,sign:1,lastLogin:1};   /* v18.78 — lastLogin sync হয় না: নইলে লগইন করলেই User সারিটা নতুন সময়ের ছাপ পেয়ে Admin এর দেওয়া Role বদল উল্টে দিত */
+/* SYNC_SKIP_KEYS উপরে (loadDB এর আগে) সংজ্ঞায়িত — v20.14 */   /* v18.78 — lastLogin sync হয় না: নইলে লগইন করলেই User সারিটা নতুন সময়ের ছাপ পেয়ে Admin এর দেওয়া Role বদল উল্টে দিত */
 /* ---------- আঙুলের ছাপ: রেকর্ড বদলেছে কিনা বোঝার সস্তা উপায় ---------- */
 function fpOf(o){
   const s=JSON.stringify(o,function(k,v){ return SYNC_SKIP_KEYS[k]?undefined:v; })||'';
@@ -22203,6 +22216,7 @@ function hTbl(hd,rows){
 
 /* ---------- CHANGELOG (নতুনটা সবসময় সবার উপরে) ---------- */
 const CHANGELOG=[
+  {v:"20.14",d:"2026-12-07",t:"জরুরি — Export Setting এর নতুন Entry আগের অবস্থায় ফিরে যাওয়ার সমস্যা ঠিক", li:["যে PC তে পুরনো Export Setting ছিল, সেটা নতুন version এ খুললে Software পুরনো “+ Fixed” কে নতুন কলামে সাজাত আর সেটাকে নতুন বদল ভেবে নতুন সময় দিয়ে Cloud এ পাঠাত — ফলে অন্য PC তে দেওয়া নতুন Entry মুছে পুরনোটা ফিরে আসত","এখন এই সাজানোটা শুধু নিজের PC তে হয় — Cloud এ পাঠানো হয় না, অন্য কারো Entry আর মুছবে না; সত্যিকারের বদল আগের মতোই Sync হয়","নিজের মানের Costing এর Forwarding এর জন্যও একই সুরক্ষা","পরীক্ষা যোগ হলো: দুই PC — একটায় নতুন Entry, অন্যটা পুরনো Data নিয়ে update — নতুন Entry টিকে থাকে কিনা"]},
   {v:"20.13",d:"2026-12-07",t:"নতুন Premium আইকন", li:["App এর আইকন বদলানো হলো — গাঢ় Teal এর উপর সোনালি “A”, উপরে ওঠা লাভের তীর আর ৳ কয়েন, চারপাশে সোনালি রেখা","Desktop / Taskbar, মোবাইলের Home Screen, Browser ট্যাব আর বাম মেনুর লোগো (Modern look) — সব জায়গায় নতুন আইকন","আইকনের ফাইলের নাম নতুন (amaz-icon-192/512, amaz-icon-maskable, amaz-apple-touch) যাতে আগে Install করা App ও নতুন আইকন নেয়; পুরনো নামের ফাইলগুলোতেও নতুন ছবি","Classic look এর লোগো আগের মতোই"]},
   {v:"20.12",d:"2026-12-06",t:"পুরো Software স্ক্যান — হিসাবের ছোট ভুল ঠিক", li:["Break-even দামে (Selling Price auto) ভগ্নাংশের ভুলে Net −0.00 দেখাত আর সহকারী “লোকসান — ৳0.00” বলত; এখন ঠিক 0 আর কোনো লোকসান সতর্কতা নেই","কোথাও আর “-0.00” দেখাবে না","পুরনো Version / Draft থেকে Costing খুললে পুরনো “+ Fixed” টাকা Misc Exp কলামে দেখায় (হিসাব আগেও ঠিক ছিল, শুধু ঘরে দেখাত না)","Costing এর Excel এ Forwarding এর কলামের নাম “Fees ৳” (Misc Exp … Automation Fee এর যোগফল)","যাচাই: Export Setting এর নতুন কলামের টাকা Costing, নিজের মানের Costing, Order Requirement এর Forwarding, Lock করা Order আর Print — সব জায়গায় হুবহু মিলেছে"]},
   {v:"20.11",d:"2026-12-06",t:"Costing এর Forwarding টেবিলে শিরোনাম ও সংখ্যা এক লাইনে", li:["Forwarding Cost টেবিলে Amount / Rate, VAT % আর Misc Exp … Automation Fee এর শিরোনাম ও সংখ্যা এখন ডানে মিলিয়ে — প্রতিটা সংখ্যা ঠিক নিজের শিরোনামের নিচে, Amount (৳) এর মতো","Export Setting পাতার টেবিলেও একই রকম","টেবিলের নিচের সূত্রের লেখা নতুন কলাম অনুযায়ী"]},
@@ -25240,6 +25254,7 @@ const HELP=[
 
 /* ---------- User Guide engine ---------- */
 const CHANGELOG_EN=[
+  {v:"20.14",d:"2026-12-07",t:"Urgent — new Export Setting entries reverting fixed", li:["When a PC holding older Export Setting data opened a new version, the app rearranged the old “+ Fixed” into the new columns and treated that as a fresh change, sending it to the cloud with a new time — wiping newer entries made on another PC","That rearranging now stays on the local PC only and is never sent to the cloud, so it can no longer overwrite anyone’s entries; real changes sync as before","Same protection for own-value costing forwarding lines","New test: two PCs — new entry on one, the other updates with old data — the new entry survives"]},
   {v:"20.13",d:"2026-12-07",t:"New premium icon", li:["New app icon — a gold “A” on deep teal with a rising profit arrow and a ৳ coin, framed by a gold line","Desktop / taskbar, phone home screen, browser tab and the left-menu logo (Modern look) all use the new icon","Icon files have new names (amaz-icon-192/512, amaz-icon-maskable, amaz-apple-touch) so already-installed apps pick it up; the old-named files carry the new image too","The Classic look logo is unchanged"]},
   {v:"20.12",d:"2026-12-06",t:"Full software scan — small calculation fixes", li:["At break-even price (auto selling price) a rounding error showed Net −0.00 and the assistant reported “Loss — ৳0.00”; it is now exactly 0 with no loss warning","“-0.00” no longer appears anywhere","Opening a costing from an old version / draft shows the old “+ Fixed” amount in the Misc Exp column (the calculation was already correct, it just wasn’t shown)","The costing Excel labels the forwarding column “Fees ৳” (total of Misc Exp … Automation Fee)","Verified: the new Export Setting columns match exactly across costing, own-value costing, Order Requirement forwarding, locked orders and prints"]},
   {v:"20.11",d:"2026-12-06",t:"Costing forwarding table — headings and figures aligned", li:["In the Forwarding Cost table, Amount / Rate, VAT % and Misc Exp … Automation Fee headings and figures are now right-aligned together — every figure sits exactly under its heading, like Amount (৳)","Same in the Export Setting table","The formula note under the table reflects the new columns"]},
