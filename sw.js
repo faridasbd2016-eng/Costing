@@ -1,7 +1,7 @@
 // AMAZ Product Costing — Service Worker (offline-first, resilient)
-const CACHE = 'amaz-costing-v20.12';
+const CACHE = 'amaz-costing-v20.13';
 const LIBS = 'amaz-libs-v1'; // CDN libraries — kept across versions
-const SHELL = ['./index.html', './', './manifest.webmanifest', './app-icon-192.png', './app-icon-512.png', './app-icon-maskable.png', './app-apple-touch.png'];
+const SHELL = ['./index.html', './', './manifest.webmanifest', './amaz-icon-192.png', './amaz-icon-512.png', './amaz-icon-maskable.png', './amaz-apple-touch.png'];
 const CDN = /(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)/;
 
 self.addEventListener('install', e => {
