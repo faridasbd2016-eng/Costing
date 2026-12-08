@@ -2012,6 +2012,12 @@ table.pl-t tbody tr:hover{background:transparent;}
 .pl-ckc{width:30px;text-align:center;padding-left:4px!important;padding-right:2px!important;}
 .pl-ckc input{width:17px;height:17px;cursor:pointer;accent-color:var(--primary,#0f766e);vertical-align:middle;}
 tr.pl-cked td{background:rgba(245,158,11,.09);}
+.pl-cash-k{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 8px;}
+.pl-cash-k div{border:1px solid var(--border,#dfe5ec);border-radius:10px;padding:8px 10px;min-width:0;}
+.pl-cash-k span{display:block;font-size:11.5px;color:var(--text-dim,#6b7c8a);}
+.pl-cash-k b{font-size:16px;white-space:nowrap;}
+.pl-cash-k .pl-pos{color:#0a8a5f;}
+@media (max-width:700px){ .pl-cash-k{grid-template-columns:repeat(2,minmax(0,1fr));} }
 .pl-rec-sum{margin-top:8px;border:1px solid var(--border,#dfe5ec);border-radius:10px;overflow:hidden;}
 .pl-rec-sum div{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-bottom:1px solid var(--border,#dfe5ec);font-size:13px;}
 .pl-rec-sum div:last-child{border-bottom:0;font-weight:700;}
@@ -22216,6 +22222,8 @@ function hTbl(hd,rows){
 
 /* ---------- CHANGELOG (নতুনটা সবসময় সবার উপরে) ---------- */
 const CHANGELOG=[
+  {v:"20.16",d:"2026-12-08",t:"Container এর হিসাবে TT থেকে অতিরিক্ত খরচ আলাদা খাতে", li:["“৬. Container এর টাকার হিসাব” এ নতুন “ঘ. TT এর টাকা থেকে অতিরিক্ত খরচ” — Budget এর বাইরে যা দিয়েছেন খাত ধরে লিখুন (“+ খাত”, নাম আর টাকা; =2000+500 এর মতো যোগও চলে)","এগুলো টিক দিয়ে আনতে হয় না — আলাদা Entry, Statement এ খাত ধরে আলাদা দেখায়","“ঙ. সারসংক্ষেপ” এর উপরে এক নজরে: Container মূল্য, TT পেয়েছি, মোট Budget, অতিরিক্ত খরচ আর Budget এ ঘাটতি","হাতে আছে = TT − দিয়েছি − অতিরিক্ত খরচ; ঘাটতি / উদ্বৃত্তে অতিরিক্ত খরচও ধরা হয়","Print / PDF / Excel এ অতিরিক্ত খরচের তালিকা ও নতুন সারসংক্ষেপ (English)"]},
+  {v:"20.15",d:"2026-12-08",t:"মাসিক Budget — Container এর টাকার হিসাব (TT, Budget, পরিশোধ)", li:["মাসিক Budget এ নতুন “৬. Container এর টাকার হিসাব” — উপরে যে Order (Container) গুলো টিক দেবেন সেগুলোর জন্য","ক. Buyer থেকে আয়: প্রতিটা Container এর মূল্য, কত TT পেয়েছেন (এখানেই বসান — যোগ করেও লেখা যায়, যেমন =1000000+500000) আর বাকি TT","খ. এই Container গুলো শেষ করতে Budget: RM, PM, Transport, Factory খরচ, Head Office খরচ — Factory ও Head Office আলাদা কলামে (Gas / NO2 আলাদা নেই, ওটা Factory Budget এ)","গ. কত দিয়েছি, কত বাকি: Order এর “কে কিনবে” টেবিলের মোট, আগের বকেয়া, দিয়েছি, বাকি — যেমন আছে তেমনই","ঘ. সারসংক্ষেপ: হাতে আছে, এখনো দিতে হবে, আরও কত TT আসবে, সব TT আসার পর ঘাটতি / উদ্বৃত্ত আর এখনই কত টাকা দরকার","টিক দিয়ে খরচ মেলানোর অংশ (৫) আগের মতোই আছে; Print / PDF / Excel এও নতুন হিসাব (English)"]},
   {v:"20.14",d:"2026-12-07",t:"জরুরি — Export Setting এর নতুন Entry আগের অবস্থায় ফিরে যাওয়ার সমস্যা ঠিক", li:["যে PC তে পুরনো Export Setting ছিল, সেটা নতুন version এ খুললে Software পুরনো “+ Fixed” কে নতুন কলামে সাজাত আর সেটাকে নতুন বদল ভেবে নতুন সময় দিয়ে Cloud এ পাঠাত — ফলে অন্য PC তে দেওয়া নতুন Entry মুছে পুরনোটা ফিরে আসত","এখন এই সাজানোটা শুধু নিজের PC তে হয় — Cloud এ পাঠানো হয় না, অন্য কারো Entry আর মুছবে না; সত্যিকারের বদল আগের মতোই Sync হয়","নিজের মানের Costing এর Forwarding এর জন্যও একই সুরক্ষা","পরীক্ষা যোগ হলো: দুই PC — একটায় নতুন Entry, অন্যটা পুরনো Data নিয়ে update — নতুন Entry টিকে থাকে কিনা"]},
   {v:"20.13",d:"2026-12-07",t:"নতুন Premium আইকন", li:["App এর আইকন বদলানো হলো — গাঢ় Teal এর উপর সোনালি “A”, উপরে ওঠা লাভের তীর আর ৳ কয়েন, চারপাশে সোনালি রেখা","Desktop / Taskbar, মোবাইলের Home Screen, Browser ট্যাব আর বাম মেনুর লোগো (Modern look) — সব জায়গায় নতুন আইকন","আইকনের ফাইলের নাম নতুন (amaz-icon-192/512, amaz-icon-maskable, amaz-apple-touch) যাতে আগে Install করা App ও নতুন আইকন নেয়; পুরনো নামের ফাইলগুলোতেও নতুন ছবি","Classic look এর লোগো আগের মতোই"]},
   {v:"20.12",d:"2026-12-06",t:"পুরো Software স্ক্যান — হিসাবের ছোট ভুল ঠিক", li:["Break-even দামে (Selling Price auto) ভগ্নাংশের ভুলে Net −0.00 দেখাত আর সহকারী “লোকসান — ৳0.00” বলত; এখন ঠিক 0 আর কোনো লোকসান সতর্কতা নেই","কোথাও আর “-0.00” দেখাবে না","পুরনো Version / Draft থেকে Costing খুললে পুরনো “+ Fixed” টাকা Misc Exp কলামে দেখায় (হিসাব আগেও ঠিক ছিল, শুধু ঘরে দেখাত না)","Costing এর Excel এ Forwarding এর কলামের নাম “Fees ৳” (Misc Exp … Automation Fee এর যোগফল)","যাচাই: Export Setting এর নতুন কলামের টাকা Costing, নিজের মানের Costing, Order Requirement এর Forwarding, Lock করা Order আর Print — সব জায়গায় হুবহু মিলেছে"]},
@@ -25254,6 +25262,8 @@ const HELP=[
 
 /* ---------- User Guide engine ---------- */
 const CHANGELOG_EN=[
+  {v:"20.16",d:"2026-12-08",t:"Extra payments from the TT as separate heads in the container statement", li:["New “D. Extra payments made from the TT money” in “6. Container cash statement” — enter what was paid outside the budget by head (“+ Head”, name and amount; sums such as =2000+500 work)","No ticking needed — it is a separate entry and shows head by head in the statement","At-a-glance cards above “E. Summary”: container value, TT received, total budget, extra payments and budget shortfall","Cash in hand = TT − paid − extra payments; the shortfall / surplus includes the extra payments","Print / PDF / Excel include the extra-payment list and the new summary (English)"]},
+  {v:"20.15",d:"2026-12-08",t:"Monthly Budget — container cash statement (TT, budget, payments)", li:["New “6. Container cash statement” in Monthly Budget for the orders (containers) ticked above","A. Income from the buyer: each container’s value, TT received (entered here — sums allowed, e.g. =1000000+500000) and TT still due","B. Budget to complete these containers: RM, PM, Transport, factory and head office expenses in separate Factory / Head Office columns (no separate Gas / NO2 — it is in the factory budget)","C. Paid and due: total, previous balance, paid and due from the orders’ “who buys” table, exactly as there","D. Summary: cash in hand, still to pay, TT still to come, shortfall / surplus after all TT and the amount needed right now","The tick-to-balance section (5) is unchanged; Print / PDF / Excel include the new statement (English)"]},
   {v:"20.14",d:"2026-12-07",t:"Urgent — new Export Setting entries reverting fixed", li:["When a PC holding older Export Setting data opened a new version, the app rearranged the old “+ Fixed” into the new columns and treated that as a fresh change, sending it to the cloud with a new time — wiping newer entries made on another PC","That rearranging now stays on the local PC only and is never sent to the cloud, so it can no longer overwrite anyone’s entries; real changes sync as before","Same protection for own-value costing forwarding lines","New test: two PCs — new entry on one, the other updates with old data — the new entry survives"]},
   {v:"20.13",d:"2026-12-07",t:"New premium icon", li:["New app icon — a gold “A” on deep teal with a rising profit arrow and a ৳ coin, framed by a gold line","Desktop / taskbar, phone home screen, browser tab and the left-menu logo (Modern look) all use the new icon","Icon files have new names (amaz-icon-192/512, amaz-icon-maskable, amaz-apple-touch) so already-installed apps pick it up; the old-named files carry the new image too","The Classic look logo is unchanged"]},
   {v:"20.12",d:"2026-12-06",t:"Full software scan — small calculation fixes", li:["At break-even price (auto selling price) a rounding error showed Net −0.00 and the assistant reported “Loss — ৳0.00”; it is now exactly 0 with no loss warning","“-0.00” no longer appears anywhere","Opening a costing from an old version / draft shows the old “+ Fixed” amount in the Misc Exp column (the calculation was already correct, it just wasn’t shown)","The costing Excel labels the forwarding column “Fees ৳” (total of Misc Exp … Automation Fee)","Verified: the new Export Setting columns match exactly across costing, own-value costing, Order Requirement forwarding, locked orders and prints"]},
@@ -29112,7 +29122,7 @@ function plRerender(focusSel){
 function plAddLine(list){
   const r=plCur(); if(!r||plRO(r)) return;
   const id=plId(), L=r[list]=r[list]||[];
-  const rec={secs:{id:id,n:'',prod:0,sales:0,disc:0}, fx:{id:id,n:'',b:0,a:0}, acc:{id:id,h:'',rev:0,add:0,note:''}, com:{id:id,n:'',sec:'',sales:0,rate:0}, sell:{id:id,n:'',sec:'',a:0}, ho:{id:id,n:'',b:0,a:0}}[list];
+  const rec={secs:{id:id,n:'',prod:0,sales:0,disc:0}, fx:{id:id,n:'',b:0,a:0}, acc:{id:id,h:'',rev:0,add:0,note:''}, com:{id:id,n:'',sec:'',sales:0,rate:0}, sell:{id:id,n:'',sec:'',a:0}, ho:{id:id,n:'',b:0,a:0}, ttx:{id:id,n:'',a:0}}[list];
   if(!rec) return; L.push(rec); r.updatedAt=nowISO(); saveDB();
   plRerender('[data-p="'+list+'.'+id+'.'+(list==='acc'?'h':'n')+'"]');
 }
@@ -29187,6 +29197,72 @@ function plFcCkClear(){
   document.querySelectorAll('.pl-ckc input').forEach(function(c){ c.checked=false; const t=c.closest('tr'); if(t) t.classList.remove('pl-cked'); });
   plFcRefresh(r);
 }
+/* ===== v20.15 — Container এর টাকার হিসাব: Buyer এর TT, এই Container শেষ করতে Budget, কত দিয়েছি / বাকি ===== */
+function plFcCash(r,F){
+  const O=F.ord, tt=r.tt||{}, C={rows:[],val:0,tt:0,bm:{}};
+  O.list.forEach(function(x){ const T=x.T||{}; const t=n(tt[x.id]); C.rows.push({id:x.id,ref:x.ref,sale:n(T.sale),tt:t}); C.val+=n(T.sale); C.tt+=t;
+    const bm=T.bm||{}; Object.keys(bm).forEach(function(k){ const a=C.bm[k]=C.bm[k]||{rm:0,pk:0,tr:0,paid:0,prev:0}; ['rm','pk','tr','paid','prev'].forEach(function(f){ a[f]+=n(bm[k][f]); }); }); });
+  const g=function(k,f){ return n(C.bm[k]&&C.bm[k][f]); };
+  C.trF=g('fac','tr'); C.trH=g('ho','tr'); C.trN=g('none','tr');
+  C.bud={rmF:F.pur.fac.rm, rmH:F.pur.ho.rm, pmF:F.pur.fac.pm, pmH:F.pur.ho.pm, trF:C.trF+C.trN, trH:C.trH, exF:F.fxB, exH:F.hoB};
+  C.budF=C.bud.rmF+C.bud.pmF+C.bud.trF+C.bud.exF; C.budH=C.bud.rmH+C.bud.pmH+C.bud.trH+C.bud.exH; C.budT=C.budF+C.budH;
+  C.pay=[['fac','Factory Purchase'],['ho','Head Office Purchase'],['none',lgL('নির্ধারিত নয়','Not assigned')]].map(function(z){ const k=z[0];
+    const tot=g(k,'rm')+g(k,'pk')+g(k,'tr'), prev=g(k,'prev'), paid=g(k,'paid'); return {k:k,l:z[1],tot:tot,prev:prev,paid:paid,bal:tot-prev-paid}; })
+    .filter(function(x){ return x.k!=='none' || x.tot>0.5 || x.paid>0.5 || Math.abs(x.prev)>0.5; });
+  C.payTot=C.pay.reduce(function(t,x){ return t+x.tot; },0); C.payPrev=C.pay.reduce(function(t,x){ return t+x.prev; },0);
+  C.paid=C.pay.reduce(function(t,x){ return t+x.paid; },0); C.due=C.pay.reduce(function(t,x){ return t+x.bal; },0);
+  /* v20.16 — TT থেকে অতিরিক্ত খরচ (হাতে, খাত ধরে) */
+  C.ex=(r.ttx||[]).map(function(x){ return {id:x.id,n:x.n||'',a:n(x.a)}; }); C.exT=C.ex.reduce(function(t,x){ return t+x.a; },0);
+  C.inHand=C.tt-C.paid-C.exT; C.still=C.due+F.fxB+F.hoB; C.ttLeft=C.val-C.tt; C.fin=C.inHand+C.ttLeft-C.still; C.needNow=C.still-C.inHand;
+  return C;
+}
+function plFcCashHTML(r,F,ro){
+  if(!F.ord.list.length) return '<div class="pl-hint" style="margin-top:0">'+lgL('উপরে “২. RM / PM ক্রয়” এ এই মাসের Container (Order) গুলো টিক দিন — তাহলে এখানে Container এর মূল্য, Buyer এর TT, খরচের Budget আর কত দিয়েছেন / কত বাকি — পুরো হিসাব দেখাবে।','Tick this month\'s containers (orders) in “2. RM / PM purchase” above — this then shows container value, buyer TT, the cost budget and what has been paid / is still due.')+'</div>';
+  const C=plFcCash(r,F);
+  let h='<div class="pl-sub" style="margin-top:0">'+lgL('ক. Buyer থেকে আয়','A. Income from the buyer')+'</div><div class="table-wrap"><table class="pl-t no-fz"><thead><tr><th>Order</th><th class="num">'+lgL('Container মূল্য','Container value')+'</th><th class="num">'+lgL('TT পেয়েছি ✎','TT received ✎')+'</th><th class="num">'+lgL('বাকি TT','TT due')+'</th></tr></thead><tbody>'+
+    C.rows.map(function(x){ return '<tr><td>'+esc(x.ref)+'</td><td class="num">'+plM(x.sale)+'</td><td class="num">'+plIn('tt.'+x.id,x.tt,ro,' title="'+lgL('Buyer থেকে পাওয়া TT — যোগ করেও লেখা যায়, যেমন =1000000+500000','TT received from the buyer — sums allowed, e.g. =1000000+500000')+'"')+'</td><td class="num" id="fcTL_'+x.id+'">'+plMs(x.sale-x.tt)+'</td></tr>'; }).join('')+
+    '</tbody><tfoot><tr><td>'+lgL('মোট','Total')+'</td><td class="num">'+plM(C.val)+'</td><td class="num" id="fcTT_t">'+plM(C.tt)+'</td><td class="num" id="fcTL_t">'+plMs(C.val-C.tt)+'</td></tr></tfoot></table></div>';
+  h+='<div id="plFcCashOut">'+plFcCashOutHTML(r,F,C)+'</div>';
+  h+='<div class="pl-sub" style="margin-top:12px">'+lgL('ঘ. TT এর টাকা থেকে অতিরিক্ত খরচ ✎','D. Extra payments made from the TT money ✎')+' <span class="muted" style="font-weight:normal">'+lgL('(Budget এর বাইরে — খাত ধরে লিখুন)','(outside the budget — enter by head)')+'</span></div>'+
+    '<div class="table-wrap"><table class="pl-t no-fz"><thead><tr><th>'+lgL('খাত','Head')+'</th><th class="num">'+lgL('টাকা','Amount')+'</th><th class="pl-xc"></th></tr></thead><tbody>'+
+    (C.ex.length?C.ex.map(function(x){ return '<tr><td>'+plTx('ttx.'+x.id+'.n',x.n,ro,lgL('যেমন: আগের বকেয়া, Advance, Bank Charge','e.g. old due, advance, bank charge'))+'</td><td class="num">'+plIn('ttx.'+x.id+'.a',x.a,ro)+'</td><td class="pl-xc">'+plDelBtn('ttx',x.id,ro)+'</td></tr>'; }).join('')
+      :'<tr><td colspan="3" class="muted" style="padding:8px 10px;">'+lgL('এখনো কিছু নেই — “+ খাত” চাপুন','Nothing yet — press “+ Head”')+'</td></tr>')+
+    '</tbody><tfoot><tr><td>'+lgL('মোট অতিরিক্ত খরচ','Total extra payments')+'</td><td class="num" id="fcEx_t">'+plM(C.exT)+'</td><td></td></tr></tfoot></table></div>'+
+    (ro?'':'<button class="btn btn-sm btn-ghost pl-add" onclick="plAddLine(\'ttx\')">'+lgL('+ খাত','+ Head')+'</button>');
+  return h+'<div id="plFcCashSum">'+plFcCashSumHTML(r,F,C)+'</div>';
+}
+function plFcCashOutHTML(r,F,C){
+  C=C||plFcCash(r,F); const B=C.bud, d=function(v){ return v>0.5||v<-0.5?plM(v):'—'; };
+  let h='<div class="pl-sub" style="margin-top:12px">'+lgL('খ. এই Container গুলো শেষ করতে Budget','B. Budget to complete these containers')+'</div><div class="table-wrap"><table class="pl-st no-fz"><thead><tr><th>'+lgL('খাত','Head')+'</th><th class="num">Factory</th><th class="num">Head Office</th><th class="num">'+lgL('মোট','Total')+'</th></tr></thead><tbody>'+
+    '<tr><td>RM</td><td class="num">'+d(B.rmF)+'</td><td class="num">'+d(B.rmH)+'</td><td class="num">'+plM(B.rmF+B.rmH)+'</td></tr>'+
+    '<tr><td>PM</td><td class="num">'+d(B.pmF)+'</td><td class="num">'+d(B.pmH)+'</td><td class="num">'+plM(B.pmF+B.pmH)+'</td></tr>'+
+    '<tr><td>Transport</td><td class="num">'+d(B.trF)+'</td><td class="num">'+d(B.trH)+'</td><td class="num">'+plM(B.trF+B.trH)+'</td></tr>'+
+    '<tr><td>'+lgL('Factory খরচ (মাসিক Budget)','Factory expenses (monthly budget)')+'</td><td class="num">'+d(B.exF)+'</td><td class="num">—</td><td class="num">'+plM(B.exF)+'</td></tr>'+
+    '<tr><td>'+lgL('Head Office খরচ (মাসিক Budget)','Head Office expenses (monthly budget)')+'</td><td class="num">—</td><td class="num">'+d(B.exH)+'</td><td class="num">'+plM(B.exH)+'</td></tr>'+
+    '<tr class="pl-tot"><td>'+lgL('মোট Budget','Total budget')+'</td><td class="num">'+plM(C.budF)+'</td><td class="num">'+plM(C.budH)+'</td><td class="num">'+plM(C.budT)+'</td></tr></tbody></table></div>'+
+    '<div class="pl-hint">'+lgL('RM / PM উপরের ২ নম্বর অংশ থেকে, Transport বাছা Order এর “কে কিনবে” টেবিল থেকে। Gas / NO2 আলাদা নেই — ওটা Factory খরচের Budget এ আছে।','RM / PM come from section 2 above, Transport from the selected orders\' “who buys” table. Gas / NO2 is not separate — it is in the factory expense budget.')+'</div>';
+  h+='<div class="pl-sub" style="margin-top:12px">'+lgL('গ. RM / PM / Transport — কত দিয়েছি, কত বাকি','C. RM / PM / Transport — paid and due')+' <span class="muted" style="font-weight:normal">'+lgL('(Order এর “কে কিনবে” টেবিল যেমন আছে)','(as in the orders\' “who buys” table)')+'</span></div><div class="table-wrap"><table class="pl-st no-fz"><thead><tr><th>'+lgL('কে কিনবে','Who buys')+'</th><th class="num">'+lgL('মোট','Total')+'</th><th class="num">'+lgL('আগের বকেয়া','Previous balance')+'</th><th class="num">'+lgL('দিয়েছি','Paid')+'</th><th class="num">'+lgL('বাকি','Due')+'</th></tr></thead><tbody>'+
+    C.pay.map(function(x){ return '<tr><td>'+x.l+'</td><td class="num">'+plM(x.tot)+'</td><td class="num">'+(Math.abs(x.prev)>0.5?(x.prev<0?'+'+plM(-x.prev):'−'+plM(x.prev)):'0')+'</td><td class="num">'+plM(x.paid)+'</td><td class="num '+(x.bal>0.5?'pl-riskc':'')+'">'+plMs(x.bal)+'</td></tr>'; }).join('')+
+    '<tr class="pl-tot"><td>'+lgL('মোট','Total')+'</td><td class="num">'+plM(C.payTot)+'</td><td class="num">'+(Math.abs(C.payPrev)>0.5?(C.payPrev<0?'+'+plM(-C.payPrev):'−'+plM(C.payPrev)):'0')+'</td><td class="num">'+plM(C.paid)+'</td><td class="num">'+plMs(C.due)+'</td></tr></tbody></table></div>'+
+    '<div class="pl-hint">'+lgL('আগের বকেয়া: + মানে আগের Order এর বাকি যোগ হয়েছে, − মানে আগে বেশি দেওয়া ছিল (বাদ গেছে)।','Previous balance: + means an earlier order\'s due was added, − means an earlier overpayment was deducted.')+'</div>';
+  return h;
+}
+function plFcCashSumHTML(r,F,C){
+  C=C||plFcCash(r,F); let h='';
+  h+='<div class="pl-sub" style="margin-top:14px">'+lgL('ঙ. সারসংক্ষেপ — এই Container গুলোর পুরো হিসাব','E. Summary — the full picture for these containers')+'</div>'+
+    '<div class="pl-cash-k"><div><span>'+lgL('Container মূল্য','Container value')+'</span><b>'+plM(C.val)+'</b></div><div><span>'+lgL('TT পেয়েছি','TT received')+'</span><b class="pl-pos">'+plM(C.tt)+'</b></div><div><span>'+lgL('মোট Budget','Total budget')+'</span><b>'+plM(C.budT)+'</b></div><div><span>'+lgL('অতিরিক্ত খরচ','Extra payments')+'</span><b>'+plM(C.exT)+'</b></div><div><span>'+(C.fin>=-0.5?lgL('উদ্বৃত্ত','Surplus'):lgL('Budget এ ঘাটতি','Budget shortfall'))+'</span><b class="'+plCls(C.fin)+'">'+plMs(C.fin)+'</b></div></div>'+
+    '<div class="pl-rec-sum">'+
+    '<div><span>'+lgL('Buyer থেকে TT পেয়েছি','TT received from the buyer')+'</span><b>'+plM(C.tt)+'</b></div>'+
+    '<div><span>'+lgL('(−) এ পর্যন্ত দিয়েছি (RM / PM / Transport)','(−) Paid so far (RM / PM / Transport)')+'</span><b>'+plM(C.paid)+'</b></div>'+
+    '<div><span>'+lgL('(−) TT থেকে অতিরিক্ত খরচ','(−) Extra payments from the TT')+'</span><b>'+plM(C.exT)+'</b></div>'+
+    '<div><span>'+lgL('= হাতে আছে','= Cash in hand')+'</span><b class="'+plCls(C.inHand)+'">'+plMs(C.inHand)+'</b></div>'+
+    '<div><span>'+lgL('এখনো দিতে হবে: ক্রয়ের বাকি + Factory খরচ + Head Office খরচ','Still to pay: purchase dues + factory + head office expenses')+'</span><b>'+plM(C.still)+'</b></div>'+
+    '<div><span>'+lgL('(+) Buyer থেকে আরও TT আসবে','(+) TT still to come from the buyer')+'</span><b>'+plMs(C.ttLeft)+'</b></div>'+
+    '<div><span>'+(C.fin>=-0.5?lgL('সব TT আসার পর উদ্বৃত্ত','Surplus after all TT arrives'):lgL('সব TT আসার পরও ঘাটতি','Shortfall even after all TT arrives'))+'</span><b class="'+plCls(C.fin)+'">'+plMs(C.fin)+'</b></div></div>';
+  if(C.fin<-0.5) h+='<div class="pl-rec-msg bad">'+lgL('⚠ এই Container গুলোর মূল্য '+plM(C.val)+'; Budget '+plM(C.budT)+(C.exT>0.5?' আর অতিরিক্ত খরচ '+plM(C.exT):'')+' মিলিয়ে <b>'+plM(-C.fin)+' টাকা ঘাটতি</b> — বাইরে থেকে লাগবে। TT আসার আগে এখনই দরকার: '+plM(Math.max(0,C.needNow))+'।','⚠ These containers are worth '+plM(C.val)+'; with the budget of '+plM(C.budT)+(C.exT>0.5?' and extra payments of '+plM(C.exT):'')+' there is a <b>shortfall of '+plM(-C.fin)+'</b> to be covered from elsewhere. Needed now, before the TT arrives: '+plM(Math.max(0,C.needNow))+'.')+'</div>';
+  else h+='<div class="pl-rec-msg ok">'+lgL('✔ সব TT আসলে Budget ও অতিরিক্ত খরচ মিটিয়ে '+plM(C.fin)+' থাকবে। TT আসার আগে এখনই দরকার: '+plM(Math.max(0,C.needNow))+'।','✔ Once all TT arrives, '+plM(C.fin)+' remains after the budget and extra payments. Needed now, before the TT arrives: '+plM(Math.max(0,C.needNow))+'.')+'</div>';
+  return h;
+}
 function plFcRecHTML(r,F){
   F=F||plFcCalc(r);
   const rem=F.sales-F.mat-F.tot, src=function(k){ return k==='fx'?'Factory':'Head Office'; };
@@ -29247,6 +29323,7 @@ function plFcPageHTML(r,ro){
     (ro?'':'<button class="btn btn-sm btn-ghost pl-add" onclick="plAddLine(\'ho\')">+ খাত</button>')+
     '<div class="pl-hint">নতুন খাত, নাম বদলানো বা মোছা এখান থেকেই — "মাসিক লাভ-ক্ষতি (P&L)" পাতার Head Office এও একই খাত।</div>';
   h+=plCard('fcc3','৪. Head Office খরচের Budget','খাত ধরে',b);
+  h+=plCard('fcc6',lgL('৬. Container এর টাকার হিসাব — আয় vs খরচ vs পরিশোধ','6. Container cash statement — income vs cost vs payments'),lgL('বাছা Order + এই মাসের Budget','Selected orders + this month\'s budget'),plFcCashHTML(r,F,ro));
   h+=plCard('fcc5',lgL('৫. বাকি মেলানো — কোন খাতে বেশি খরচ','5. Balancing the remaining — where the money goes'),lgL('টিক দেওয়া খাত দিয়ে ঘাটতি মেলান','Match the shortfall with ticked heads'),'<div id="plFcRec">'+plFcRecHTML(r,F)+'</div>');
   h+='</div><div class="pl-right"><div id="plFcRight">'+plFcRightHTML(r)+'</div></div></div>';
   return h;
@@ -29319,6 +29396,9 @@ function plFcRefresh(r){
   if(F.P){ setTxt('fcT_fxd',plSign(F.fxB-F.fxPA)); setTxt('fcT_hod',plSign(F.hoB-F.hoPA)); }
   const rt=document.getElementById('plFcRight'); if(rt) rt.innerHTML=plFcRightHTML(r);
   const rc=document.getElementById('plFcRec'); if(rc) rc.innerHTML=plFcRecHTML(r,F);
+  if(F.ord.list.length){ const C=plFcCash(r,F); C.rows.forEach(function(x){ setTxt('fcTL_'+x.id,plMs(x.sale-x.tt)); }); setTxt('fcTT_t',plM(C.tt)); setTxt('fcTL_t',plMs(C.val-C.tt));
+    const co=document.getElementById('plFcCashOut'); if(co) co.innerHTML=plFcCashOutHTML(r,F,C);
+    setTxt('fcEx_t',plM(C.exT)); const cs=document.getElementById('plFcCashSum'); if(cs) cs.innerHTML=plFcCashSumHTML(r,F,C); }
 }
 /* ---------- Print (English) ---------- */
 /* v20.09 — Budget এর Print / PDF / Excel এ আগের মাসের হিসাব থাকবে কিনা (এই ডিভাইসের পছন্দ) */
@@ -29382,10 +29462,41 @@ function plFcPrintHTML(r){
   if(F.purT>0) li.push('RM / PM purchases needed for this production: factory BDT '+money(F.purFac,0)+' and head office BDT '+money(F.purHo,0)+' — total BDT '+money(F.purT,0)+' ('+pc(F.purT,F.sales)+' of sales). After purchases and expenses BDT '+money(F.sales-F.mat-F.tot,0)+' remains ('+pc(F.sales-F.mat-F.tot,F.sales)+').');
   li.push(F.mat>0?'Purchases are not the same as consumption: commission, stock changes and depreciation are not included. The full profit &amp; loss is prepared at month end.':'Not included: RM / PM purchases, commission, stock changes and depreciation. This shows whether factory and head office expenses are in line with sales; it is not a profit &amp; loss.');
   h+='<div style="border:1px solid #000;padding:6px 9px;margin-top:10px;line-height:1.5;font-size:10.5px;page-break-inside:avoid;"><b>Summary</b><ul style="margin:3px 0 0 16px;padding:0;">'+li.map(function(x){ return '<li style="margin:2px 0;">'+x+'</li>'; }).join('')+'</ul></div>';
+  let sn=4;
+  /* v20.15 — Container এর টাকার হিসাব */
+  if(F.ord.list.length){ const C=plFcCash(r,F), Bd=C.bud;
+    const pv=function(v){ return Math.abs(v)>0.5?(v<0?'+'+money(-v,0):'('+money(v,0)+')'):'0'; };
+    h+=sec((sn++)+'. Container Cash Statement — Selected Orders')+
+      '<div style="font-size:10.5px;font-weight:bold;margin:2px 0 2px;">A. Income from the buyer</div>'+
+      tbl(TH('Order','text-align:left;')+TH('Container Value')+TH('TT Received')+TH('TT Due'),
+        C.rows.map(function(x){ return '<tr>'+TL(esc(x.ref))+TD(ms(x.sale))+TD(ms(x.tt))+TD(ms(x.sale-x.tt))+'</tr>'; }).join('')+
+        '<tr>'+TL('Total',B)+TD(ms(C.val),B)+TD(ms(C.tt),B)+TD(ms(C.val-C.tt),B)+'</tr>')+
+      '<div style="font-size:10.5px;font-weight:bold;margin:6px 0 2px;">B. Budget to complete these containers</div>'+
+      tbl(TH('Head','text-align:left;')+TH('Factory')+TH('Head Office')+TH('Total'),
+        [['RM',Bd.rmF,Bd.rmH],['PM',Bd.pmF,Bd.pmH],['Transport',Bd.trF,Bd.trH],['Factory expenses (monthly budget)',Bd.exF,0],['Head Office expenses (monthly budget)',0,Bd.exH]]
+          .map(function(z){ return '<tr>'+TL(z[0])+TD(ms(z[1]))+TD(ms(z[2]))+TD(ms(z[1]+z[2]))+'</tr>'; }).join('')+
+        '<tr>'+TL('Total budget',B)+TD(ms(C.budF),B)+TD(ms(C.budH),B)+TD(ms(C.budT),B)+'</tr>')+
+      '<div style="font-size:10.5px;font-weight:bold;margin:6px 0 2px;">C. RM / PM / Transport — paid and due</div>'+
+      tbl(TH('Who Buys','text-align:left;')+TH('Total')+TH('Previous Balance')+TH('Paid')+TH('Due'),
+        C.pay.map(function(x){ return '<tr>'+TL(x.k==='none'?'Not assigned':x.l)+TD(ms(x.tot))+TD(pv(x.prev))+TD(ms(x.paid))+TD(ms(x.bal))+'</tr>'; }).join('')+
+        '<tr>'+TL('Total',B)+TD(ms(C.payTot),B)+TD(pv(C.payPrev),B)+TD(ms(C.paid),B)+TD(ms(C.due),B)+'</tr>')+
+      (C.ex.length?'<div style="font-size:10.5px;font-weight:bold;margin:6px 0 2px;">D. Extra Payments Made from the TT</div>'+
+        tbl(TH('Head','text-align:left;')+TH('Amount'), C.ex.map(function(x){ return '<tr>'+TL(esc(x.n||'—'))+TD(ms(x.a))+'</tr>'; }).join('')+'<tr>'+TL('Total extra payments',B)+TD(ms(C.exT),B)+'</tr>'):'')+
+      '<div style="font-size:10.5px;font-weight:bold;margin:6px 0 2px;">'+(C.ex.length?'E':'D')+'. Summary</div>'+
+      tbl(TH('Particulars','text-align:left;')+TH('Amount'),
+        '<tr>'+TL('Container value',B)+TD(ms(C.val),B)+'</tr><tr>'+TL('Total budget')+TD(ms(C.budT))+'</tr>'+
+        '<tr>'+TL('TT received from the buyer')+TD(ms(C.tt))+'</tr><tr>'+TL('(−) Paid so far (RM / PM / Transport)')+TD(ms(C.paid))+'</tr>'+
+        '<tr>'+TL('(−) Extra payments from the TT')+TD(ms(C.exT))+'</tr>'+
+        '<tr>'+TL('= Cash in hand',B)+TD(ms(C.inHand),B)+'</tr><tr>'+TL('Still to pay: purchase dues + factory + head office expenses')+TD(ms(C.still))+'</tr>'+
+        '<tr>'+TL('(+) TT still to come from the buyer')+TD(ms(C.ttLeft))+'</tr>'+
+        '<tr>'+TL(C.fin>=-0.5?'Surplus after all TT arrives':'Shortfall even after all TT arrives',G)+TD(ms(C.fin),G)+'</tr>'+
+        '<tr>'+TL('Needed now, before the TT arrives')+TD(ms(Math.max(0,C.needNow)))+'</tr>')+
+      '<div style="font-size:9.5px;margin-top:2px;">Previous balance: amount in brackets = earlier overpayment deducted; + = earlier due added. Gas / NO2 are included in the factory expense budget.</div>';
+  }
   /* v20.07 — বাকি মেলানো (টিক দেওয়া খাত) */
   const remP=F.sales-F.mat-F.tot, srcE=function(k){ return k==='fx'?'Factory':'Head Office'; };
   if(F.ck.length){ let cum=0; const sh=remP<-0.5;
-    h+=sec('4. Balancing the Remaining — Selected Expense Heads')+tbl(TH('Sl','text-align:center;')+TH('Expense Head','text-align:left;')+TH('Where','text-align:left;')+TH('Budget')+TH('% of Sales')+(sh?TH('% of Shortfall'):'')+TH('Cumulative'),
+    h+=sec((sn++)+'. Balancing the Remaining — Selected Expense Heads')+tbl(TH('Sl','text-align:center;')+TH('Expense Head','text-align:left;')+TH('Where','text-align:left;')+TH('Budget')+TH('% of Sales')+(sh?TH('% of Shortfall'):'')+TH('Cumulative'),
       F.ck.map(function(x,i){ cum+=x.b; return '<tr>'+TD(i+1,'text-align:center;width:22px;')+TL(esc(x.n))+TL(srcE(x.src))+TD(ms(x.b))+TD(pc(x.b,F.sales))+(sh?TD((x.b/(-remP)*100).toFixed(1)+'%'):'')+TD(ms(cum))+'</tr>'; }).join('')+
       '<tr>'+TD('')+TL('Total of selected heads ('+F.ck.length+')',B)+TL('')+TD(ms(F.ckT),B)+TD(pc(F.ckT,F.sales),B)+(sh?TD((F.ckT/(-remP)*100).toFixed(1)+'%',B):'')+TD('')+'</tr>'+
       '<tr>'+TD('')+TL('Remaining after purchases &amp; expenses')+TL('')+TD(ms(remP))+TD(pc(remP,F.sales))+(sh?TD(''):'')+TD('')+'</tr>'+
@@ -29394,7 +29505,7 @@ function plFcPrintHTML(r){
   }
   /* reference: heads (directly below) */
   const ckMark=function(x){ return x.x.ck?' &#10003;':''; };
-  h+=sec((F.ck.length?'5':'4')+'. Reference — Factory &amp; Head Office Expenses by Head ('+esc(plMonName(r.ym))+')'+(F.ck.length?' <span style="font-weight:normal;font-size:10px;">(&#10003; = selected in section 4)</span>':''));
+  h+=sec(sn+'. Reference — Factory &amp; Head Office Expenses by Head ('+esc(plMonName(r.ym))+')'+(F.ck.length?' <span style="font-weight:normal;font-size:10px;">(&#10003; = selected in section '+(sn-1)+')</span>':''));
   const hr=function(list,isHo){ return list.filter(function(x){ return x.b||(P&&x.pa); }).map(function(x,i){ return '<tr>'+TD(i+1,'text-align:center;width:22px;')+TL(esc(x.x.n||'')+ckMark(x))+(isHo?'':TL(grpE[x.g]))+TD(ms(x.b))+TD(pc(x.b,F.sales))+(P?TD(x.pa===null?'—':ms(x.pa))+TD(x.pa===null?'—':sg(x.b-x.pa),(x.pa!==null&&x.b<x.pa-0.5)?'color:#c00000;'+PE:''):'')+'</tr>'; }).join(''); };
   h+=sec('A. Factory Expenses')+tbl(TH('Sl','text-align:center;')+TH('Expense Head','text-align:left;')+TH('Group','text-align:left;')+TH('Budget')+TH('% of Sales')+(P?TH(esc(prevNm)+' Actual')+TH('Change'):''),
     hr(F.fx,false)+'<tr>'+TD('')+TL('Total',B)+TL('')+TD(ms(F.fxB),B)+TD(pc(F.fxB,F.sales),B)+(P?TD(ms(F.fxPA),B)+TD(sg(F.fxB-F.fxPA),B):'')+'</tr>');
@@ -29437,6 +29548,22 @@ function plFcExcel(){
   sty(ws.addRow(['','Total Factory','',Math.round(F.fxB),F.sales?F.fxB/F.sales:0].concat(P?[Math.round(F.fxPA),Math.round(F.fxB-F.fxPA)]:[])),{font:{bold:true}}); pctc(ws.lastRow,5);
   F.ho.forEach(function(x,i){ const rw=sty(ws.addRow([i+1,(x.x.n||'')+(x.x.ck?' ✓':''),'Head Office',Math.round(x.b),F.sales?x.b/F.sales:0].concat(P?[x.pa===null?'':Math.round(x.pa),x.pa===null?'':Math.round(x.b-x.pa)]:[]))); pctc(rw,5); });
   sty(ws.addRow(['','Total Head Office','',Math.round(F.hoB),F.sales?F.hoB/F.sales:0].concat(P?[Math.round(F.hoPA),Math.round(F.hoB-F.hoPA)]:[])),{font:{bold:true}}); pctc(ws.lastRow,5);
+  if(F.ord.list.length){ const C=plFcCash(r,F), Bd=C.bud; const hd=function(t){ ws.addRow([]); ws.addRow(['',t]).getCell(2).font={name:'Times New Roman',bold:true,size:11}; };
+    hd('Container Cash Statement — Selected Orders');
+    sty(ws.addRow(['','Order','','Container Value','TT Received','TT Due']),{font:{bold:true},fill:'FFE8EDF3'});
+    C.rows.forEach(function(x){ sty(ws.addRow(['',x.ref,'',Math.round(x.sale),Math.round(x.tt),Math.round(x.sale-x.tt)])); });
+    sty(ws.addRow(['','Total','',Math.round(C.val),Math.round(C.tt),Math.round(C.val-C.tt)]),{font:{bold:true}});
+    ws.addRow([]); sty(ws.addRow(['','Budget to complete','','Factory','Head Office','Total']),{font:{bold:true},fill:'FFE8EDF3'});
+    [['RM',Bd.rmF,Bd.rmH],['PM',Bd.pmF,Bd.pmH],['Transport',Bd.trF,Bd.trH],['Factory expenses (monthly budget)',Bd.exF,0],['Head Office expenses (monthly budget)',0,Bd.exH]].forEach(function(z){ sty(ws.addRow(['',z[0],'',Math.round(z[1]),Math.round(z[2]),Math.round(z[1]+z[2])])); });
+    sty(ws.addRow(['','Total budget','',Math.round(C.budF),Math.round(C.budH),Math.round(C.budT)]),{font:{bold:true}});
+    ws.addRow([]); sty(ws.addRow(['','Who buys','','Total','Previous Balance (− = due added)','Paid','Due']),{font:{bold:true},fill:'FFE8EDF3'});
+    C.pay.forEach(function(x){ sty(ws.addRow(['',x.k==='none'?'Not assigned':x.l,'',Math.round(x.tot),Math.round(x.prev),Math.round(x.paid),Math.round(x.bal)])); });
+    sty(ws.addRow(['','Total','',Math.round(C.payTot),Math.round(C.payPrev),Math.round(C.paid),Math.round(C.due)]),{font:{bold:true}});
+    if(C.ex.length){ ws.addRow([]); sty(ws.addRow(['','Extra payments from the TT','','Amount']),{font:{bold:true},fill:'FFE8EDF3'});
+      C.ex.forEach(function(x){ sty(ws.addRow(['',x.n||'—','',Math.round(x.a)])); }); sty(ws.addRow(['','Total extra payments','',Math.round(C.exT)]),{font:{bold:true}}); }
+    ws.addRow([]); [['Container value',C.val],['Total budget',C.budT],['TT received from the buyer',C.tt],['(−) Paid so far (RM / PM / Transport)',C.paid],['(−) Extra payments from the TT',C.exT],['= Cash in hand',C.inHand],['Still to pay: purchase dues + factory + head office expenses',C.still],['(+) TT still to come from the buyer',C.ttLeft],[C.fin>=-0.5?'Surplus after all TT arrives':'Shortfall even after all TT arrives',C.fin],['Needed now, before the TT arrives',Math.max(0,C.needNow)]]
+      .forEach(function(z,i){ sty(ws.addRow(['',z[0],'',Math.round(z[1])]),(i===0||i===5||i===8)?{font:{bold:true}}:undefined); });
+  }
   if(F.ck.length){ const remX=F.sales-F.mat-F.tot; ws.addRow([]);
     ws.addRow(['','Balancing the Remaining — Selected Expense Heads (✓)']).getCell(2).font={name:'Times New Roman',bold:true,size:11};
     sty(ws.addRow(['Sl','Expense Head','Where','Budget','% of Sales']),{font:{bold:true},fill:'FFE8EDF3'});
@@ -29460,7 +29587,9 @@ function plOrdSplit(id){
       const gs=function(list){ return (list||[]).reduce(function(a,x){ return a+n(x.stockVal); },0); };
       const ms=orMatSplitData(d).T;
       v={rmF:by(d.rm,'fac'), rmH:by(d.rm,'ho'), rmN:by(d.rm,'N'), pkF:by(d.pk,'fac'), pkH:by(d.pk,'ho'), pkN:by(d.pk,'N'),
-         stk:gs(d.rm)+gs(d.pk), gross:n(ms.rm)+n(ms.pk), sale:n(ms.sale)}; } }
+         stk:gs(d.rm)+gs(d.pk), gross:n(ms.rm)+n(ms.pk), sale:n(ms.sale)};
+      /* v20.15 — “কে কিনবে” টেবিল: Transport, দিয়েছি, আগের বকেয়া (Gas/NO2 বাদ — ওটা Factory Budget এ) */
+      v.bm={}; (buyMatrix(d)||[]).forEach(function(x){ if(x.k==='facacc') return; v.bm[x.key]={rm:n(x.rm),pk:n(x.pk),tr:n(x.tr),paid:n(x.paid),prev:n(x.prev)}; }); } }
   catch(e){ console.error(e); v=null; }
   finally{ OR_CUR=sv; }
   PL_OSC[id]={k:key,v:v}; return v;
