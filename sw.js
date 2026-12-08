@@ -1,5 +1,5 @@
 // AMAZ Product Costing — Service Worker (offline-first, resilient)
-const CACHE = 'amaz-costing-v20.16';
+const CACHE = 'amaz-costing-v20.17';
 const LIBS = 'amaz-libs-v1'; // CDN libraries — kept across versions
 const SHELL = ['./index.html', './', './manifest.webmanifest', './amaz-icon-192.png', './amaz-icon-512.png', './amaz-icon-maskable.png', './amaz-apple-touch.png'];
 const CDN = /(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)/;

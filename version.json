@@ -1,1 +1,1 @@
-{"version": "20.16", "date": "2026-12-08", "notes": "Container এর হিসাবে TT থেকে অতিরিক্ত খরচ আলাদা খাতে", "notes_en": "Extra payments from the TT as separate heads in the container statement"}
+{"version": "20.17", "date": "2026-12-08", "notes": "মাসিক Budget — টিক বাদ, অতিরিক্ত খরচ আলাদা Entry, কাজের ধারা অনুযায়ী সাজানো", "notes_en": "Monthly Budget — ticks removed, extra payments as their own entry, laid out in work order"}
