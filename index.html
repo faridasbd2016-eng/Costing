@@ -3133,6 +3133,14 @@ html.ui-modern[data-theme="dark"] .pl-tabs button.on{background:var(--grad);bord
     <button class="btn btn-ghost" onclick="pdfRun(printCompare,'Compare')">PDF</button> <button class="btn btn-primary" onclick="printCompare()">&#128424; Print</button></div>
 </div></div>
 
+<div class="modal-overlay" id="fgPlModal"><div class="modal" style="max-width:min(900px,96vw);">
+  <div class="modal-head"><h3>&#128203; Price List</h3><button class="close-x" onclick="closeModal('fgPlModal')">&#10005;</button></div>
+  <div class="modal-body"><div id="fgPlBody"></div></div>
+  <div class="modal-foot"><button class="btn" onclick="closeModal('fgPlModal')">বন্ধ</button>
+    <button class="btn btn-ghost" onclick="exportFgPriceList()">&#8681; Excel</button>
+    <button class="btn btn-ghost" onclick="pdfRun(printFgPriceList,function(){ return 'Price_List_'+ctypeLabel(FG_TAB); })">PDF</button>
+    <button class="btn btn-primary" onclick="printFgPriceList()">&#128424; Print</button></div>
+</div></div>
 <div class="modal-overlay" id="quoteModal"><div class="modal" style="max-width:min(1280px,97vw);">
   <div class="modal-head"><h3>&#129534; দরপত্র / Price Quotation</h3>
     <button class="close-x" onclick="closeQuoteModal()">&#10005;</button></div>
@@ -6544,6 +6552,7 @@ function renderFgPage(){ const r=fgRate(); const dims=fgHasDims(FG_TAB), usd=fgH
  '<input type="text" id="fgSearch" placeholder="Search FG products..." oninput="renderFgTable()"></div>'+
  '<div class="spacer"></div>'+
  (dims?('<div style="display:flex;align-items:center;gap:6px;margin-right:6px;white-space:nowrap;"><label style="font-size:12px;color:var(--text-dim);">Container CBM</label><input type="text" id="fgLoadCbm" value="'+money(fgLoadCbm(),2)+'" onchange="setFgLoadCbm(this.value)" title="এই CBM এর কন্টেইনারে কয় কার্টন ধরে তা Loading Ctn কলামে দেখাবে" style="width:72px;text-align:right;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);"></div>'):'')+
+ '<button class="btn btn-accent btn-sm" onclick="openFgPriceList()" title="'+lgL('শুধু Product Name, CBM/Ctn, Loading Ctn ও দাম — Buyer কে পাঠানোর মতো তালিকা','Only product name, CBM/Ctn, loading Ctn and price — a list to send to buyers')+'">&#128203; Price List</button>'+
  '<button class="btn btn-ghost btn-sm" onclick="exportFgProducts()">&#8681; Excel</button>'+
  '<button class="btn btn-ghost btn-sm" onclick="pdfRun(printFgProducts,\'FG_Products\')">PDF</button>'+
  '<button class="btn btn-ghost btn-sm" onclick="printFgProducts()">&#128424; Print</button>'+
@@ -6849,6 +6858,66 @@ function exportFgProducts(){
     return o;
   }), 'FG_Products_'+FG_TAB);
 }
+/* v20.23 — Price List: শুধু Product Name, CBM/Ctn, Loading Ctn ও দাম (Export এ US$, অন্য ধরনে ৳)।
+   যে Tab খোলা আর Search এ যা লেখা — সেগুলোই আসে। */
+let FG_PL_NOZERO=false;
+/* v20.24 — Break-even কলাম চাইলে চালু / বন্ধ (এই কম্পিউটারে মনে রাখে) */
+let FG_PL_BE=(function(){ try{ return localStorage.getItem('amaz_pl_be')==='1'; }catch(e){ return false; } })();
+function fgPlBe(on){ FG_PL_BE=!!on; try{ localStorage.setItem('amaz_pl_be',on?'1':'0'); }catch(e){} renderFgPriceList(); }
+/* Break-even = পণ্যের Costing এর “Sales / Break-even” (Export এ US$/Ctn, অন্য ধরনে ৳) */
+function fgBeOf(m,usd){ const p=fgCostingFor(m); if(!p) return 0; try{ const r=calc(p); return usd?n(r.sellUsd):n(r.sellBdt); }catch(e){ return 0; } }
+function fgPlRows(){
+  const dims=fgHasDims(FG_TAB), usd=fgHasUsd(FG_TAB);
+  const el=document.getElementById('fgSearch'), q=(el?el.value:'').trim().toLowerCase();
+  let list=sortedByName((DB.fgProducts||[]).filter(function(m){ return (m.ctype||'export')===FG_TAB && (!q||String(m.name||'').toLowerCase().indexOf(q)>-1); }));
+  const pr=function(m){ return usd?n(m.sellUsd):n(m.sellBdt); };
+  if(FG_PL_NOZERO) list=list.filter(function(m){ return pr(m)>0; });
+  return {dims:dims, usd:usd, q:q, rows:list.map(function(m){ const c=fgCbm(m), li=(dims&&c>0)?fgLoadInfo(m):null;
+    return {m:m, name:m.name||'', unit:fgUnit(m), cbm:c, load:li?li.qty:0, lsrc:li?li.src:'', price:pr(m), be:FG_PL_BE?fgBeOf(m,usd):0}; })};
+}
+function openFgPriceList(){ renderFgPriceList(); openModal('fgPlModal'); }
+function fgPlNoZero(on){ FG_PL_NOZERO=!!on; renderFgPriceList(); }
+function renderFgPriceList(){
+  const b=document.getElementById('fgPlBody'); if(!b) return; const P=fgPlRows(), cur=P.usd?'US$':'৳';
+  let h='<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:10px;font-size:13px;">'+
+    '<div><b>'+esc(ctypeLabel(FG_TAB))+'</b> · '+P.rows.length+lgL(' টি Product',' products')+(P.q?' · '+lgL('Search: ','Search: ')+'“'+esc(P.q)+'”':'')+'</div>'+
+    (P.dims?'<div class="muted">'+lgL('Loading Ctn: পণ্যের Costing এর Container ধরে, Costing না থাকলে ','Loading Ctn: by each product\'s costing container, otherwise ')+money(fgLoadCbm(),0)+' CBM</div>':'')+
+    '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-left:auto;"><input type="checkbox" '+(FG_PL_BE?'checked ':'')+'onchange="fgPlBe(this.checked)"> '+lgL('Break-even কলাম দেখান','Show break-even column')+'</label>'+
+    '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" '+(FG_PL_NOZERO?'checked ':'')+'onchange="fgPlNoZero(this.checked)"> '+lgL('দাম শূন্য এমন Product বাদ দিন','Hide products with no price')+'</label></div>';
+  h+='<div class="table-wrap"><table><thead><tr><th class="mid" style="width:44px;">#</th><th>Product Name</th>'+(FG_PL_BE?'<th class="num" title="'+lgL('পণ্যের Costing এর Break-even','Break-even from the product\'s costing')+'">Break-even '+cur+'</th>':'')+(P.dims?'<th class="num">CBM/Ctn</th><th class="num">Loading Ctn</th>':'<th class="mid">Unit</th>')+'<th class="num">'+lgL('আসল দাম ','Actual Price ')+cur+'</th></tr></thead><tbody>'+
+    (P.rows.length?P.rows.map(function(r,i){ return '<tr><td class="mid muted">'+(i+1)+'</td><td><b>'+esc(r.name)+'</b></td>'+(FG_PL_BE?'<td class="num">'+(r.be>0?money(r.be,2):'<span class="muted" title="'+lgL('এই পণ্যের Costing নেই','No costing for this product')+'">—</span>')+'</td>':'')+
+      (P.dims?'<td class="num">'+(r.cbm>0?money(r.cbm,6):'—')+'</td><td class="num">'+(r.load>0?money(r.load,0):'—')+'</td>':'<td class="mid">'+esc(r.unit)+'</td>')+
+      '<td class="num"><b>'+(r.price>0?money(r.price,2):'—')+'</b></td></tr>'; }).join('')
+      :'<tr><td colspan="6" style="text-align:center;color:var(--text-dim);padding:14px;">'+lgL('কোনো Product নেই','No products')+'</td></tr>')+
+    '</tbody></table></div>';
+  b.innerHTML=h;
+}
+function printFgPriceList(){
+  if(!needTool('print','Print')) return;
+  const P=fgPlRows(); if(!P.rows.length){ toast(lgL('Print করার মতো কিছু নেই','Nothing to print'),true); return; }
+  const S="font-family:'Times New Roman',serif;", cl='padding:4px 6px;', R='text-align:right;';
+  const cur=P.usd?'US$':'Tk';
+  let h='<div style="'+S+'padding:6px 10px;"><div style="text-align:center;margin-bottom:10px;">'+printLogoHTML()+
+    '<div style="font-size:16px;font-weight:bold;">'+esc(DB.settings.companyName)+'</div>'+
+    (DB.settings.address?'<div style="font-size:11px;">'+esc(DB.settings.address)+'</div>':'')+
+    '<div style="font-size:14px;font-weight:bold;text-decoration:underline;margin-top:4px;">Product Price List &mdash; '+esc(ctypeLabel(FG_TAB))+'</div>'+
+    '<div style="font-size:10.5px;margin-top:2px;">Date: '+fmtDate(nowISO())+' &nbsp;·&nbsp; '+P.rows.length+' Products</div></div>'+
+    '<table style="width:100%;border-collapse:collapse;'+S+'font-size:11px;"><thead><tr style="font-weight:bold;border-top:1.5px solid #000;border-bottom:1.5px solid #000;background:#eee;">'+
+    '<td style="'+cl+'text-align:center;width:34px;">Sl</td><td style="'+cl+'">Product Name</td>'+(FG_PL_BE?'<td style="'+cl+R+'">Break-even ('+cur+')</td>':'')+
+    (P.dims?'<td style="'+cl+R+'">CBM / Ctn</td><td style="'+cl+R+'">Loading Ctn</td>':'<td style="'+cl+'text-align:center;">Unit</td>')+
+    '<td style="'+cl+R+'">Price ('+cur+')</td></tr></thead><tbody>'+
+    P.rows.map(function(r,i){ return '<tr style="border-bottom:1px solid #ccc;"><td style="'+cl+'text-align:center;">'+(i+1)+'</td><td style="'+cl+'">'+esc(r.name)+'</td>'+(FG_PL_BE?'<td style="'+cl+R+'">'+(r.be>0?(P.usd?'$':'')+money(r.be,2):'—')+'</td>':'')+
+      (P.dims?'<td style="'+cl+R+'">'+(r.cbm>0?money(r.cbm,6):'—')+'</td><td style="'+cl+R+'">'+(r.load>0?money(r.load,0):'—')+'</td>':'<td style="'+cl+'text-align:center;">'+esc(r.unit)+'</td>')+
+      '<td style="'+cl+R+'font-weight:bold;">'+(r.price>0?(P.usd?'$':'')+money(r.price,2):'—')+'</td></tr>'; }).join('')+
+    '</tbody></table>'+(P.dims?'<div style="font-size:9.5px;margin-top:5px;">Loading Ctn = cartons per container.</div>':'')+printFooterHTML()+'</div>';
+  document.getElementById('printArea').innerHTML=h; setPrintOrientation('portrait'); safePrint();
+}
+function exportFgPriceList(){
+  const P=fgPlRows(); if(!P.rows.length){ toast(lgL('Export করার ডাটা নেই','No data to export'),true); return; }
+  exportSheet(P.rows.map(function(r,i){ const o={Sl:i+1,'Product Name':r.name}; if(FG_PL_BE) o[P.usd?'Break-even (US$)':'Break-even (Tk)']=+n(r.be).toFixed(4);
+    if(P.dims){ o['CBM / Ctn']=+r.cbm.toFixed(6); o['Loading Ctn']=Math.round(r.load); } else o.Unit=r.unit;
+    o[P.usd?'Price (US$)':'Price (Tk)']=r.price; return o; }), 'Price_List_'+FG_TAB);
+}
 function printFgProducts(){
   if(!needTool('print','Print')) return;
   const dims=fgHasDims(FG_TAB), usd=fgHasUsd(FG_TAB);
@@ -6862,13 +6931,13 @@ function printFgProducts(){
       ''+printLogoHTML()+'<div style="font-size:16px;font-weight:bold;">'+esc(DB.settings.companyName)+'</div>'+
       (DB.settings.address?'<div style="font-size:11px;">'+esc(DB.settings.address)+'</div>':'')+
       '<div style="font-size:13px;font-weight:bold;text-decoration:underline;margin-top:3px;">FG Product Master &mdash; '+ctypeLabel(FG_TAB)+'</div>'+
-      '<div style="font-size:10.5px;margin-top:2px;">'+list.length+' টি Product &nbsp;·&nbsp; '+fmtDate(nowISO())+' &nbsp;·&nbsp; By '+esc(meName())+'</div></div>'+
+      '<div style="font-size:10.5px;margin-top:2px;">'+list.length+' Products &nbsp;·&nbsp; '+fmtDate(nowISO())+' &nbsp;·&nbsp; By '+esc(meName())+'</div></div>'+
     '<table style="width:100%;border-collapse:collapse;'+S+'font-size:10.5px;">'+
     '<thead><tr style="font-weight:bold;border-top:1.5px solid #000;border-bottom:1.5px solid #000;background:#eee;">'+
     '<td style="'+cl+'">Product Name</td><td style="'+cl+'text-align:center;">Unit</td>'+
     (dims?('<td style="'+cl+'text-align:right;">L (cm)</td><td style="'+cl+'text-align:right;">W (cm)</td><td style="'+cl+'text-align:right;">H (cm)</td><td style="'+cl+'text-align:right;">CBM/Ctn</td><td style="'+cl+'text-align:right;">Loading Ctn</td>'):'')+
-    (usd?'<td style="'+cl+'text-align:right;">আসল দাম $</td>':'')+
-    '<td style="'+cl+'text-align:right;">আসল দাম ৳</td>'+
+    (usd?'<td style="'+cl+'text-align:right;">Actual Price $</td>':'')+
+    '<td style="'+cl+'text-align:right;">Actual Price Tk</td>'+
     '<td style="'+cl+'">Updated</td></tr></thead><tbody>'+
     list.map(function(m){
       return '<tr style="border-bottom:1px solid #ccc;"><td style="'+cl+'">'+esc(m.name)+'</td>'+
@@ -22250,6 +22319,8 @@ function hTbl(hd,rows){
 
 /* ---------- CHANGELOG (নতুনটা সবসময় সবার উপরে) ---------- */
 const CHANGELOG=[
+  {v:"20.24",d:"2026-12-21",t:"📋 Price List — Break-even কলাম চালু / বন্ধ", li:["Price List এ নতুন টিক <b>Break-even কলাম দেখান</b> — চালু করলে Product Name এর পরেই Break-even কলাম আসে, বন্ধ করলে চলে যায়","Break-even আসে ওই পণ্যের Costing এর “Sales / Break-even” থেকে (Export এ US$/Ctn); Costing না থাকলে “—”","চালু থাকলে Print, PDF ও Excel এও কলামটা যায়; আপনার বাছাই এই কম্পিউটারে মনে থাকে"]},
+  {v:"20.23",d:"2026-12-21",t:"📋 FG Product Master — Price List বাটন", li:["FG Product Master এ নতুন বাটন <b>📋 Price List</b> — ক্লিক করলে শুধু Product Name, CBM/Ctn, Loading Ctn আর আসল দাম US$ এর তালিকা খোলে (Export ছাড়া অন্য ধরনে Unit ও ৳ দাম)","যে Tab খোলা আর Search এ যা লেখা, শুধু সেগুলো আসে; “দাম শূন্য এমন Product বাদ দিন” টিক দিয়ে খালি দামের Product লুকানো যায়","তালিকা থেকে সরাসরি Print, PDF ও Excel — Print ইংরেজিতে, কোম্পানির নাম ও তারিখসহ, Buyer কে পাঠানোর মতো","FG Product Master এর পুরনো Print এর বাংলা শিরোনামও এখন ইংরেজিতে"]},
   {v:"20.22",d:"2026-12-14",t:"⚖ লেবেলের ওজন — Statement / Challan / দরপত্র এ প্যাকেটের গায়ের ওজন", li:["Costing এর Tab 1 এ নতুন ঘর <b>লেবেলের ওজন — Print এর জন্য (kg)</b>। Costing এর হিসাব আগের মতো আসল ওজনে (যেমন 0.140) চলে; শুধু Print এর ওজন এই ঘর থেকে","ঘর খালি রাখলে ওজন নাম থেকে নিজে আসে — যেমন “Laccha Semai 145gm” → 0.145, “1.5 KG” → 1.5, “500ml” → 0.5; নামে ওজন না থাকলে Costing এর ওজন","Order Statement, Factory Delivery Challan, দরপত্রের Wt/Ctn আর PI/CI এর Net Weight এখন এই ওজন × Pkt/Ctn ধরে; যেমন 145 gm × 40 = 5.8 Kg/Ctn","Lock করা পুরনো Order এর Print ও নতুন নিয়মে ওজন দেখায়; Phyto চার্জ ও Costing এর হিসাব বদলায়নি"]},
   {v:"20.21",d:"2026-12-08",t:"মাসিক Budget — খরচ দুই মাসে ভাগ (এই মাসে / পরের মাসে)", li:["Factory আর Head Office খরচের প্রতিটা খাতে নতুন ঘর “December এ খরচ ✎” — এই মাসে কত খরচ হবে লিখুন, বাকিটা নিজে থেকে “January এ যাবে” ঘরে দেখায়। খালি রাখলে পুরোটা এই মাসে (আগের মতো)","Container এর হিসাবে পুরো Budget ধরা থাকে; শুধু টাকা কোন মাসে লাগবে আলাদা দেখায় — “এখনো দিতে হবে” এর নিচে এই মাসে কত আর পরের মাসে কত, আর “এখনই দরকার” এখন শুধু এই মাসের অংশ ধরে","পরের মাসের Budget খুললে “↪ আগের মাস থেকে আসা বাকি খরচ” অংশ দেখায়। সেখানে টিক দিলে খাতগুলো এই মাসের Factory / Head Office টেবিলে “↪” চিহ্ন দিয়ে যোগ হয়; টিক না দিলে শুধু Reference","Print এর ১ম পাতায় Factory / HO খরচের নিচে “spent in / carried to” লাইন, Cash Position এ এই মাসে / পরের মাসে ভাগ; Reference পাতায় খাত ধরে মাস ভাগের কলাম আর “Expenses Brought Forward” তালিকা। Excel এও একই"]},
   {v:"20.20",d:"2026-12-08",t:"Budget Print — ১ম পাতায় অতিরিক্ত খরচের শুধু মোট", li:["১ম পাতার Summary Statement এ অতিরিক্ত খরচের খাতগুলো আর আলাদা আলাদা দেখায় না — শুধু মোট টাকা (কয়টি খাত সহ)","খাত ধরে বিস্তারিত পরের পাতার Supporting Schedule 4-D তে আগের মতোই থাকে"]},
@@ -25296,6 +25367,8 @@ const HELP=[
 
 /* ---------- User Guide engine ---------- */
 const CHANGELOG_EN=[
+  {v:"20.24",d:"2026-12-21",t:"📋 Price List — break-even column on / off", li:["New tick in the Price List: <b>Show break-even column</b> — on adds a break-even column right after the product name, off removes it","Break-even comes from the product's costing “Sales / Break-even” (US$/Ctn for export); “—” when there is no costing","When on, the column goes into print, PDF and Excel too; the choice is remembered on this computer"]},
+  {v:"20.23",d:"2026-12-21",t:"📋 FG Product Master — Price List button", li:["New <b>📋 Price List</b> button in FG Product Master — opens a list with only product name, CBM/Ctn, loading Ctn and actual price US$ (unit and Tk price for non-export types)","Shows only the open tab and what is typed in Search; tick “Hide products with no price” to leave out empty prices","Print, PDF and Excel straight from the list — the print is in English with company name and date, ready for buyers","The Bangla headings in the existing FG Product Master print are now in English too"]},
   {v:"20.22",d:"2026-12-14",t:"⚖ Label weight — packet weight in statement / challan / quotation", li:["New field in costing tab 1: <b>Label weight — for prints (kg)</b>. Costing still runs on the actual weight (e.g. 0.140); only printed weights use this field","Leave it blank and the weight comes from the name — e.g. “Laccha Semai 145gm” → 0.145, “1.5 KG” → 1.5, “500ml” → 0.5; with no weight in the name, the costing weight is used","Order Statement, Factory Delivery Challan, quotation Wt/Ctn and PI/CI net weight now use this weight × Pkt/Ctn; e.g. 145 gm × 40 = 5.8 kg/Ctn","Older locked orders also print with the new rule; phyto charges and costing are unchanged"]},
   {v:"20.21",d:"2026-12-08",t:"Monthly budget — split expenses across two months", li:["Each factory and head office head has a new “December spend ✎” cell — enter what is spent this month and the rest shows under “carried to January”. Leave it blank for all of it this month (as before)","The container statement still counts the full budget; only the timing is shown — “Still to pay” is split into this month and next month, and “Needed now” counts only this month’s part","The next month’s budget shows “↪ Expenses carried from the previous month”. Tick it to add those heads to this month’s factory / head office tables (marked “↪”); leave it unticked for reference only","Print: “spent in / carried to” lines under factory / HO expenses on page 1, cash position split by month, a month-split column per head and an “Expenses Brought Forward” schedule in the references. Excel too"]},
   {v:"20.20",d:"2026-12-08",t:"Budget print — page 1 shows only the extra-payment total", li:["The page-1 Summary Statement no longer lists the extra payments head by head — it shows one total (with the number of heads)","The head-wise details remain in Supporting Schedule 4-D"]},
