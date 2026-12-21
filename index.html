@@ -2165,7 +2165,14 @@ html.ui-modern[data-theme="dark"] .pl-tabs button.on{background:var(--grad);bord
 .pl-fcg .pl-sl{min-width:96px;}
 .pl-fcg .pl-t thead th{white-space:normal !important;line-height:1.25;vertical-align:bottom;}
 /* v20.21 — মাস ভাগ */
-.pl-fcg .pl-t .pl-cm{width:104px;} .pl-nxc{color:#0f766e;font-weight:600;}
+.pl-fcg .pl-t .pl-cm{width:104px;}
+/* v20.25 — দাম Break-even এর নিচে */
+.rate-inline.fg-loss{color:#d32f2f !important;font-weight:700;border-color:rgba(211,47,47,.55) !important;background:rgba(211,47,47,.07) !important;}
+#fgPlBody tr.pl-loss td{color:#c62828;background:rgba(211,47,47,.07);} #fgPlBody tr.pl-loss td b{color:#c62828;}
+.pl-loss-chip{color:#c62828;font-weight:600;}
+#fgPlBody tr.pl-off td{opacity:.45;} #fgPlBody tr.pl-off td:first-child{opacity:1;} #fgPlBody tr.pl-off td b{text-decoration:line-through;}
+#fgPlBody .pl-ck{width:16px;height:16px;cursor:pointer;accent-color:var(--primary-2);} .pl-off-chip{color:var(--text-dim);font-weight:600;}
+[data-theme="dark"] .rate-inline.fg-loss,[data-theme="dark"] #fgPlBody tr.pl-loss td,[data-theme="dark"] #fgPlBody tr.pl-loss td b,[data-theme="dark"] .pl-loss-chip{color:#ff8a80 !important;} .pl-nxc{color:#0f766e;font-weight:600;}
 .pl-cfr td{background:rgba(245,158,11,.08);} .pl-cfb{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:8px;background:rgba(245,158,11,.18);color:#b45309;margin-right:4px;}
 .pl-cfin{display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:4px 2px;} .pl-cfin input{width:16px;height:16px;accent-color:var(--primary-2);}
 [data-theme="dark"] .pl-nxc{color:#5eead4;} [data-theme="dark"] .pl-cfb{color:#fbbf24;} .pl-fcg .pl-t .pl-tx{min-width:170px;} .pl-fcg .pl-t .pl-in{width:104px;}
@@ -6610,7 +6617,7 @@ function renderFgTable(){
     return (m.ctype||'export')===FG_TAB && (!q||m.name.toLowerCase().indexOf(q)>-1);});
   const w=document.getElementById('fgTableWrap'); if(!w) return;
   const sorted=list.slice().sort(byName);
-  const rows=sorted.map(function(m,idx){
+  const rows=sorted.map(function(m,idx){ const LS=fgLossInfo(m);
      return '<tr id="tr_fg_'+m.id+'">'+
      '<td><b>'+esc(m.name)+'</b></td>'+
      '<td class="mid">'+fgUnitSel('fun_'+idx,fgUnit(m),'setFgUnit(\''+m.id+'\',this.value)','min-width:78px;max-width:110px;')+'</td>'+
@@ -6619,9 +6626,9 @@ function renderFgTable(){
      '<td class="num"><input class="rate-inline" id="fw_'+idx+'" value="'+money(m.ctnW,2)+'" onfocus="this.select()" onchange="setFgInline(\''+m.id+'\',\'ctnW\',this.value)"></td>'+
      '<td class="num"><input class="rate-inline" id="fh_'+idx+'" value="'+money(m.ctnH,2)+'" onfocus="this.select()" onchange="setFgInline(\''+m.id+'\',\'ctnH\',this.value)"></td>'+
      '<td class="num" id="fcbm_'+idx+'">'+money(fgCbm(m),6)+'</td>'+'<td class="num" id="fload_'+idx+'">'+(function(){ if(!(fgCbm(m)>0)) return '—'; const li=fgLoadInfo(m); return money(li.qty,0)+(li.src==='costing'?('<span title="Costing এর Container CBM '+money(li.cbm,0)+' ধরে" style="color:#7FBE96;font-size:10px;margin-left:2px;">✓</span>'):('<span title="এই পণ্যের costing নেই — উপরের Container CBM '+money(li.cbm,0)+' ধরে দেখানো" style="color:#F2B94B;font-size:10px;margin-left:2px;">*</span>')); })()+'</td>'):'')+
-     (usd?('<td class="num"><input class="rate-inline" id="fu_'+idx+'" value="'+money(m.sellUsd,2)+'" onfocus="this.select()" onchange="setFgInline(\''+m.id+'\',\'sellUsd\',this.value)"></td>'+
+     (usd?('<td class="num"><input class="rate-inline'+(LS.usd&&LS.loss?' fg-loss':'')+'" id="fu_'+idx+'"'+(LS.usd&&LS.loss?' title="'+esc(LS.tip)+'"':'')+' value="'+money(m.sellUsd,2)+'" onfocus="this.select()" onchange="setFgInline(\''+m.id+'\',\'sellUsd\',this.value)"></td>'+
            '<td id="fhu_'+idx+'">'+fgHistCell(m,'sellUsd')+'</td>'):'')+
-     '<td class="num"><input class="rate-inline" id="fb_'+idx+'" value="'+money(m.sellBdt,2)+'" onfocus="this.select()" onchange="setFgInline(\''+m.id+'\',\'sellBdt\',this.value)"></td>'+
+     '<td class="num"><input class="rate-inline'+(!LS.usd&&LS.loss?' fg-loss':'')+'" id="fb_'+idx+'"'+(!LS.usd&&LS.loss?' title="'+esc(LS.tip)+'"':'')+' value="'+money(m.sellBdt,2)+'" onfocus="this.select()" onchange="setFgInline(\''+m.id+'\',\'sellBdt\',this.value)"></td>'+
      '<td id="fhb_'+idx+'">'+fgHistCell(m,'sellBdt')+'</td>'+
      '<td class="muted" id="fupd_'+idx+'">'+fmtDate(m.updatedAt)+'</td>'+
      '<td class="mid"><div class="row-actions"><button class="btn btn-sm btn-ghost" onclick="openFgModal(\''+m.id+'\')">Edit</button>'+
@@ -6695,6 +6702,8 @@ function fgRefreshRow(id){
   set('fupd_'+i, fmtDate(m.updatedAt));
   val('fu_'+i, money(m.sellUsd,2));
   val('fb_'+i, money(m.sellBdt,2));
+  const LS=fgLossInfo(m); [['fu_'+i,LS.usd],['fb_'+i,!LS.usd]].forEach(function(z){ const el=document.getElementById(z[0]); if(!el) return;
+    const on=z[1]&&LS.loss; el.classList.toggle('fg-loss',on); if(on) el.title=LS.tip; else el.removeAttribute('title'); });
   gridPrep();
 }
 function setFgInline(id,field,val){
@@ -6761,7 +6770,12 @@ function saveFg(){
 function deleteFg(id){
   if(!need('fgproducts','d','FG Product মুছে ফেলা')) return;
   const m=(DB.fgProducts||[]).find(function(x){return x.id===id;});
-  if(!confirm('"'+(m?m.name:'')+'" মুছে ফেলবেন? এতে পুরনো Costing এর কোনো ক্ষতি হবে না, শুধু ভবিষ্যতে dropdown এ আর দেখাবে না।')) return;
+  /* v20.26 — এই Product এর সাথে যুক্ত Costing থাকলে জানিয়ে দিই: মুছলে ওগুলো আর Master থেকে দাম / মাপ পাবে না */
+  const lk=(DB.products||[]).filter(function(p){ return p.fgLinkId===id; }).length;
+  if(!confirm(lgL('"'+(m?m.name:'')+'" মুছে ফেলবেন? এতে পুরনো Costing এর কোনো ক্ষতি হবে না, শুধু ভবিষ্যতে dropdown এ আর দেখাবে না।','Delete "'+(m?m.name:'')+'"? Existing costings are not affected; it just will not appear in the dropdown any more.')+
+     (lk?'\n\n'+lgL('⚠ '+lk+' টা Costing এই Product এর সাথে যুক্ত — মুছলে ওগুলো আর Master থেকে দাম ও কার্টনের মাপ পাবে না (শেষ মানটাই থেকে যাবে)।','⚠ '+lk+' costing(s) are linked to this product — after deleting, they will no longer get price and carton size from the master (the last values stay).'):''))) return;
+  /* যুক্ত Costing এ শেষ মানগুলো বসিয়ে সংযোগ বাদ দিই, যাতে কিছু হারায় না */
+  if(m && lk) (DB.products||[]).forEach(function(p){ if(p.fgLinkId!==id) return; applyFgLink(p); p.fgLinkId=''; p.updatedAt=nowISO(); });
   DB.fgProducts=(DB.fgProducts||[]).filter(function(x){return x.id!==id;});
   if(m) audit('del','fgproduct',m.name,'');
   saveDB(); fillDatalists(); render(); toast('ডিলিট হয়েছে');
@@ -6865,6 +6879,17 @@ let FG_PL_NOZERO=false;
 let FG_PL_BE=(function(){ try{ return localStorage.getItem('amaz_pl_be')==='1'; }catch(e){ return false; } })();
 function fgPlBe(on){ FG_PL_BE=!!on; try{ localStorage.setItem('amaz_pl_be',on?'1':'0'); }catch(e){} renderFgPriceList(); }
 /* Break-even = পণ্যের Costing এর “Sales / Break-even” (Export এ US$/Ctn, অন্য ধরনে ৳) */
+/* v20.26 — Price List এ কোন Product Print / PDF / Excel এ যাবে না — টিক তুলে বাদ (এই কম্পিউটারে মনে রাখে) */
+let FG_PL_OFF=(function(){ try{ const a=JSON.parse(localStorage.getItem('amaz_pl_off')||'[]'); return new Set(Array.isArray(a)?a:[]); }catch(e){ return new Set(); } })();
+function fgPlOffSave(){ try{ localStorage.setItem('amaz_pl_off',JSON.stringify(Array.from(FG_PL_OFF))); }catch(e){} }
+function fgPlTog(id,on){ if(on) FG_PL_OFF.delete(id); else FG_PL_OFF.add(id); fgPlOffSave(); renderFgPriceList(); }
+function fgPlAll(on){ fgPlRows().rows.forEach(function(r){ if(on) FG_PL_OFF.delete(r.m.id); else FG_PL_OFF.add(r.m.id); }); fgPlOffSave(); renderFgPriceList(); }
+function fgPlPrintRows(){ const P=fgPlRows(); P.rows=P.rows.filter(function(r){ return !r.off; }); return P; }
+/* v20.25 — দাম Break-even এর নিচে হলে লাল (লোকসান) */
+function fgLossInfo(m){ const usd=fgHasUsd((m&&m.ctype)||'export'), price=usd?n(m.sellUsd):n(m.sellBdt), be=fgBeOf(m,usd);
+  const loss=price>0 && be>0 && be>price+0.004;
+  return {usd:usd, price:price, be:be, loss:loss, gap:loss?be-price:0,
+    tip:loss?lgL('দাম Break-even এর নিচে — Break-even ','Price is below break-even — break-even ')+money(be,2)+lgL(', প্রতি একক লোকসান ',', loss per unit ')+money(be-price,2):''}; }
 function fgBeOf(m,usd){ const p=fgCostingFor(m); if(!p) return 0; try{ const r=calc(p); return usd?n(r.sellUsd):n(r.sellBdt); }catch(e){ return 0; } }
 function fgPlRows(){
   const dims=fgHasDims(FG_TAB), usd=fgHasUsd(FG_TAB);
@@ -6873,7 +6898,7 @@ function fgPlRows(){
   const pr=function(m){ return usd?n(m.sellUsd):n(m.sellBdt); };
   if(FG_PL_NOZERO) list=list.filter(function(m){ return pr(m)>0; });
   return {dims:dims, usd:usd, q:q, rows:list.map(function(m){ const c=fgCbm(m), li=(dims&&c>0)?fgLoadInfo(m):null;
-    return {m:m, name:m.name||'', unit:fgUnit(m), cbm:c, load:li?li.qty:0, lsrc:li?li.src:'', price:pr(m), be:FG_PL_BE?fgBeOf(m,usd):0}; })};
+    return {m:m, name:m.name||'', unit:fgUnit(m), cbm:c, load:li?li.qty:0, lsrc:li?li.src:'', price:pr(m), be:fgBeOf(m,usd), off:FG_PL_OFF.has(m.id)}; }).map(function(r){ r.loss=r.price>0 && r.be>0 && r.be>r.price+0.004; return r; })};
 }
 function openFgPriceList(){ renderFgPriceList(); openModal('fgPlModal'); }
 function fgPlNoZero(on){ FG_PL_NOZERO=!!on; renderFgPriceList(); }
@@ -6881,20 +6906,30 @@ function renderFgPriceList(){
   const b=document.getElementById('fgPlBody'); if(!b) return; const P=fgPlRows(), cur=P.usd?'US$':'৳';
   let h='<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:10px;font-size:13px;">'+
     '<div><b>'+esc(ctypeLabel(FG_TAB))+'</b> · '+P.rows.length+lgL(' টি Product',' products')+(P.q?' · '+lgL('Search: ','Search: ')+'“'+esc(P.q)+'”':'')+'</div>'+
+    (function(){ const k=P.rows.filter(function(r){ return r.loss; }).length; return k?'<div class="pl-loss-chip">● '+k+lgL(' টি Product এর দাম Break-even এর নিচে (লাল)',' products priced below break-even (red)')+'</div>':''; })()+
+    (function(){ const k=P.rows.filter(function(r){ return r.off; }).length; return k?'<div class="pl-off-chip">⊘ '+k+lgL(' টি Print এ যাবে না',' left out of print')+' <a href="#" onclick="fgPlAll(true);return false;">'+lgL('সব চালু করুন','Turn all on')+'</a></div>':''; })()+
     (P.dims?'<div class="muted">'+lgL('Loading Ctn: পণ্যের Costing এর Container ধরে, Costing না থাকলে ','Loading Ctn: by each product\'s costing container, otherwise ')+money(fgLoadCbm(),0)+' CBM</div>':'')+
     '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-left:auto;"><input type="checkbox" '+(FG_PL_BE?'checked ':'')+'onchange="fgPlBe(this.checked)"> '+lgL('Break-even কলাম দেখান','Show break-even column')+'</label>'+
     '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" '+(FG_PL_NOZERO?'checked ':'')+'onchange="fgPlNoZero(this.checked)"> '+lgL('দাম শূন্য এমন Product বাদ দিন','Hide products with no price')+'</label></div>';
-  h+='<div class="table-wrap"><table><thead><tr><th class="mid" style="width:44px;">#</th><th>Product Name</th>'+(FG_PL_BE?'<th class="num" title="'+lgL('পণ্যের Costing এর Break-even','Break-even from the product\'s costing')+'">Break-even '+cur+'</th>':'')+(P.dims?'<th class="num">CBM/Ctn</th><th class="num">Loading Ctn</th>':'<th class="mid">Unit</th>')+'<th class="num">'+lgL('আসল দাম ','Actual Price ')+cur+'</th></tr></thead><tbody>'+
-    (P.rows.length?P.rows.map(function(r,i){ return '<tr><td class="mid muted">'+(i+1)+'</td><td><b>'+esc(r.name)+'</b></td>'+(FG_PL_BE?'<td class="num">'+(r.be>0?money(r.be,2):'<span class="muted" title="'+lgL('এই পণ্যের Costing নেই','No costing for this product')+'">—</span>')+'</td>':'')+
+  const allOn=P.rows.length && P.rows.every(function(r){ return !r.off; });
+  h+='<div class="hint" style="margin:0 0 6px;">'+lgL('টিক তুলে দিলে সেই Product Print / PDF / Excel এ যাবে না।','Untick a product to leave it out of print / PDF / Excel.')+'</div>';
+  h+='<div class="table-wrap"><table><thead><tr><th class="mid" style="width:40px;"><input type="checkbox" class="pl-ck" '+(allOn?'checked ':'')+'onchange="fgPlAll(this.checked)" title="'+lgL('সব চালু / বন্ধ','All on / off')+'"></th><th class="mid" style="width:44px;">#</th><th>Product Name</th>'+(FG_PL_BE?'<th class="num" title="'+lgL('পণ্যের Costing এর Break-even','Break-even from the product\'s costing')+'">Break-even '+cur+'</th>':'')+(P.dims?'<th class="num">CBM/Ctn</th><th class="num">Loading Ctn</th>':'<th class="mid">Unit</th>')+'<th class="num">'+lgL('আসল দাম ','Actual Price ')+cur+'</th></tr></thead><tbody>'+
+    (P.rows.length?P.rows.map(function(r,i){ return '<tr'+(r.loss||r.off?' class="'+(r.loss?'pl-loss':'')+(r.off?' pl-off':'')+'"':'')+(r.loss?' title="'+esc(lgL('দাম Break-even এর নিচে — প্রতি একক লোকসান ','Price below break-even — loss per unit ')+money(r.be-r.price,2))+'"':'')+'><td class="mid"><input type="checkbox" class="pl-ck" '+(r.off?'':'checked ')+'onchange="fgPlTog(\''+r.m.id+'\',this.checked)"></td><td class="mid muted">'+(i+1)+'</td><td><b>'+esc(r.name)+'</b></td>'+(FG_PL_BE?'<td class="num">'+(r.be>0?money(r.be,2):'<span class="muted" title="'+lgL('এই পণ্যের Costing নেই','No costing for this product')+'">—</span>')+'</td>':'')+
       (P.dims?'<td class="num">'+(r.cbm>0?money(r.cbm,6):'—')+'</td><td class="num">'+(r.load>0?money(r.load,0):'—')+'</td>':'<td class="mid">'+esc(r.unit)+'</td>')+
       '<td class="num"><b>'+(r.price>0?money(r.price,2):'—')+'</b></td></tr>'; }).join('')
-      :'<tr><td colspan="6" style="text-align:center;color:var(--text-dim);padding:14px;">'+lgL('কোনো Product নেই','No products')+'</td></tr>')+
+      :'<tr><td colspan="7" style="text-align:center;color:var(--text-dim);padding:14px;">'+lgL('কোনো Product নেই','No products')+'</td></tr>')+
     '</tbody></table></div>';
+  const sc=b.closest('.modal-body'), st=sc?sc.scrollTop:0, ae=document.activeElement, ak=(ae&&b.contains(ae))?ae.getAttribute('onchange'):'';
+  const tw0=b.querySelector('.table-wrap'), tst=tw0?tw0.scrollTop:0, tsl=tw0?tw0.scrollLeft:0, tcl=tw0?tw0.className:'';
   b.innerHTML=h;
+  /* টিক দিলে তালিকা উপরে লাফিয়ে যাবে না, ফোকাসও একই ঘরে থাকবে */
+  const tw1=b.querySelector('.table-wrap'); if(tw1&&tcl) tw1.className=tcl;
+  const rs=function(){ if(sc) sc.scrollTop=st; if(tw1){ tw1.scrollTop=tst; tw1.scrollLeft=tsl; } }; rs(); try{ requestAnimationFrame(rs); }catch(e){}
+  if(ak){ const nx=[].find.call(b.querySelectorAll('input'),function(x){ return x.getAttribute('onchange')===ak; }); if(nx) try{ nx.focus({preventScroll:true}); }catch(e){} }
 }
 function printFgPriceList(){
   if(!needTool('print','Print')) return;
-  const P=fgPlRows(); if(!P.rows.length){ toast(lgL('Print করার মতো কিছু নেই','Nothing to print'),true); return; }
+  const P=fgPlPrintRows(); if(!P.rows.length){ toast(lgL('Print করার মতো কিছু নেই — সব Product এর টিক তোলা','Nothing to print — every product is unticked'),true); return; }
   const S="font-family:'Times New Roman',serif;", cl='padding:4px 6px;', R='text-align:right;';
   const cur=P.usd?'US$':'Tk';
   let h='<div style="'+S+'padding:6px 10px;"><div style="text-align:center;margin-bottom:10px;">'+printLogoHTML()+
@@ -6906,14 +6941,14 @@ function printFgPriceList(){
     '<td style="'+cl+'text-align:center;width:34px;">Sl</td><td style="'+cl+'">Product Name</td>'+(FG_PL_BE?'<td style="'+cl+R+'">Break-even ('+cur+')</td>':'')+
     (P.dims?'<td style="'+cl+R+'">CBM / Ctn</td><td style="'+cl+R+'">Loading Ctn</td>':'<td style="'+cl+'text-align:center;">Unit</td>')+
     '<td style="'+cl+R+'">Price ('+cur+')</td></tr></thead><tbody>'+
-    P.rows.map(function(r,i){ return '<tr style="border-bottom:1px solid #ccc;"><td style="'+cl+'text-align:center;">'+(i+1)+'</td><td style="'+cl+'">'+esc(r.name)+'</td>'+(FG_PL_BE?'<td style="'+cl+R+'">'+(r.be>0?(P.usd?'$':'')+money(r.be,2):'—')+'</td>':'')+
+    P.rows.map(function(r,i){ return '<tr style="border-bottom:1px solid #ccc;'+(FG_PL_BE&&r.loss?'color:#C62828;':'')+'"><td style="'+cl+'text-align:center;">'+(i+1)+'</td><td style="'+cl+'">'+esc(r.name)+'</td>'+(FG_PL_BE?'<td style="'+cl+R+'">'+(r.be>0?(P.usd?'$':'')+money(r.be,2):'—')+'</td>':'')+
       (P.dims?'<td style="'+cl+R+'">'+(r.cbm>0?money(r.cbm,6):'—')+'</td><td style="'+cl+R+'">'+(r.load>0?money(r.load,0):'—')+'</td>':'<td style="'+cl+'text-align:center;">'+esc(r.unit)+'</td>')+
       '<td style="'+cl+R+'font-weight:bold;">'+(r.price>0?(P.usd?'$':'')+money(r.price,2):'—')+'</td></tr>'; }).join('')+
     '</tbody></table>'+(P.dims?'<div style="font-size:9.5px;margin-top:5px;">Loading Ctn = cartons per container.</div>':'')+printFooterHTML()+'</div>';
   document.getElementById('printArea').innerHTML=h; setPrintOrientation('portrait'); safePrint();
 }
 function exportFgPriceList(){
-  const P=fgPlRows(); if(!P.rows.length){ toast(lgL('Export করার ডাটা নেই','No data to export'),true); return; }
+  const P=fgPlPrintRows(); if(!P.rows.length){ toast(lgL('Export করার ডাটা নেই — সব Product এর টিক তোলা','No data to export — every product is unticked'),true); return; }
   exportSheet(P.rows.map(function(r,i){ const o={Sl:i+1,'Product Name':r.name}; if(FG_PL_BE) o[P.usd?'Break-even (US$)':'Break-even (Tk)']=+n(r.be).toFixed(4);
     if(P.dims){ o['CBM / Ctn']=+r.cbm.toFixed(6); o['Loading Ctn']=Math.round(r.load); } else o.Unit=r.unit;
     o[P.usd?'Price (US$)':'Price (Tk)']=r.price; return o; }), 'Price_List_'+FG_TAB);
@@ -22319,6 +22354,8 @@ function hTbl(hd,rows){
 
 /* ---------- CHANGELOG (নতুনটা সবসময় সবার উপরে) ---------- */
 const CHANGELOG=[
+  {v:"20.26",d:"2026-12-21",t:"📋 Price List — Product বাদ দেওয়ার টিক · পুরো Software Scan", li:["Price List এ প্রতিটা Product এর পাশে টিক — টিক তুলে দিলে সেই Product Print / PDF / Excel এ যাবে না (স্ক্রিনে ঝাপসা ও কাটা দাগ দিয়ে দেখায়)","উপরের টিক দিয়ে সব একসাথে চালু / বন্ধ; কয়টা বাদ আছে লেখা থাকে, “সব চালু করুন” এ এক চাপে ফেরত; বাছাই এই কম্পিউটারে মনে থাকে","টিক দিলে তালিকা আর উপরে লাফিয়ে যায় না, একই জায়গায় থাকে","FG Product মুছলে তার সাথে যুক্ত Costing থাকলে সতর্ক করে, আর ওই Costing এ শেষ দাম ও কার্টনের মাপ বসিয়ে রাখে — কিছু হারায় না","পুরো Software Scan (আসল Data দিয়ে): সব পাতা, 146টা Costing এর সব Tab, সব Print, Order, দরপত্র ও Monthly Budget এর হিসাব মিলিয়ে দেখা হয়েছে — কোনো NaN / ভুল হিসাব / Print এ বাংলা পাওয়া যায়নি"]},
+  {v:"20.25",d:"2026-12-21",t:"🔴 দাম Break-even এর নিচে হলে লাল", li:["FG Product Master এ যে Product এর আসল দাম তার Costing এর Break-even এর চেয়ে কম, তার দামের ঘর লাল হয়ে থাকে; মাউস রাখলে Break-even আর প্রতি একক লোকসান দেখায়","দাম বাড়িয়ে Break-even এর উপরে নিলে সাথে সাথে লাল চলে যায়","Price List এ এমন Product এর পুরো সারি লাল, আর উপরে কয়টা Product এমন তা লেখা থাকে","Print / PDF এ লাল রং শুধু Break-even কলাম চালু থাকলে আসে — Buyer এর কপিতে আসে না"]},
   {v:"20.24",d:"2026-12-21",t:"📋 Price List — Break-even কলাম চালু / বন্ধ", li:["Price List এ নতুন টিক <b>Break-even কলাম দেখান</b> — চালু করলে Product Name এর পরেই Break-even কলাম আসে, বন্ধ করলে চলে যায়","Break-even আসে ওই পণ্যের Costing এর “Sales / Break-even” থেকে (Export এ US$/Ctn); Costing না থাকলে “—”","চালু থাকলে Print, PDF ও Excel এও কলামটা যায়; আপনার বাছাই এই কম্পিউটারে মনে থাকে"]},
   {v:"20.23",d:"2026-12-21",t:"📋 FG Product Master — Price List বাটন", li:["FG Product Master এ নতুন বাটন <b>📋 Price List</b> — ক্লিক করলে শুধু Product Name, CBM/Ctn, Loading Ctn আর আসল দাম US$ এর তালিকা খোলে (Export ছাড়া অন্য ধরনে Unit ও ৳ দাম)","যে Tab খোলা আর Search এ যা লেখা, শুধু সেগুলো আসে; “দাম শূন্য এমন Product বাদ দিন” টিক দিয়ে খালি দামের Product লুকানো যায়","তালিকা থেকে সরাসরি Print, PDF ও Excel — Print ইংরেজিতে, কোম্পানির নাম ও তারিখসহ, Buyer কে পাঠানোর মতো","FG Product Master এর পুরনো Print এর বাংলা শিরোনামও এখন ইংরেজিতে"]},
   {v:"20.22",d:"2026-12-14",t:"⚖ লেবেলের ওজন — Statement / Challan / দরপত্র এ প্যাকেটের গায়ের ওজন", li:["Costing এর Tab 1 এ নতুন ঘর <b>লেবেলের ওজন — Print এর জন্য (kg)</b>। Costing এর হিসাব আগের মতো আসল ওজনে (যেমন 0.140) চলে; শুধু Print এর ওজন এই ঘর থেকে","ঘর খালি রাখলে ওজন নাম থেকে নিজে আসে — যেমন “Laccha Semai 145gm” → 0.145, “1.5 KG” → 1.5, “500ml” → 0.5; নামে ওজন না থাকলে Costing এর ওজন","Order Statement, Factory Delivery Challan, দরপত্রের Wt/Ctn আর PI/CI এর Net Weight এখন এই ওজন × Pkt/Ctn ধরে; যেমন 145 gm × 40 = 5.8 Kg/Ctn","Lock করা পুরনো Order এর Print ও নতুন নিয়মে ওজন দেখায়; Phyto চার্জ ও Costing এর হিসাব বদলায়নি"]},
@@ -25367,6 +25404,8 @@ const HELP=[
 
 /* ---------- User Guide engine ---------- */
 const CHANGELOG_EN=[
+  {v:"20.26",d:"2026-12-21",t:"📋 Price List — tick to leave products out · full software scan", li:["A tick beside each product in the Price List — untick to leave it out of print / PDF / Excel (shown faded and struck through on screen)","The header tick turns all on / off; the number left out is shown, with “Turn all on” to undo; the choice is remembered on this computer","Ticking no longer makes the list jump back to the top","Deleting an FG product now warns when costings are linked to it, and keeps their last price and carton size — nothing is lost","Full software scan with real data: all pages, all tabs of 146 costings, every print, orders, quotations and monthly budget totals checked — no NaN, wrong totals or Bangla in prints found"]},
+  {v:"20.25",d:"2026-12-21",t:"🔴 Price below break-even shown in red", li:["In FG Product Master, a product whose actual price is below its costing break-even has its price cell in red; hover to see the break-even and the loss per unit","Raise the price above break-even and the red goes away at once","In the Price List the whole row is red, with a count of such products at the top","In print / PDF the red appears only when the break-even column is on — not on the buyer copy"]},
   {v:"20.24",d:"2026-12-21",t:"📋 Price List — break-even column on / off", li:["New tick in the Price List: <b>Show break-even column</b> — on adds a break-even column right after the product name, off removes it","Break-even comes from the product's costing “Sales / Break-even” (US$/Ctn for export); “—” when there is no costing","When on, the column goes into print, PDF and Excel too; the choice is remembered on this computer"]},
   {v:"20.23",d:"2026-12-21",t:"📋 FG Product Master — Price List button", li:["New <b>📋 Price List</b> button in FG Product Master — opens a list with only product name, CBM/Ctn, loading Ctn and actual price US$ (unit and Tk price for non-export types)","Shows only the open tab and what is typed in Search; tick “Hide products with no price” to leave out empty prices","Print, PDF and Excel straight from the list — the print is in English with company name and date, ready for buyers","The Bangla headings in the existing FG Product Master print are now in English too"]},
   {v:"20.22",d:"2026-12-14",t:"⚖ Label weight — packet weight in statement / challan / quotation", li:["New field in costing tab 1: <b>Label weight — for prints (kg)</b>. Costing still runs on the actual weight (e.g. 0.140); only printed weights use this field","Leave it blank and the weight comes from the name — e.g. “Laccha Semai 145gm” → 0.145, “1.5 KG” → 1.5, “500ml” → 0.5; with no weight in the name, the costing weight is used","Order Statement, Factory Delivery Challan, quotation Wt/Ctn and PI/CI net weight now use this weight × Pkt/Ctn; e.g. 145 gm × 40 = 5.8 kg/Ctn","Older locked orders also print with the new rule; phyto charges and costing are unchanged"]},
