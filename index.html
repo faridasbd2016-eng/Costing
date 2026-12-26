@@ -1445,6 +1445,21 @@ tr.sel{background:var(--ok-bg) !important;}
 @media print{ .asst,.asst-tog{display:none !important;} }
 
 .ui-looks{display:flex;gap:12px;flex-wrap:wrap;}
+/* v20.28 — Settings ট্যাব */
+.st-tabs{display:grid; grid-template-columns:repeat(auto-fit,minmax(138px,1fr)); gap:8px; margin:0 0 14px;}
+.st-tab{display:flex; align-items:center; gap:10px; padding:9px 14px 9px 11px; border:1px solid var(--border); border-radius:12px; background:var(--panel); color:var(--text); font:inherit; cursor:pointer; text-align:left; min-width:0; transition:border-color .15s, box-shadow .15s, background .15s;}
+.st-tab .st-ic{font-size:18px; line-height:1; flex-shrink:0;} .st-tab > span:last-child{min-width:0;} .st-tab b{display:block; font-size:13.5px; line-height:1.25;} .st-tab small{display:block; font-size:11px; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.st-tab:hover{border-color:var(--primary-2);}
+.st-tab[aria-selected="true"]{border-color:var(--primary-2); box-shadow:0 0 0 3px rgba(47,109,181,.14); background:var(--panel-2);}
+html.ui-modern .st-tab[aria-selected="true"]{background:var(--grad); color:#fff; border-color:transparent; box-shadow:0 6px 16px rgba(13,148,136,.28);}
+html.ui-modern .st-tab[aria-selected="true"] small{color:rgba(255,255,255,.85);}
+html.ui-modern.th-cg .st-tab[aria-selected="true"]{box-shadow:0 6px 16px var(--cg-sh);}
+.st-body > [data-st] > .panel{margin-bottom:14px;}
+#stWrap[data-tab="co"] .st-body > [data-st]:not([data-st="co"]),#stWrap[data-tab="print"] .st-body > [data-st]:not([data-st="print"]),
+#stWrap[data-tab="look"] .st-body > [data-st]:not([data-st="look"]),#stWrap[data-tab="cost"] .st-body > [data-st]:not([data-st="cost"]),
+#stWrap[data-tab="sync"] .st-body > [data-st]:not([data-st="sync"]),#stWrap[data-tab="data"] .st-body > [data-st]:not([data-st="data"]),
+#stWrap[data-tab="sec"] .st-body > [data-st]:not([data-st="sec"]){display:none;}
+@media (max-width:700px){ .st-tabs{display:flex; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px;} .st-tab small{display:none;} .st-tab{flex:0 0 auto;} }
 .ui-look{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:200px;padding:12px 14px;border:2px solid var(--border);border-radius:14px;background:var(--panel);color:var(--text);font:inherit;cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s;}
 .ui-look:hover{border-color:var(--primary-2);}
 .ui-look.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(224,160,48,.2);}
@@ -19562,11 +19577,11 @@ function renderSettings(){
   const S=ensureSync(), st=DB.settings||{};
   const ed=can('settings','e');
   const ro=ed?'':' readonly';
-  let h=licensePanelHTML();
+  let h='<div data-st="sec">'+licensePanelHTML()+'</div>';
   /* v19.37 — চেহারা (প্রতিটা ডিভাইসে আলাদা মনে থাকে, অনুমতি লাগে না) */
   const uiNow=(function(){ try{ return localStorage.getItem('amazUi')||'modern'; }catch(e){ return 'modern'; } })();
   const lk=function(v,t,d,prev){ return '<button type="button" class="ui-look'+(uiNow===v?' on':'')+'" onclick="setUiLook(\''+v+'\')"><span class="ui-prev '+prev+'"><i></i><i></i><i></i></span><b>'+t+'</b><small>'+d+'</small></button>'; };
-  h+='<div class="panel" style="margin-bottom:14px;"><div class="panel-head"><h3>'+TT('চেহারা','Look')+'</h3></div><div class="panel-body">'+
+  h+='<div data-st="look"><div class="panel" style="margin-bottom:14px;"><div class="panel-head"><h3>'+TT('চেহারা','Look')+'</h3></div><div class="panel-body">'+
      '<p class="hint" style="margin:-4px 0 10px;">'+TT('শুধু এই ডিভাইসের জন্য — অন্যদের স্ক্রিন বদলায় না। Print / PDF / Excel একই থাকে।','For this device only — other people’s screens do not change. Print / PDF / Excel stay the same.')+'</p>'+
      '<div class="ui-looks">'+lk('modern',TT('আধুনিক','Modern'),TT('সাদা sidebar, teal রং, গোল বোতাম','White sidebar, teal colours, round buttons'),'pm')+
        lk('cg','Cyan Green',TT('Cyan থেকে Green রঙের বোতাম ও মেনু — ঝকঝকে ও আধুনিক','Cyan-to-green buttons and menu — fresh and modern'),'pg')+
@@ -19575,10 +19590,10 @@ function renderSettings(){
        '<label><input type="checkbox"'+(fxPref('login')?' checked':'')+' onchange="setFxPref(\'login\',this.checked)"> '+TT('Login পাতায় (চলমান)','Login page (moving)')+'</label>'+
        '<label><input type="checkbox"'+(fxPref('menu')?' checked':'')+' onchange="setFxPref(\'menu\',this.checked)"> '+TT('বাম পাশের Menu তে (স্থির ছবি)','Left menu (still picture)')+'</label>'+
        '<label><input type="checkbox"'+(fxPref('bg')?' checked':'')+' onchange="setFxPref(\'bg\',this.checked)"> '+TT('Software এর পেছনে (স্থির ছবি)','Software background (still picture)')+'</label></div>'+
-     '</div></div>';
+     '</div></div></div>';
 
   /* ---- কোম্পানির তথ্য ---- */
-  h+='<div class="panel"><div class="panel-head"><h3>কোম্পানির তথ্য</h3></div>'+
+  h+='<div data-st="co"><div class="panel"><div class="panel-head"><h3>কোম্পানির তথ্য</h3></div>'+
    '<p class="hint" style="margin:-4px 0 12px;">Print ও Excel এর মাথায় এই নাম-ঠিকানাই ছাপা হবে।</p>'+
    '<div class="field-row cols-2">'+
    '<div class="field"><label>কোম্পানির নাম</label><input type="text" id="stName" value="'+esc(st.companyName||'')+'"'+ro+'></div>'+
@@ -19606,6 +19621,7 @@ function renderSettings(){
             (st.letterhead?'<button class="btn btn-sm btn-danger" onclick="removeLogo(\'letterhead\')">অ্যাপের ডিফল্টে ফিরুন</button>':'<span class="hint">এখন অ্যাপের ডিফল্ট Letter Head</span>')):'')+
        '<input type="file" id="lhFile" accept="image/*" style="display:none;" onchange="onLogoFile(this,\'letterhead\')"></div></div>'+
    '<p class="hint" style="margin:2px 0 10px;">ছবি দিলে সব Print এর মাথায় লোগো ও স্বাক্ষরের ঘরে সিল বসবে। ছবি নিজে থেকেই ছোট করে রাখা হয়।</p>'+
+   (ed?'<div style="margin-top:6px;"><button class="btn btn-primary btn-sm" onclick="saveCompany()">সেভ করুন</button></div>':'')+'</div></div><div data-st="print"><div class="panel"><div class="panel-head"><h3>'+TT('Print ও PDF এর বিকল্প','Print & PDF options')+'</h3></div>'+
    '<label style="display:flex;align-items:center;gap:9px;margin:6px 0 14px;font-size:13px;cursor:pointer;">'+
    '<input type="checkbox" id="stDetail"'+(st.printDetail!==false?' checked':'')+(ed?'':' disabled')+' style="width:16px;height:16px;">'+
    '<span>Print/Excel এ material এর পাশে <b>[হিসাবের ব্যাখ্যা]</b> দেখাবে'+
@@ -19622,6 +19638,7 @@ function renderSettings(){
    '<input type="checkbox" id="stQr"'+(st.printQr!==false?' checked':'')+(ed?'':' disabled')+' style="width:16px;height:16px;">'+
    '<span>Costing ও Top Sheet Print এ <b>QR কোড</b> (ডান কোণে)'+
    '<br><small style="color:var(--text-dim);">মোবাইলে স্ক্যান করলে পণ্য, Code, Mfg Cost, Break-even ও তারিখ দেখায় — ইন্টারনেট লাগে না</small></span></label>'+
+   (ed?'<div style="margin-top:6px;"><button class="btn btn-primary btn-sm" onclick="saveCompany()">সেভ করুন</button></div>':'')+'</div></div><div data-st="look"><div class="panel"><div class="panel-head"><h3>Menu</h3></div>'+
    /* v20.27 — মেনু কোথায়: বাম পাশে না উপরে (এই কম্পিউটারে, save বোতাম লাগে না) */
    '<div style="margin:6px 0 14px;font-size:13px;"><div style="font-weight:600;margin-bottom:4px;">মেনু কোথায় থাকবে <small style="color:var(--text-dim);font-weight:400;">(এই কম্পিউটারে — মোবাইলে সবসময় আগের মতো)</small></div>'+
    '<label style="display:inline-flex;align-items:center;gap:7px;margin-right:18px;cursor:pointer;"><input type="radio" name="stNavPos" id="stNavSide"'+(navTopOn()?'':' checked')+' onchange="if(this.checked) setNavTop(false)" style="width:16px;height:16px;"> বাম পাশে (Sidebar)</label>'+
@@ -19632,22 +19649,25 @@ function renderSettings(){
    '<input type="checkbox" id="stSbHover"'+(localStorage.getItem('amaz_costing_sidebar_hover')!=='0'?' checked':'')+' onchange="setSidebarHover(this.checked)" style="width:16px;height:16px;">'+
    '<span>মেনুবার ছোট থাকলে <b>মাউস ওপরে নিলে বড় হবে</b> (hover-expand)'+
    '<br><small style="color:var(--text-dim);">মেনুবার minimize করা থাকলে কার্সর ওপরে নিলে নিজে থেকে বড় হবে, সরালে আবার ছোট। এই ডিভাইসে প্রযোজ্য, সাথে সাথেই কাজ করে।</small></span></label>'+
+   '<p class="hint" style="margin:0;">'+TT('এই দুটো বদলালে সাথে সাথে চালু হয় — সেভ করতে হয় না।','These two apply at once — no need to save.')+'</p>'+
+   '</div></div><div data-st="cost"><div class="panel"><div class="panel-head"><h3>'+TT('সতর্কবার্তা','Warnings')+'</h3></div>'+
    '<div class="field" style="max-width:260px;margin-bottom:14px;"><label>Net Profit সতর্কবার্তার সীমা (%)</label>'+
    '<input type="text" id="stNetWarn" value="'+esc(st.netWarnPct===undefined?2:st.netWarnPct)+'"'+ro+'>'+
    '<div class="hint">Top Sheet এ Net Profit এর নিচে নামলে হলুদ সতর্কবার্তা দেখাবে। লোকসান হলে সবসময় লাল দেখাবে।</div></div>'+
    '<div class="field" style="max-width:260px;margin-bottom:14px;"><label>দর বৃদ্ধির সতর্কতা (%)</label>'+
    '<input type="text" id="stRa" value="'+esc(raPct())+'"'+ro+'>'+
    '<div class="hint">কোনো RM/PM এর দর এত % বা বেশি বাড়লে Dashboard এ সতর্কবার্তা ও প্রভাবিত Costing দেখাবে। 0 দিলে বন্ধ।</div></div>'+
+   (ed?'<div style="margin-top:6px;"><button class="btn btn-primary btn-sm" onclick="saveCompany()">সেভ করুন</button></div>':'')+'</div></div><div data-st="sec"><div class="panel"><div class="panel-head"><h3>Auto Logout</h3></div>'+
    '<div class="field" style="max-width:260px;margin-bottom:14px;"><label>Auto Logout — কাজ না করলে (মিনিট)</label>'+
    '<input type="text" id="stIdle" value="'+esc(idleMin())+'"'+ro+'>'+
    '<div class="hint">এত মিনিট মাউস/কীবোর্ড না ছুঁলে নিজে থেকে লগআউট হবে (১ মিনিট আগে সতর্ক করবে)। 0 দিলে বন্ধ। সাধারণত 30।</div></div>'+
    (ed?'<button class="btn btn-primary btn-sm" onclick="saveCompany()">সেভ করুন</button>':'')+
-   '</div>'+ storagePanelHTML()+abPanelHTML();
+   '</div></div>'+ '<div data-st="data">'+storagePanelHTML()+abPanelHTML()+'</div>';
 
   /* ---- Cloud Sync ---- */
   if(ed){
     const prov=syncProvider();
-    h+='<div class="panel"><div class="panel-head"><h3>Cloud Sync</h3>'+
+    h+='<div data-st="sync"><div class="panel"><div class="panel-head"><h3>Cloud Sync</h3>'+
      '<button class="btn btn-sm btn-ghost" onclick="'+(prov==='supabase'?'toggleSupa()':'toggleGas()')+'">\u{1F4C4} \u09B8\u09C7\u099F\u0986\u09AA\u09C7\u09B0 \u09A8\u09BF\u09AF\u09BC\u09AE \u0993 \u0995\u09CB\u09A1</button></div>'+
      '<p class="hint" style="margin:-4px 0 12px;">\u098F\u0995\u09BE\u09A7\u09BF\u0995 \u0995\u09AE\u09CD\u09AA\u09BF\u0989\u099F\u09BE\u09B0/\u09AE\u09CB\u09AC\u09BE\u0987\u09B2\u09C7 \u098F\u0995\u0987 \u09A1\u09BE\u099F\u09BE \u09B0\u09BE\u0996\u09A4\u09C7\u0964 '+
      '\u09B6\u09C1\u09A7\u09C1 <b>\u098F\u0987 \u09A1\u09BF\u09AD\u09BE\u0987\u09B8\u09C7 \u09AF\u09BE \u09AC\u09A6\u09B2\u09C7\u099B\u09C7</b> \u09B8\u09C7\u099F\u09C1\u0995\u09C1\u0987 \u09AA\u09BE\u09A0\u09BE\u09A8\u09CB \u09B9\u09AF\u09BC, \u0986\u09B0 \u09AE\u09C1\u099B\u09C7 \u09AB\u09C7\u09B2\u09BE \u099C\u09BF\u09A8\u09BF\u09B8 <b>\u0995\u0996\u09A8\u09CB \u09AB\u09BF\u09B0\u09C7 \u0986\u09B8\u09C7 \u09A8\u09BE</b>\u0964</p>'+
@@ -19716,22 +19736,22 @@ function renderSettings(){
      '<div id="syPanel">'+syncPanelHTML()+'</div>'+
      '<div style="margin-top:14px;"><button class="btn btn-sm btn-danger" onclick="cloudWipe()">\u26A0 \u0995\u09CD\u09B2\u09BE\u0989\u09A1 \u0996\u09BE\u09B2\u09BF \u0995\u09B0\u09C1\u09A8</button>'+
      '<span class="hint" style="margin-left:10px;">\u098F\u0987 \u0995\u09AE\u09CD\u09AA\u09BF\u0989\u099F\u09BE\u09B0\u09C7\u09B0 \u09A1\u09BE\u099F\u09BE \u09A5\u09BE\u0995\u09AC\u09C7</span></div>'+
-     '</div>';
+     '</div></div>';
   }
 
   /* ---- Product Code ---- */
-  h+='<div class="panel"><div class="panel-head"><h3>Product Code</h3></div>'+
+  h+='<div data-st="cost"><div class="panel"><div class="panel-head"><h3>Product Code</h3></div>'+
    '<p class="hint" style="margin:-4px 0 10px;">Section অনুযায়ী কোড নিজে থেকেই হয় &mdash; '+
    '<b>Export = EXP-001</b>, <b>Local = LOC-001</b>, <b>ঘরের পণ্য = GHO-001</b>, <b>Depot = DEP-001</b>। '+
    'মাঝখান থেকে কিছু মুছলে পরের কোডগুলো এক ধাপ উপরে উঠে আসে।</p>'+
    (ed?'<button class="btn btn-primary btn-sm" onclick="fixAllCodes()">↻ সব Code পুনরায় সাজান</button>':'')+
-   '</div>';
+   '</div></div>';
 
   /* ---- v19.45 Product Picture ---- */
   { const ps=st.photoShow||{}, cnt=(DB.photos||[]).filter(function(x){ return x&&x.img&&DB.products.some(function(p){ return p.id===x.pid; }); }).length;
     const kb=Math.round((DB.photos||[]).reduce(function(a,x){ return a+((x&&x.img)?x.img.length:0); },0)*0.75/1024);
     const tg=function(k,lbl,sub){ return '<label class="ph-tg"><input type="checkbox" id="stPh_'+k+'"'+(ps[k]!==false?' checked':'')+(ed?'':' disabled')+' onchange="savePhotoShow()"><span><b>'+lbl+'</b><small>'+sub+'</small></span></label>'; };
-    h+='<div class="panel"><div class="panel-head"><h3>&#128247; Product Picture</h3></div>'+
+    h+='<div data-st="print"><div class="panel"><div class="panel-head"><h3>&#128247; Product Picture</h3></div>'+
      '<p class="hint" style="margin:-4px 0 12px;">'+TT('Costing এর “1. Product Info” ট্যাবে প্রতিটা পণ্যের একটা ছবি দেওয়া যায়। নিচে বেছে নিন কোথায় কোথায় দেখাবে। ছবি Sync ও Backup এ সাথে যায়।',
        'Each costing can have one picture (tab “1. Product Info”). Choose below where it shows. Pictures go with Sync and Backup.')+'</p>'+
      '<div class="ph-tgs">'+tg('card',TT('Costing কার্ড','Costing cards'),TT('তালিকায় নামের পাশে','next to the name in the list'))+
@@ -19739,13 +19759,13 @@ function renderSettings(){
        tg('sheet',TT('Costing Sheet Print / PDF','Costing sheet print / PDF'),TT('ওপরে বাঁ দিকের ঘরে, ফ্রেমে','framed, in the top-left box'))+
        tg('quote',TT('দরপত্র (Quotation)','Quotation'),TT('নতুন দরপত্রে — প্রতিটায় আলাদা করে বদলানো যায়','default for new quotations — can be changed in each'))+
        tg('price',TT('Price List','Price list'),TT('Price List এ ছবির কলাম — সেখান থেকেও বদলানো যায়','photo column — can also be changed there'))+'</div>'+
-     '<div class="hint" style="margin-top:10px;">'+TT(cnt+'টা Costing এ ছবি আছে · মোট '+kb+' KB',cnt+' costing(s) have a picture · '+kb+' KB in total')+'</div></div>'; }
+     '<div class="hint" style="margin-top:10px;">'+TT(cnt+'টা Costing এ ছবি আছে · মোট '+kb+' KB',cnt+' costing(s) have a picture · '+kb+' KB in total')+'</div></div></div>'; }
 
   /* ---- v19.44 O/H Divisor Default ---- */
   { const od=st.ohDiv||{}, cntOwn={};
     OHD_KEYS.forEach(function(k){ cntOwn[k[0]]=(DB.products||[]).filter(function(p){ return ohDivOf(p,k[0]).own; }).length; });
     const lbl={foh:TT('Others Factory O/H','Others Factory O/H'),dep:TT('Depreciation','Depreciation'),ho:TT('Head Office O/H','Head Office O/H'),soh:TT('Selling / Distribution O/H (মাসিক)','Selling / Distribution O/H (monthly)')};
-    h+='<div class="panel"><div class="panel-head"><h3>'+TT('O/H Divisor — Default','O/H Divisor — Default')+'</h3></div>'+
+    h+='<div data-st="cost"><div class="panel"><div class="panel-head"><h3>'+TT('O/H Divisor — Default','O/H Divisor — Default')+'</h3></div>'+
      '<p class="hint" style="margin:-4px 0 12px;">'+TT('মাসিক টাকার খরচ প্রতি এককে আনতে ভাগ হয় — কর্মদিবস × <b>Divisor</b> × Batch/Day × Std Output দিয়ে। পুরোটা এই পণ্যের = 1, অর্ধেক = 2। '+
        'এখানে যেটা দেবেন সেটা <b>সব Costing এ</b> বসবে। কোনো Costing এ নিজে আলাদা সংখ্যা দিলে সেটাই থাকবে — এখানে বদলালেও সেটা বদলাবে না।',
        'Monthly costs are brought to a per-unit figure by dividing by working days × <b>divisor</b> × batch/day × std output. Whole = 1, half = 2. '+
@@ -19755,10 +19775,10 @@ function renderSettings(){
           '<div class="hint">'+(cntOwn[k[0]]?(TT(cntOwn[k[0]]+'টা Costing এ নিজস্ব মান','Own value in '+cntOwn[k[0]]+' costing(s)')):TT('সব Costing এই মান নিচ্ছে','All costings use this'))+'</div></div>';
      }).join('')+'</div>'+
      (ed?'<button class="btn btn-primary btn-sm" onclick="saveOhDiv()">'+TT('Default সেভ করুন','Save defaults')+'</button>':'')+
-     '</div>'; }
+     '</div></div>'; }
 
   /* ---- Backup ---- */
-  h+='<div class="panel"><div class="panel-head"><h3>Backup ও Restore</h3></div>'+
+  h+='<div data-st="data"><div class="panel"><div class="panel-head"><h3>Backup ও Restore</h3></div>'+
    '<p class="hint" style="margin:-4px 0 12px;">সব ডাটা <b>এই ব্রাউজারেই</b> জমা থাকে। '+
    'Cloud Sync চালু না থাকলে নিয়মিত Backup নিন।</p>'+
    '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">'+
@@ -19770,24 +19790,42 @@ function renderSettings(){
      '<button class="btn btn-sm btn-ghost" onclick="exportReadable()">&#128196; পড়ার মতো Backup (.html)</button>'+
      '<span class="hint" style="margin:0;">সব Costing একটা HTML ফাইলে — সফটওয়্যার ছাড়াই যেকোনো ব্রাউজারে খুলে পড়া ও Print করা যায় (Restore এর জন্য নয়)</span></div>':'')+
    '</div>'+
+   '</div>'+
    (isAdmin()?(function(){ const rk=rkInfo();
-     return '<div class="panel"><div class="panel-head"><h3>&#128273; Admin Recovery Key</h3></div>'+
+     return '<div data-st="sec"><div class="panel"><div class="panel-head"><h3>&#128273; Admin Recovery Key</h3></div>'+
        '<p class="hint" style="margin:-4px 0 12px;">Admin পাসওয়ার্ড ভুলে গেলে Login পাতা থেকে এই Key দিয়ে নতুন পাসওয়ার্ড বসানো যায় — ডাটা মোছা লাগে না।</p>'+
        '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">'+
        (rk?'<span style="color:var(--ok);font-weight:700;">✔ তৈরি করা আছে</span><span class="hint" style="margin:0;">'+esc(new Date(rk.at).toLocaleString('en-GB'))+(rk.by?' · '+esc(rk.by):'')+'</span>'
           :'<span style="color:var(--danger);font-weight:700;">✖ এখনো তৈরি হয়নি</span>')+
-       '<button class="btn btn-sm '+(rk?'btn-ghost':'btn-primary')+'" onclick="rkCreate()">'+(rk?'নতুন Key তৈরি করুন':'Recovery Key তৈরি করুন')+'</button></div></div>'; })():'');
+       '<button class="btn btn-sm '+(rk?'btn-ghost':'btn-primary')+'" onclick="rkCreate()">'+(rk?'নতুন Key তৈরি করুন':'Recovery Key তৈরি করুন')+'</button></div></div></div>'; })():'');
 
   /* ---- বিপদজনক ---- */
   if(canTool('reset')){
-    h+='<div class="panel" style="border-color:var(--danger);"><div class="panel-head">'+
+    h+='<div data-st="data"><div class="panel" style="border-color:var(--danger);"><div class="panel-head">'+
      '<h3 style="color:var(--danger);">বিপদজনক</h3></div>'+
      '<p class="hint" style="margin:-4px 0 12px;">সব Costing, Master ও Export Setting মুছে যাবে। '+
      'User ও Role থাকবে, নাহলে আর লগইন করা যাবে না। আগে Backup নিন।</p>'+
-     '<button class="btn btn-sm btn-danger" onclick="clearAllData()">সব ডাটা মুছে ফেলুন</button></div>';
+     '<button class="btn btn-sm btn-danger" onclick="clearAllData()">সব ডাটা মুছে ফেলুন</button></div></div>';
   }
-  return h;
+  /* v20.28 — Settings ট্যাবে ভাগ: একসাথে সব না দেখিয়ে কাজ অনুযায়ী আলাদা ঘর */
+  const tabs=ST_TABS.filter(function(t){ return t.k!=='sync' || ed; });
+  let cur=stTabNow(); if(!tabs.some(function(t){ return t.k===cur; })) cur='co';
+  return '<div id="stWrap" data-tab="'+cur+'"><div class="st-tabs" role="tablist">'+tabs.map(function(t){
+      return '<button type="button" role="tab" class="st-tab" data-k="'+t.k+'" aria-selected="'+(t.k===cur)+'" onclick="stTab(\''+t.k+'\')"><span class="st-ic">'+t.ic+'</span><span><b>'+TT(t.bn,t.en)+'</b><small>'+TT(t.sbn,t.sen)+'</small></span></button>'; }).join('')+
+    '</div><div class="st-body">'+h+'</div></div>';
 }
+const ST_TABS=[
+ {k:'co', ic:'🏢', bn:'কোম্পানি', en:'Company', sbn:'নাম, ঠিকানা, লোগো, সিল', sen:'Name, address, logo, seal'},
+ {k:'print', ic:'🖨', bn:'Print ও PDF', en:'Print & PDF', sbn:'হিসাবের ব্যাখ্যা, QR, ছবি', sen:'Notes, QR, pictures'},
+ {k:'look', ic:'🎨', bn:'চেহারা ও Menu', en:'Look & menu', sbn:'Theme, Menu কোথায়', sen:'Theme, menu position'},
+ {k:'cost', ic:'🧮', bn:'Costing এর নিয়ম', en:'Costing rules', sbn:'সতর্কবার্তা, Code, O/H', sen:'Warnings, codes, O/H'},
+ {k:'sync', ic:'☁', bn:'Cloud Sync', en:'Cloud Sync', sbn:'কম্পিউটারে কম্পিউটারে মিল', sen:'Keep devices in step'},
+ {k:'data', ic:'💾', bn:'Backup ও ডাটা', en:'Backup & data', sbn:'Backup, Restore, জায়গা', sen:'Backup, restore, storage'},
+ {k:'sec', ic:'🔑', bn:'নিরাপত্তা ও License', en:'Security & license', sbn:'License, Auto Logout, Recovery', sen:'License, auto logout, recovery'}];
+function stTabNow(){ try{ return localStorage.getItem('amaz_st_tab')||'co'; }catch(e){ return 'co'; } }
+function stTab(k){ try{ localStorage.setItem('amaz_st_tab',k); }catch(e){} const w=document.getElementById('stWrap'); if(!w) return; w.setAttribute('data-tab',k);
+  w.querySelectorAll('.st-tab').forEach(function(b){ b.setAttribute('aria-selected', b.getAttribute('data-k')===k?'true':'false'); });
+  try{ const tb=w.querySelector('.st-tabs'); if(tb && tb.getBoundingClientRect().top<0) tb.scrollIntoView({block:'start'}); }catch(e){} }
 function photoPrintTog(on){   /* v19.77 — Costing তালিকার Print বার থেকে এক চাপে */
   if(!needTool('settings','Settings বদলানো')){ render(); return; }
   const o=Object.assign({},DB.settings.photoShow||{}); o.top=!!on; o.sheet=!!on; o.print=!!on; DB.settings.photoShow=o;
@@ -21717,7 +21755,7 @@ function licMsg(){
   if(L.status==='ok'&&L.exp&&L.left<=15) return L2('🔔 License '+L.exp+' এ শেষ হবে ('+L.left+' দিন বাকি) — renew করুন।','🔔 License ends on '+L.exp+' ('+L.left+' day(s) left) — please renew.');
   return '';
 }
-function licGoSettings(){ goTo('settings'); setTimeout(function(){ const e=document.getElementById('licBox'); if(e) e.scrollIntoView({behavior:'smooth',block:'start'}); },200); }
+function licGoSettings(){ try{ localStorage.setItem('amaz_st_tab','sec'); }catch(e){} goTo('settings'); setTimeout(function(){ const e=document.getElementById('licBox'); if(e) e.scrollIntoView({behavior:'smooth',block:'start'}); },200); }
 function licBannerHTML(){
   const m=licMsg(); if(!m) return '';
   if(_lic.status==='trial'&&_lic.left>7&&!isAdmin()) return '';
@@ -22485,6 +22523,7 @@ function hTbl(hd,rows){
 
 /* ---------- CHANGELOG (নতুনটা সবসময় সবার উপরে) ---------- */
 const CHANGELOG=[
+  {v:"20.28",d:"2026-12-26",t:"⚙ Settings এখন ট্যাবে সাজানো", li:["Settings এর সব কিছু আর এক পাতায় গাদাগাদি নয় — উপরে ৭টা ট্যাব: 🏢 কোম্পানি · 🖨 Print ও PDF · 🎨 চেহারা ও Menu · 🧮 Costing এর নিয়ম · ☁ Cloud Sync · 💾 Backup ও ডাটা · 🔑 নিরাপত্তা ও License","আগের বড় “কোম্পানির তথ্য” ঘরটা ভেঙে নিজ নিজ ট্যাবে: Print এর বিকল্প → Print ও PDF, Menu → চেহারা ও Menu, Net Profit ও দর বৃদ্ধির সতর্কতা → Costing এর নিয়ম, Auto Logout → নিরাপত্তা","যেসব ট্যাবে সেভ লাগে সেখানে নিজের “সেভ করুন” বোতাম; এক ট্যাবে লিখে অন্য ট্যাবে গেলেও লেখা হারায় না","শেষ যে ট্যাবে ছিলেন সেটা মনে থাকে; Dashboard এর License লিংক সরাসরি নিরাপত্তা ট্যাবে নিয়ে যায়; মোবাইলে ট্যাব পাশে সরিয়ে দেখা যায়"]},
   {v:"20.27",d:"2026-12-26",t:"🧭 কাজের ধারা অনুযায়ী Menu · উপরের Menu bar · 🎨 Cyan Green চেহারা", li:["বাম পাশের Menu এখন কাজের ধারা অনুযায়ী দলে সাজানো: ১. Setup ও Master (Raw Materials, Packing, Suppliers, Machine, Export Setting) → ২. Product ও Costing (FG Product Master, FG Product Costing) → ৩. দরপত্র ও Order → ৪. Budget ও লাভ-ক্ষতি → ৫. Report ও Analysis → Admin; প্রতিটা দলের উপরে ছোট শিরোনাম","নতুন <b>উপরের Menu bar</b> (Top Menu bar): উপরের বারের ▭ বোতাম বা Settings → চেহারা থেকে “উপরে” বাছুন — বাম পাশের Menu সরে গিয়ে উপরে দলভিত্তিক ড্রপডাউন আসে, পাতা পুরো চওড়া হয়","Top Menu bar এ মাউস রাখলে বা ক্লিক করলে ড্রপডাউন খোলে; কী-বোর্ডে ↓ ↑ Enter ও Esc চলে; বাইরে ক্লিক করলে বন্ধ হয়; এই কম্পিউটারে মনে থাকে — মোবাইলে সবসময় আগের মতো","নতুন চেহারা <b>Cyan Green</b> (Settings → চেহারা): Cyan থেকে Green রঙের বোতাম, Menu, Tab ও Top Menu bar — Light ও Dark দুটোতেই; আধুনিক ও ক্লাসিক চেহারা আগের মতোই থাকে, Print / PDF বদলায় না"]},
   {v:"20.26",d:"2026-12-21",t:"📋 Price List — Product বাদ দেওয়ার টিক · পুরো Software Scan", li:["Price List এ প্রতিটা Product এর পাশে টিক — টিক তুলে দিলে সেই Product Print / PDF / Excel এ যাবে না (স্ক্রিনে ঝাপসা ও কাটা দাগ দিয়ে দেখায়)","উপরের টিক দিয়ে সব একসাথে চালু / বন্ধ; কয়টা বাদ আছে লেখা থাকে, “সব চালু করুন” এ এক চাপে ফেরত; বাছাই এই কম্পিউটারে মনে থাকে","টিক দিলে তালিকা আর উপরে লাফিয়ে যায় না, একই জায়গায় থাকে","FG Product মুছলে তার সাথে যুক্ত Costing থাকলে সতর্ক করে, আর ওই Costing এ শেষ দাম ও কার্টনের মাপ বসিয়ে রাখে — কিছু হারায় না","পুরো Software Scan (আসল Data দিয়ে): সব পাতা, 146টা Costing এর সব Tab, সব Print, Order, দরপত্র ও Monthly Budget এর হিসাব মিলিয়ে দেখা হয়েছে — কোনো NaN / ভুল হিসাব / Print এ বাংলা পাওয়া যায়নি"]},
   {v:"20.25",d:"2026-12-21",t:"🔴 দাম Break-even এর নিচে হলে লাল", li:["FG Product Master এ যে Product এর আসল দাম তার Costing এর Break-even এর চেয়ে কম, তার দামের ঘর লাল হয়ে থাকে; মাউস রাখলে Break-even আর প্রতি একক লোকসান দেখায়","দাম বাড়িয়ে Break-even এর উপরে নিলে সাথে সাথে লাল চলে যায়","Price List এ এমন Product এর পুরো সারি লাল, আর উপরে কয়টা Product এমন তা লেখা থাকে","Print / PDF এ লাল রং শুধু Break-even কলাম চালু থাকলে আসে — Buyer এর কপিতে আসে না"]},
@@ -25536,6 +25575,7 @@ const HELP=[
 
 /* ---------- User Guide engine ---------- */
 const CHANGELOG_EN=[
+  {v:"20.28",d:"2026-12-26",t:"⚙ Settings now in tabs", li:["Settings are no longer all on one long page — 7 tabs at the top: 🏢 Company · 🖨 Print & PDF · 🎨 Look & menu · 🧮 Costing rules · ☁ Cloud Sync · 💾 Backup & data · 🔑 Security & license","The old big “Company information” box is split into its own tabs: print options → Print & PDF, menu → Look & menu, net profit and rate-rise warnings → Costing rules, auto logout → Security","Tabs that need saving have their own Save button; typing in one tab and moving to another keeps what you typed","The last tab you used is remembered; the License link on the dashboard opens the Security tab directly; on phones the tabs scroll sideways"]},
   {v:"20.27",d:"2026-12-26",t:"🧭 Menu in workflow order · top menu bar · 🎨 Cyan Green look", li:["The left menu is now grouped in workflow order: 1. Setup & masters (raw materials, packing, suppliers, machines, export setting) → 2. Product & costing (FG product master, FG product costing) → 3. Quotation & orders → 4. Budget & P&L → 5. Reports & analysis → Admin, with a small heading above each group","New <b>top menu bar</b>: choose “At the top” with the ▭ button in the top bar or in Settings → Look — the left menu moves to grouped drop-downs at the top and pages get the full width","Drop-downs open on hover or click; keyboard ↓ ↑ Enter and Esc work; a click outside closes them; remembered on this computer — phones always keep the usual menu","New <b>Cyan Green</b> look (Settings → Look): cyan-to-green buttons, menu, tabs and top menu bar, in light and dark; the Modern and Classic looks stay as they were, and print / PDF do not change"]},
   {v:"20.26",d:"2026-12-21",t:"📋 Price List — tick to leave products out · full software scan", li:["A tick beside each product in the Price List — untick to leave it out of print / PDF / Excel (shown faded and struck through on screen)","The header tick turns all on / off; the number left out is shown, with “Turn all on” to undo; the choice is remembered on this computer","Ticking no longer makes the list jump back to the top","Deleting an FG product now warns when costings are linked to it, and keeps their last price and carton size — nothing is lost","Full software scan with real data: all pages, all tabs of 146 costings, every print, orders, quotations and monthly budget totals checked — no NaN, wrong totals or Bangla in prints found"]},
   {v:"20.25",d:"2026-12-21",t:"🔴 Price below break-even shown in red", li:["In FG Product Master, a product whose actual price is below its costing break-even has its price cell in red; hover to see the break-even and the loss per unit","Raise the price above break-even and the red goes away at once","In the Price List the whole row is red, with a count of such products at the top","In print / PDF the red appears only when the break-even column is on — not on the buyer copy"]},
