@@ -1445,6 +1445,20 @@ tr.sel{background:var(--ok-bg) !important;}
 @media print{ .asst,.asst-tog{display:none !important;} }
 
 .ui-looks{display:flex;gap:12px;flex-wrap:wrap;}
+/* v20.29 — Shipment Report */
+.sr-grid{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:14px; align-items:start;}
+.sr-grid > .panel{margin-bottom:14px;}
+.sr-p1 .table-wrap{max-height:340px; overflow:auto;}
+.sr-ck{width:16px; height:16px; cursor:pointer; accent-color:var(--primary-2);}
+tr.sr-off td{opacity:.45;} tr.sr-off td:first-child{opacity:1;}
+.sr-qp{display:flex; gap:6px; flex-wrap:wrap;}
+.sr-lbl{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--text-dim); margin-bottom:6px;}
+.sr-lbl a{font-weight:600; text-transform:none; letter-spacing:0;}
+.sr-cks{display:flex; flex-direction:column; gap:6px; font-size:13px;} .sr-cks label{display:flex; gap:7px; align-items:center; cursor:pointer;}
+.sr-cks input{width:15px; height:15px; accent-color:var(--primary-2);}
+.sr-cols{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:6px 12px;}
+.sr-prev{background:#fff; color:#000; border:1px solid var(--border); border-radius:8px; padding:10px; overflow-x:auto;}
+@media (max-width:1000px){ .sr-grid{grid-template-columns:1fr;} }
 /* v20.28 — Settings ট্যাব */
 .st-tabs{display:grid; grid-template-columns:repeat(auto-fit,minmax(138px,1fr)); gap:8px; margin:0 0 14px;}
 .st-tab{display:flex; align-items:center; gap:10px; padding:9px 14px 9px 11px; border:1px solid var(--border); border-radius:12px; background:var(--panel); color:var(--text); font:inherit; cursor:pointer; text-align:left; min-width:0; transition:border-color .15s, box-shadow .15s, background .15s;}
@@ -12104,7 +12118,7 @@ function orderCalc0(){
     util: (contCbm*containers)>0 ? totCbm/(contCbm*containers) : 0};
 }
 /* ---- Order তৈরি / খোলা / লক ---- */
-function setOrTab(v){ OR_TAB=v; OR_CUR=null; render(); }
+function setOrTab(v){ OR_TAB=v; OR_CUR=null; SR_ON=false; render(); }
 
 /* ================= PM DEMAND SHEETS (v18.57) =================
    Head Office এ হাতে পাঠানোর জন্য — Boyom & Bottle / Foil / Carton / Sticker / Tray আলাদা আলাদা।
@@ -13375,12 +13389,234 @@ function printOrEachProduct(){
   setPrintOrientation('portrait');
   safePrint();
 }
+/* ===== v20.29 — Shipment / Group Report: কয়েকটা Order বাছাই করে একসাথে হিসাব; কী কী থাকবে নিজে ঠিক করা যায় ===== */
+let SR_ON=false;
+const SR_COLS=[
+ {k:'ref',   bn:'Ref / Invoice', en:'Ref / Invoice', def:1},
+ {k:'buyer', bn:'Buyer', en:'Buyer', def:1},
+ {k:'type',  bn:'ধরন', en:'Type', def:0},
+ {k:'odate', bn:'Order তারিখ', en:'Order date', def:0},
+ {k:'sdate', bn:'Shipment তারিখ', en:'Shipment date', def:1},
+ {k:'challan',bn:'Challan No', en:'Challan No', def:0},
+ {k:'status',bn:'অবস্থা', en:'Status', def:0},
+ {k:'cont',  bn:'Container', en:'Containers', num:1, dec:0, tot:1, def:0},
+ {k:'items', bn:'Product সংখ্যা', en:'Products', num:1, dec:0, def:0},
+ {k:'ctn',   bn:'Ctn', en:'Ctn', num:1, dec:0, tot:1, def:1},
+ {k:'cbm',   bn:'CBM', en:'CBM', num:1, dec:2, tot:1, def:1},
+ {k:'kg',    bn:'ওজন (Kg)', en:'Weight (Kg)', num:1, dec:0, tot:1, def:1},
+ {k:'usd',   bn:'Invoice US$', en:'Invoice US$', num:1, dec:2, tot:1, def:1},
+ {k:'sale',  bn:'বিক্রি ৳', en:'Sales Tk', num:1, dec:0, tot:1, def:1},
+ {k:'rm',    bn:'RM খরচ ৳', en:'RM cost Tk', num:1, dec:0, tot:1, def:0},
+ {k:'pk',    bn:'PM খরচ ৳', en:'PM cost Tk', num:1, dec:0, tot:1, def:0},
+ {k:'mfg',   bn:'উৎপাদন খরচ ৳', en:'Mfg cost Tk', num:1, dec:0, tot:1, def:0},
+ {k:'fwd',   bn:'Forwarding ৳', en:'Forwarding Tk', num:1, dec:0, tot:1, def:0},
+ {k:'frt',   bn:'Freight ৳', en:'Freight Tk', num:1, dec:0, tot:1, def:0},
+ {k:'cost',  bn:'মোট খরচ ৳', en:'Total cost Tk', num:1, dec:0, tot:1, def:1},
+ {k:'gross', bn:'Gross Profit ৳', en:'Gross profit Tk', num:1, dec:0, tot:1, sign:1, def:0},
+ {k:'net',   bn:'Net Profit ৳', en:'Net profit Tk', num:1, dec:0, tot:1, sign:1, def:1},
+ {k:'netp',  bn:'Net %', en:'Net %', num:1, pct:1, tot:1, def:1}];
+const SR_SECS=[
+ {k:'ord',   bn:'Order অনুযায়ী (প্রতিটা Order এক সারি)', en:'By order (one row per order)', def:1},
+ {k:'mon',   bn:'মাস অনুযায়ী', en:'By month', def:1},
+ {k:'prod',  bn:'Product অনুযায়ী (সব Order মিলিয়ে)', en:'By product (all orders together)', def:1},
+ {k:'buyer', bn:'Buyer অনুযায়ী', en:'By buyer', def:0},
+ {k:'lines', bn:'প্রতিটা Order এর Product তালিকা', en:'Product list of each order', def:0}];
+const SR_PER=[['1m','এই মাস','This month'],['3m','গত ৩ মাস','Last 3 months'],['6m','গত ৬ মাস','Last 6 months'],['yr','এ বছর','This year'],['all','সব সময়','All time'],['cu','নিজে বাছুন','Custom']];
+let SR=(function(){ let o={}; try{ o=JSON.parse(localStorage.getItem('amaz_shiprpt')||'{}')||{}; }catch(e){ o={}; }
+  const d={per:'3m', from:'', to:'', type:'all', delOnly:1, cols:{}, secs:{}, off:{}, title:''};
+  Object.keys(d).forEach(function(k){ if(o[k]===undefined) o[k]=d[k]; });
+  SR_COLS.forEach(function(c){ if(o.cols[c.k]===undefined) o.cols[c.k]=c.def; });
+  SR_SECS.forEach(function(c){ if(o.secs[c.k]===undefined) o.secs[c.k]=c.def; });
+  return o; })();
+function srSave(){ try{ localStorage.setItem('amaz_shiprpt',JSON.stringify(SR)); }catch(e){} }
+function srOpen(){ if(!need('orderreq','v','Shipment Report')) return; SR_ON=true; OR_CUR=null; render(); window.scrollTo(0,0); }
+function srClose(){ SR_ON=false; render(); window.scrollTo(0,0); }
+/* Shipment তারিখ: Delivery তারিখ, না থাকলে Order তারিখ */
+function srShipISO(o){ return toISODate(o.deliveryDate) || (o.deliveredAt?String(o.deliveredAt).slice(0,10):'') || toISODate(o.date) || String(o.createdAt||'').slice(0,10); }
+function srRange(){ const t=new Date(), y=t.getFullYear(), m=t.getMonth(), z=function(v){ return String(v).padStart(2,'0'); };
+  const first=function(yy,mm){ const d=new Date(yy,mm,1); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-01'; };
+  const end=todayISO();
+  if(SR.per==='1m') return [first(y,m), end];
+  if(SR.per==='3m') return [first(y,m-2), end];
+  if(SR.per==='6m') return [first(y,m-5), end];
+  if(SR.per==='yr') return [y+'-01-01', end];
+  if(SR.per==='cu') return [toISODate(SR.from)||'', toISODate(SR.to)||''];
+  return ['',''];
+}
+function srCalcOf(o){ const keep=OR_CUR; OR_CUR=o.id; try{ return orderCalc(); }catch(e){ return null; } finally{ OR_CUR=keep; } }
+function srRow(o){ const d=srCalcOf(o); if(!d) return null;
+  const st=ordIsDelivered(o)?'Delivered':(ordIsLocked(o)?'Final':'Open');
+  const r={o:o, id:o.id, ref:o.ref||'', buyer:o.buyer||'', type:ctypeLabel(o.ctype||'export'), odate:toISODate(o.date)||'', sdate:srShipISO(o), challan:o.challanNo||'', status:st,
+    cont:n(d.containers), items:d.rows.filter(function(x){ return !x.missing; }).length, ctn:n(d.totCtn), cbm:n(d.totCbm), kg:n(d.totKgDoc||d.totKg),
+    usd:d.isExport?n(d.invUsd):0, isExp:!!d.isExport, sale:n(d.totSale), rm:n(d.totRmVal), pk:n(d.totPkVal), mfg:n(d.totMfg), fwd:n(d.totFwd), frt:n(d.totFreight),
+    cost:n(d.totCost), gross:n(d.totGross), net:n(d.totNet), lines:[]};
+  r.netp=r.sale?r.net/r.sale:0;
+  d.rows.forEach(function(x){ if(x.missing) return; r.lines.push({name:(x.p&&x.p.name)||'', code:(x.p&&x.p.code)||'', ctn:n(x.ctn), kg:n(x.ctn)*ordKgDoc(x.b), usd:d.isExport?n(x.ctn)*n(x.b.sellUsd):0, sale:n(x.sale), cbm:n(x.cbm)}); });
+  return r; }
+/* ছাঁকনি মেলে এমন Order (বাছাই করা হোক বা না হোক) */
+function srCands(){ const R=srRange();
+  return (DB.orders||[]).filter(function(o){
+    if(SR.type!=='all' && (o.ctype||'export')!==SR.type) return false;
+    if(SR.delOnly && !ordIsDelivered(o)) return false;
+    const s=srShipISO(o); if(R[0] && (!s||s<R[0])) return false; if(R[1] && (!s||s>R[1])) return false; return true;
+  }).sort(function(a,b){ return srShipISO(a)<srShipISO(b)?-1:(srShipISO(a)>srShipISO(b)?1:0); }); }
+function srData(){ const cands=srCands(); const rows=cands.filter(function(o){ return !SR.off[o.id]; }).map(srRow).filter(Boolean);
+  return {cands:cands, rows:rows, range:srRange()}; }
+function srSum(rows){ const t={}; SR_COLS.forEach(function(c){ if(c.tot && !c.pct) t[c.k]=rows.reduce(function(a,r){ return a+n(r[c.k]); },0); }); t.netp=t.sale?t.net/t.sale:0; t.count=rows.length; return t; }
+function srGroup(rows,keyFn,labelFn){ const m={}, order=[]; rows.forEach(function(r){ const k=keyFn(r); if(!m[k]){ m[k]=[]; order.push(k); } m[k].push(r); });
+  return order.map(function(k){ const g=srSum(m[k]); g.key=k; g.label=labelFn(k,m[k]); g.rows=m[k]; return g; }); }
+function srMonLabel(ym){ if(!ym) return '—'; const p=ym.split('-'); return _MONN[+p[1]-1]+' '+p[0]; }
+function srTitleDefault(R){ const D=srData(); const s=D.rows.map(function(r){ return r.sdate; }).filter(Boolean).sort();
+  const a=R[0]||s[0]||'', b=R[1]||s[s.length-1]||'';
+  return 'Shipment Report'+(a||b?' — '+(a?showDate(a):'')+(b?' to '+showDate(b):''):''); }
+/* ---- Report HTML (Print ও পর্দার Preview একই) — সবসময় ইংরেজিতে ---- */
+function srReportHTML(D){
+  const S="font-family:'Times New Roman',serif;", cl='padding:3px 5px;border:1px solid #bbb;', R='text-align:right;', B='font-weight:bold;';
+  const cols=SR_COLS.filter(function(c){ return SR.cols[c.k]; });
+  const anyUsd=D.rows.some(function(r){ return r.isExp; });
+  const fmt=function(c,v,r){ if(c.pct) return v?(v*100).toFixed(1)+'%':'—';
+    if(c.k==='usd' && r && !r.isExp) return '—';
+    if(c.num){ if(!v) return '—'; const t=money(Math.abs(v),c.dec||0); return v<0?'<span style="color:#C62828;">('+t+')</span>':t; }
+    if(c.k==='sdate'||c.k==='odate') return v?showDate(v):'—';
+    return esc(v||'—'); };
+  const th=function(t,al){ return '<td style="'+cl+B+'background:#E8EEF5;'+(al||'')+'">'+t+'</td>'; };
+  const sec=function(t){ return '<div style="'+S+'font-size:12.5px;font-weight:bold;margin:14px 0 5px;border-bottom:1.5px solid #1E3A5F;color:#1E3A5F;">'+t+'</div>'; };
+  const tbl=function(head,body){ return '<table style="width:100%;border-collapse:collapse;'+S+'font-size:10.5px;"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>'; };
+  const T=srSum(D.rows);
+  let h='<div style="'+S+'padding:4px 8px;"><div style="text-align:center;margin-bottom:8px;">'+printLogoHTML()+
+    '<div style="font-size:16px;font-weight:bold;">'+esc(DB.settings.companyName||'')+'</div>'+
+    (DB.settings.address?'<div style="font-size:11px;">'+esc(DB.settings.address)+'</div>':'')+
+    '<div style="font-size:14px;font-weight:bold;text-decoration:underline;margin-top:4px;">'+esc(SR.title||srTitleDefault(D.range))+'</div>'+
+    '<div style="font-size:10.5px;margin-top:2px;">'+D.rows.length+' Shipment(s) &nbsp;·&nbsp; Printed: '+fmtDate(nowISO())+'</div></div>';
+  if(!D.rows.length) return h+'<div style="text-align:center;padding:20px;">No orders selected.</div></div>';
+  /* সারাংশ */
+  /* উপরের সারাংশে শুধু বাছাই করা কলামের মোট — খরচ / লাভ বন্ধ থাকলে দেখায় না */
+  const kp=[['Shipments',T.count,0]].concat([['ctn','Total Ctn',0],['cbm','Total CBM',2],['kg','Weight (Kg)',0]].concat(anyUsd?[['usd','Invoice US$',2]]:[]).concat([['sale','Sales Tk',0],['cost','Total cost Tk',0],['net','Net profit Tk',0]])
+    .filter(function(x){ return SR.cols[x[0]]; }).map(function(x){ return [x[1],T[x[0]],x[2]]; }));
+  h+='<table style="width:100%;border-collapse:collapse;'+S+'font-size:10.5px;margin-bottom:4px;"><tr>'+kp.map(function(k){ return '<td style="'+cl+'text-align:center;background:#F4F7FA;"><div style="font-size:9.5px;">'+k[0]+'</div><div style="font-size:13px;font-weight:bold;'+(k[1]<0?'color:#C62828;':'')+'">'+(k[1]<0?'('+money(-k[1],k[2])+')':money(k[1],k[2]))+'</div></td>'; }).join('')+
+    (SR.cols.netp?'<td style="'+cl+'text-align:center;background:#F4F7FA;"><div style="font-size:9.5px;">Net %</div><div style="font-size:13px;font-weight:bold;'+(T.netp<0?'color:#C62828;':'')+'">'+(T.netp*100).toFixed(1)+'%</div></td>':'')+'</tr></table>';
+  const totCols=cols.filter(function(c){ return c.tot; });
+  if(SR.secs.ord){
+    h+=sec('A. Shipment-wise Summary')+tbl(th('Sl','text-align:center;')+cols.map(function(c){ return th(c.en,c.num?R:''); }).join(''),
+      D.rows.map(function(r,i){ return '<tr><td style="'+cl+'text-align:center;">'+(i+1)+'</td>'+cols.map(function(c){ return '<td style="'+cl+(c.num?R:'')+'">'+fmt(c,r[c.k],r)+'</td>'; }).join('')+'</tr>'; }).join('')+
+      '<tr style="'+B+'background:#EEF2F6;"><td style="'+cl+'"></td>'+cols.map(function(c,i){ return '<td style="'+cl+(c.num?R:'')+'">'+(c.tot?fmt(c,T[c.k]):(i===0?'Grand Total':''))+'</td>'; }).join('')+'</tr>');
+  }
+  const grpTbl=function(title,first,groups){ return sec(title)+tbl(th(first)+th('Shipments',R)+totCols.map(function(c){ return th(c.en,R); }).join(''),
+      groups.map(function(g){ return '<tr><td style="'+cl+'">'+esc(g.label)+'</td><td style="'+cl+R+'">'+g.count+'</td>'+totCols.map(function(c){ return '<td style="'+cl+R+'">'+fmt(c,g[c.k])+'</td>'; }).join('')+'</tr>'; }).join('')+
+      '<tr style="'+B+'background:#EEF2F6;"><td style="'+cl+'">Total</td><td style="'+cl+R+'">'+T.count+'</td>'+totCols.map(function(c){ return '<td style="'+cl+R+'">'+fmt(c,T[c.k])+'</td>'; }).join('')+'</tr>'); };
+  if(SR.secs.mon && totCols.length) h+=grpTbl('B. Month-wise Summary (by shipment date)','Month',srGroup(D.rows,function(r){ return (r.sdate||'').slice(0,7); },function(k){ return srMonLabel(k); }));
+  if(SR.secs.buyer && totCols.length) h+=grpTbl('C. Buyer-wise Summary','Buyer',srGroup(D.rows,function(r){ return String(r.buyer||'—').trim().toUpperCase().replace(/[.\s]+/g,' ').replace(/\bAND\b/g,'&'); },function(k,rs){ return rs[0].buyer||'—'; }));
+  if(SR.secs.prod){ const m={}, ord=[];
+    D.rows.forEach(function(r){ r.lines.forEach(function(l){ const k=l.name; if(!m[k]){ m[k]={name:l.name, code:l.code, ctn:0, kg:0, usd:0, sale:0, cbm:0, ords:{}}; ord.push(k); } const g=m[k]; g.ctn+=l.ctn; g.kg+=l.kg; g.usd+=l.usd; g.sale+=l.sale; g.cbm+=l.cbm; g.ords[r.id]=1; }); });
+    const list=ord.map(function(k){ return m[k]; }).sort(function(a,b){ return b.ctn-a.ctn; });
+    const pc=[['ctn','Ctn',0],['cbm','CBM',2],['kg','Weight (Kg)',0]].concat(anyUsd?[['usd','Invoice US$',2]]:[]).concat([['sale','Sales Tk',0]]).filter(function(x){ return SR.cols[x[0]]; });
+    const pt={}; pc.forEach(function(x){ pt[x[0]]=list.reduce(function(a,g){ return a+g[x[0]]; },0); });
+    h+=sec(srIsQty()?'Item-wise Quantity & Sales Value':'D. Product-wise Summary (all selected shipments)')+tbl(th('Sl','text-align:center;')+th('Product')+th('Shipments',R)+pc.map(function(x){ return th(x[1],R); }).join(''),
+      list.map(function(g,i){ return '<tr><td style="'+cl+'text-align:center;">'+(i+1)+'</td><td style="'+cl+'">'+esc(g.name)+'</td><td style="'+cl+R+'">'+Object.keys(g.ords).length+'</td>'+pc.map(function(x){ return '<td style="'+cl+R+'">'+(g[x[0]]?money(g[x[0]],x[2]):'—')+'</td>'; }).join('')+'</tr>'; }).join('')+
+      '<tr style="'+B+'background:#EEF2F6;"><td style="'+cl+'"></td><td style="'+cl+'">Total ('+list.length+' products)</td><td style="'+cl+'"></td>'+pc.map(function(x){ return '<td style="'+cl+R+'">'+money(pt[x[0]],x[2])+'</td>'; }).join('')+'</tr>');
+  }
+  if(SR.secs.lines){
+    h+=sec('E. Product List of Each Shipment');
+    D.rows.forEach(function(r,i){ const lc=[['ctn','Ctn',0],['kg','Weight (Kg)',0]].concat(r.isExp?[['usd','US$',2]]:[]).concat([['sale','Sales Tk',0]]);
+      h+='<div style="'+S+'font-size:11px;font-weight:bold;margin:8px 0 3px;">'+(i+1)+'. '+esc(r.ref||'—')+' &nbsp;·&nbsp; '+esc(r.buyer||'')+' &nbsp;·&nbsp; '+(r.sdate?showDate(r.sdate):'')+'</div>'+
+        tbl(th('Sl','text-align:center;')+th('Product')+lc.map(function(x){ return th(x[1],R); }).join(''),
+          r.lines.map(function(l,j){ return '<tr><td style="'+cl+'text-align:center;">'+(j+1)+'</td><td style="'+cl+'">'+esc(l.name)+'</td>'+lc.map(function(x){ return '<td style="'+cl+R+'">'+(l[x[0]]?money(l[x[0]],x[2]):'—')+'</td>'; }).join('')+'</tr>'; }).join('')+
+          '<tr style="'+B+'background:#EEF2F6;"><td style="'+cl+'"></td><td style="'+cl+'">Total</td>'+lc.map(function(x){ return '<td style="'+cl+R+'">'+money(r.lines.reduce(function(a,l){ return a+l[x[0]]; },0),x[2])+'</td>'; }).join('')+'</tr>'); });
+  }
+  h+='<div style="font-size:9.5px;margin-top:6px;">Shipment date = delivery date (order date if not delivered). Figures are taken from each order (locked orders use their final figures).</div>'+printFooterHTML()+'</div>';
+  return h;
+}
+/* ---- পর্দার পাতা ---- */
+function srPageHTML(){
+  return '<div class="page-toolbar">'+orTabsHTML()+'<div class="tb-row"><button class="btn btn-ghost btn-sm" onclick="srClose()">← Order তালিকা</button>'+
+    '<h3 class="tb-title" style="margin-left:8px;">📊 Shipment Report</h3><div class="spacer"></div>'+
+    '<button class="btn btn-ghost btn-sm" onclick="srExcel()">&#8681; Excel</button>'+
+    '<button class="btn btn-ghost btn-sm" onclick="pdfRun(srPrint,function(){ return \'Shipment_Report\'; })">PDF</button>'+
+    '<button class="btn btn-primary btn-sm" onclick="srPrint()">&#128424; Print</button></div></div>'+
+    '<div id="srWrap">'+srBodyHTML()+'</div>';
+}
+function srBodyHTML(){
+  const D=srData(), R=D.range;
+  const types=[]; (DB.orders||[]).forEach(function(o){ const t=o.ctype||'export'; if(types.indexOf(t)<0) types.push(t); });
+  let h='<div class="sr-grid">';
+  /* ১. কোন Order */
+  h+='<div class="panel sr-p1"><div class="panel-head"><h3>'+TT('১. কোন Order গুলো','1. Which orders')+'</h3><span class="muted" style="font-size:12px;">'+TT('Shipment তারিখ ধরে','by shipment date')+'</span></div><div class="panel-body">'+
+    '<div class="folder-chips" style="margin-bottom:8px;">'+SR_PER.map(function(p){ return '<span class="fchip'+(SR.per===p[0]?' on':'')+'" onclick="srSet(\'per\',\''+p[0]+'\')">'+TT(p[1],p[2])+'</span>'; }).join('')+'</div>'+
+    (SR.per==='cu'?'<div class="field-row cols-2" style="max-width:420px;"><div class="field"><label>'+TT('থেকে','From')+'</label><input type="date" value="'+esc(toISODate(SR.from))+'" onchange="srSet(\'from\',this.value)"></div><div class="field"><label>'+TT('পর্যন্ত','To')+'</label><input type="date" value="'+esc(toISODate(SR.to))+'" onchange="srSet(\'to\',this.value)"></div></div>'
+      :'<div class="hint" style="margin:0 0 8px;">'+(R[0]?showDate(R[0])+' — '+showDate(R[1]):TT('সব তারিখ','All dates'))+'</div>')+
+    '<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:13px;">'+
+      '<label>'+TT('ধরন','Type')+' <select onchange="srSet(\'type\',this.value)" style="margin-left:4px;"><option value="all"'+(SR.type==='all'?' selected':'')+'>'+TT('সব','All')+'</option>'+
+        types.map(function(t){ return '<option value="'+esc(t)+'"'+(SR.type===t?' selected':'')+'>'+esc(ctypeLabel(t))+'</option>'; }).join('')+'</select></label>'+
+      '<label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" '+(SR.delOnly?'checked ':'')+'onchange="srSet(\'delOnly\',this.checked?1:0)"> '+TT('শুধু Delivered (পাঠানো) Order','Delivered orders only')+'</label></div>';
+  const allOn=D.cands.length && D.cands.every(function(o){ return !SR.off[o.id]; });
+  h+='<div class="table-wrap"><table><thead><tr><th class="mid" style="width:36px;"><input type="checkbox" class="sr-ck" '+(allOn?'checked ':'')+'onchange="srAll(this.checked)"></th><th>Ref</th><th>Buyer</th><th>'+TT('Shipment','Shipment')+'</th><th class="mid">'+TT('অবস্থা','Status')+'</th></tr></thead><tbody>'+
+    (D.cands.length?D.cands.map(function(o){ const off=!!SR.off[o.id];
+      return '<tr'+(off?' class="sr-off"':'')+'><td class="mid"><input type="checkbox" class="sr-ck" '+(off?'':'checked ')+'onchange="srTog(\''+o.id+'\',this.checked)"></td><td><b>'+esc(o.ref||'—')+'</b><div class="muted" style="font-size:11px;">'+esc(ctypeLabel(o.ctype||'export'))+'</div></td><td>'+esc(o.buyer||'—')+'</td><td style="white-space:nowrap;">'+(srShipISO(o)?showDate(srShipISO(o)):'—')+'</td><td class="mid">'+ordBadge(o)+'</td></tr>'; }).join('')
+      :'<tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:14px;">'+TT('এই সময়ে কোনো Order নেই — সময় বা ছাঁকনি বদলান।','No orders in this period — change the period or filters.')+'</td></tr>')+
+    '</tbody></table></div><div class="hint" style="margin-top:6px;">'+D.rows.length+' / '+D.cands.length+TT(' টা Order বাছা — টিক তুলে দিলে Report এ যাবে না।',' orders selected — untick to leave one out.')+'</div></div></div>';
+  /* ২. কী কী থাকবে */
+  h+='<div class="panel sr-p2"><div class="panel-head"><h3>'+TT('২. Report এ কী থাকবে','2. What goes in the report')+'</h3></div><div class="panel-body">'+
+    '<div class="field" style="margin-bottom:10px;"><label>'+TT('Report এর শিরোনাম','Report title')+'</label><input type="text" value="'+esc(SR.title)+'" placeholder="'+esc(srTitleDefault(R))+'" onchange="srSet(\'title\',this.value.trim())"></div>'+
+    '<div class="sr-lbl">'+TT('এক চাপে বাছাই','Quick pick')+'</div><div class="sr-qp">'+
+      '<button class="btn btn-sm '+(srIsQty()?'btn-primary':'btn-ghost')+'" onclick="srQuick(\'qty\')">📦 '+TT('শুধু Item Qty ও Sales','Item qty & sales only')+'</button>'+
+      '<button class="btn btn-sm btn-ghost" onclick="srQuick(\'sum\')">🧾 '+TT('Shipment সারাংশ','Shipment summary')+'</button>'+
+      '<button class="btn btn-sm btn-ghost" onclick="srQuick(\'full\')">📚 '+TT('পুরো হিসাব','Full figures')+'</button></div>'+
+    '<div class="sr-lbl" style="margin-top:10px;">'+TT('অংশ','Sections')+'</div><div class="sr-cks">'+SR_SECS.map(function(c){ return '<label><input type="checkbox" '+(SR.secs[c.k]?'checked ':'')+'onchange="srCk(\'secs\',\''+c.k+'\',this.checked)"> '+TT(c.bn,c.en)+'</label>'; }).join('')+'</div>'+
+    '<div class="sr-lbl" style="margin-top:10px;">'+TT('কলাম','Columns')+' <a href="#" onclick="srColsAll(1);return false;">'+TT('সব','All')+'</a> · <a href="#" onclick="srColsAll(0);return false;">'+TT('আগের মতো','Default')+'</a></div><div class="sr-cks sr-cols">'+SR_COLS.map(function(c){ return '<label><input type="checkbox" '+(SR.cols[c.k]?'checked ':'')+'onchange="srCk(\'cols\',\''+c.k+'\',this.checked)"> '+TT(c.bn,c.en)+'</label>'; }).join('')+'</div>'+
+    '<div class="hint" style="margin-top:8px;">'+TT('বাছাই এই কম্পিউটারে মনে থাকে। মাস / Buyer / Product এর তালিকায় শুধু যোগ করা যায় এমন কলাম আসে।','Your choices are remembered on this computer. Month / buyer / product tables show only the columns that can be added up.')+'</div></div></div>';
+  h+='</div>';
+  /* ৩. Preview */
+  h+='<div class="panel"><div class="panel-head"><h3>'+TT('৩. Report (Print এর মতো)','3. Report (as printed)')+'</h3></div><div class="panel-body"><div class="sr-prev">'+srReportHTML(D)+'</div></div></div>';
+  return h;
+}
+function srRefresh(){ const w=document.getElementById('srWrap'); if(!w) return; const y=window.scrollY, ae=document.activeElement, ak=(ae&&w.contains(ae))?(ae.getAttribute('onchange')||''):'';
+  w.innerHTML=srBodyHTML(); try{ window.scrollTo(0,y); }catch(e){}
+  if(ak){ const nx=[].find.call(w.querySelectorAll('input,select'),function(x){ return x.getAttribute('onchange')===ak; }); if(nx) try{ nx.focus({preventScroll:true}); }catch(e){} } }
+function srSet(k,v){ SR[k]=v; if(k==='per'&&v==='cu'&&!SR.from){ const r=srRange(); SR.from=r[0]; SR.to=r[1]; } srSave(); srRefresh(); }
+function srCk(g,k,on){ SR[g][k]=on?1:0; srSave(); srRefresh(); }
+/* দ্রুত বাছাই: শুধু Item Qty ও Sales, Shipment সারাংশ, বা সব */
+function srQuick(k){
+  const on=function(list){ const o={}; list.forEach(function(x){ o[x]=1; }); return o; };
+  if(k==='qty'){ SR.secs=on(['prod']); SR.cols=on(['ref','buyer','sdate','ctn','usd','sale']); }
+  else if(k==='sum'){ SR.secs=on(['ord','mon']); SR.cols=on(['ref','buyer','sdate','ctn','cbm','kg','usd','sale']); }
+  else { SR.secs=on(['ord','mon','prod','buyer','lines']); SR.cols={}; SR_COLS.forEach(function(c){ SR.cols[c.k]=1; }); }
+  SR_SECS.forEach(function(c){ if(!SR.secs[c.k]) SR.secs[c.k]=0; }); SR_COLS.forEach(function(c){ if(!SR.cols[c.k]) SR.cols[c.k]=0; });
+  srSave(); srRefresh(); }
+function srIsQty(){ return !!(SR.secs.prod && !SR.secs.ord && !SR.secs.mon && !SR.secs.buyer && !SR.secs.lines && SR.cols.ctn && SR.cols.sale && !SR.cols.cost && !SR.cols.net); }
+function srColsAll(on){ SR_COLS.forEach(function(c){ SR.cols[c.k]=on?1:c.def; }); srSave(); srRefresh(); }
+function srTog(id,on){ if(on) delete SR.off[id]; else SR.off[id]=1; srSave(); srRefresh(); }
+function srAll(on){ srCands().forEach(function(o){ if(on) delete SR.off[o.id]; else SR.off[o.id]=1; }); srSave(); srRefresh(); }
+function srPrint(){ if(!needTool('print','Print')) return; const D=srData(); if(!D.rows.length){ toast(TT('কোনো Order বাছা হয়নি','No orders selected'),true); return; }
+  document.getElementById('printArea').innerHTML=srReportHTML(D);
+  setPrintOrientation(SR_COLS.filter(function(c){ return SR.cols[c.k]; }).length>9?'landscape':'portrait');
+  audit('print','order','Shipment Report',D.rows.length+' orders'); safePrint(); }
+function srExcel(){ if(!needTool('excel','Excel Export')) return; if(!needXLSX()) return;
+  const D=srData(); if(!D.rows.length){ toast(TT('কোনো Order বাছা হয়নি','No orders selected'),true); return; }
+  const cols=SR_COLS.filter(function(c){ return SR.cols[c.k]; }), totCols=cols.filter(function(c){ return c.tot; }), T=srSum(D.rows), wb=XLSX.utils.book_new();
+  const val=function(c,v,r){ if(c.pct) return +(n(v)*100).toFixed(2); if(c.k==='usd'&&r&&!r.isExp) return ''; if(c.num) return +n(v).toFixed(c.dec||0); if(c.k==='sdate'||c.k==='odate') return v?showDate(v):''; return v||''; };
+  const head=[[DB.settings.companyName||''],[SR.title||srTitleDefault(D.range)],[]];
+  const put=function(name,aoa){ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(head.concat(aoa)),name.slice(0,28)); };
+  if(SR.secs.ord) put('By shipment',[['Sl'].concat(cols.map(function(c){ return c.en+(c.pct?' (%)':''); }))].concat(D.rows.map(function(r,i){ return [i+1].concat(cols.map(function(c){ return val(c,r[c.k],r); })); }))
+    .concat([[''].concat(cols.map(function(c,i){ return c.tot?val(c,T[c.k]):(i===0?'Grand Total':''); }))]));
+  const grp=function(name,first,gs){ put(name,[[first,'Shipments'].concat(totCols.map(function(c){ return c.en+(c.pct?' (%)':''); }))].concat(gs.map(function(g){ return [g.label,g.count].concat(totCols.map(function(c){ return val(c,g[c.k]); })); }))
+    .concat([['Total',T.count].concat(totCols.map(function(c){ return val(c,T[c.k]); }))])); };
+  if(SR.secs.mon && totCols.length) grp('By month','Month',srGroup(D.rows,function(r){ return (r.sdate||'').slice(0,7); },function(k){ return srMonLabel(k); }));
+  if(SR.secs.buyer && totCols.length) grp('By buyer','Buyer',srGroup(D.rows,function(r){ return String(r.buyer||'—').trim().toUpperCase().replace(/[.\s]+/g,' ').replace(/\bAND\b/g,'&'); },function(k,rs){ return rs[0].buyer||'—'; }));
+  if(SR.secs.prod){ const m={}, ord=[]; D.rows.forEach(function(r){ r.lines.forEach(function(l){ if(!m[l.name]){ m[l.name]={name:l.name,ctn:0,cbm:0,kg:0,usd:0,sale:0,ords:{}}; ord.push(l.name); } const g=m[l.name]; g.ctn+=l.ctn; g.cbm+=l.cbm; g.kg+=l.kg; g.usd+=l.usd; g.sale+=l.sale; g.ords[r.id]=1; }); });
+    put('By product',[['Sl','Product','Shipments','Ctn','CBM','Weight (Kg)','Invoice US$','Sales Tk']].concat(ord.map(function(k){ return m[k]; }).sort(function(a,b){ return b.ctn-a.ctn; }).map(function(g,i){ return [i+1,g.name,Object.keys(g.ords).length,Math.round(g.ctn),+g.cbm.toFixed(2),Math.round(g.kg),+g.usd.toFixed(2),Math.round(g.sale)]; }))); }
+  if(SR.secs.lines){ const aoa=[['Shipment','Buyer','Date','Product','Ctn','Weight (Kg)','US$','Sales Tk']];
+    D.rows.forEach(function(r){ r.lines.forEach(function(l){ aoa.push([r.ref,r.buyer,r.sdate?showDate(r.sdate):'',l.name,Math.round(l.ctn),Math.round(l.kg),r.isExp?+l.usd.toFixed(2):'',Math.round(l.sale)]); }); });
+    put('Shipment products',aoa); }
+  XLSX.writeFile(wb,'Shipment_Report_'+todayISO()+'.xlsx'); audit('export','order','Shipment Report Excel',D.rows.length+' orders'); }
+
 function renderOrderReqPage(){
   ordMigrate();
   if(!DB.products.length) return '<div class="panel"><div class="panel-body">'+emptyState('আগে Product Costing তৈরি করুন।')+'</div></div>';
   const o=ordById(OR_CUR);
+  if(!o && SR_ON) return srPageHTML();
   if(!o) return '<div class="page-toolbar">'+orTabsHTML()+'<div class="tb-row">'+
     '<h3 class="tb-title">'+ctypeLabel(OR_TAB)+' — সংরক্ষিত Order</h3><div class="spacer"></div>'+
+    '<button class="btn btn-accent btn-sm" onclick="srOpen()" title="'+TT('কয়েকটা Order বাছাই করে একসাথে Shipment এর হিসাব','Shipment figures of several orders together')+'">📊 Shipment Report</button>'+
     '<button class="btn btn-primary btn-sm" onclick="ordNew()">+ নতুন Order</button></div></div>'+
     '<div class="panel" style="margin-bottom:14px;"><div class="panel-body"><p class="hint" style="margin:0;">প্রতিটা Order আলাদা করে সেভ থাকে। Order বানানোর সময়ের RM/PM দরই সবসময় ধরা থাকে — পরে Master এ দর বদলালেও Order বদলায় না (চাইলে Order এর ভেতরে “দর মিলিয়ে দেখুন” থেকে বেছে নতুন দর নেওয়া যায়)। <b>Delivered</b> করলে Order নিজে থেকেই Lock হয়ে যায়।</p></div></div>'+
     renderOrdersList();
@@ -22523,6 +22759,7 @@ function hTbl(hd,rows){
 
 /* ---------- CHANGELOG (নতুনটা সবসময় সবার উপরে) ---------- */
 const CHANGELOG=[
+  {v:"20.29",d:"2026-12-27",t:"📊 Shipment Report — কয়েকটা Order একসাথে", li:["Order Requirement এর তালিকায় নতুন বোতাম <b>📊 Shipment Report</b> — কয়েকটা Order বাছাই করে একসাথে হিসাব","সময় বাছাই: এই মাস / গত ৩ মাস / গত ৬ মাস / এ বছর / সব / নিজে তারিখ দিয়ে (Shipment তারিখ = Delivery তারিখ, না থাকলে Order তারিখ); ধরন আর “শুধু Delivered” ছাঁকনি; তালিকা থেকে টিক তুলে যেকোনো Order বাদ","Report এ কী থাকবে নিজে ঠিক করুন — অংশ: Order অনুযায়ী, মাস অনুযায়ী, Product অনুযায়ী, Buyer অনুযায়ী, প্রতিটা Order এর Product তালিকা; কলাম: Ctn, CBM, ওজন, US$, বিক্রি, RM/PM, উৎপাদন খরচ, Forwarding, Freight, মোট খরচ, Gross / Net Profit, Net % সহ ২৩টা","এক চাপে বাছাই: 📦 শুধু Item Qty ও Sales · 🧾 Shipment সারাংশ · 📚 পুরো হিসাব; শিরোনাম বদলানো যায়; বাছাই এই কম্পিউটারে মনে থাকে","নিচে সাথে সাথে Print এর মতো Preview; Print / PDF (ইংরেজিতে, কলাম বেশি হলে আড়াআড়ি পাতা) আর Excel (প্রতিটা অংশ আলাদা Sheet)"]},
   {v:"20.28",d:"2026-12-26",t:"⚙ Settings এখন ট্যাবে সাজানো", li:["Settings এর সব কিছু আর এক পাতায় গাদাগাদি নয় — উপরে ৭টা ট্যাব: 🏢 কোম্পানি · 🖨 Print ও PDF · 🎨 চেহারা ও Menu · 🧮 Costing এর নিয়ম · ☁ Cloud Sync · 💾 Backup ও ডাটা · 🔑 নিরাপত্তা ও License","আগের বড় “কোম্পানির তথ্য” ঘরটা ভেঙে নিজ নিজ ট্যাবে: Print এর বিকল্প → Print ও PDF, Menu → চেহারা ও Menu, Net Profit ও দর বৃদ্ধির সতর্কতা → Costing এর নিয়ম, Auto Logout → নিরাপত্তা","যেসব ট্যাবে সেভ লাগে সেখানে নিজের “সেভ করুন” বোতাম; এক ট্যাবে লিখে অন্য ট্যাবে গেলেও লেখা হারায় না","শেষ যে ট্যাবে ছিলেন সেটা মনে থাকে; Dashboard এর License লিংক সরাসরি নিরাপত্তা ট্যাবে নিয়ে যায়; মোবাইলে ট্যাব পাশে সরিয়ে দেখা যায়"]},
   {v:"20.27",d:"2026-12-26",t:"🧭 কাজের ধারা অনুযায়ী Menu · উপরের Menu bar · 🎨 Cyan Green চেহারা", li:["বাম পাশের Menu এখন কাজের ধারা অনুযায়ী দলে সাজানো: ১. Setup ও Master (Raw Materials, Packing, Suppliers, Machine, Export Setting) → ২. Product ও Costing (FG Product Master, FG Product Costing) → ৩. দরপত্র ও Order → ৪. Budget ও লাভ-ক্ষতি → ৫. Report ও Analysis → Admin; প্রতিটা দলের উপরে ছোট শিরোনাম","নতুন <b>উপরের Menu bar</b> (Top Menu bar): উপরের বারের ▭ বোতাম বা Settings → চেহারা থেকে “উপরে” বাছুন — বাম পাশের Menu সরে গিয়ে উপরে দলভিত্তিক ড্রপডাউন আসে, পাতা পুরো চওড়া হয়","Top Menu bar এ মাউস রাখলে বা ক্লিক করলে ড্রপডাউন খোলে; কী-বোর্ডে ↓ ↑ Enter ও Esc চলে; বাইরে ক্লিক করলে বন্ধ হয়; এই কম্পিউটারে মনে থাকে — মোবাইলে সবসময় আগের মতো","নতুন চেহারা <b>Cyan Green</b> (Settings → চেহারা): Cyan থেকে Green রঙের বোতাম, Menu, Tab ও Top Menu bar — Light ও Dark দুটোতেই; আধুনিক ও ক্লাসিক চেহারা আগের মতোই থাকে, Print / PDF বদলায় না"]},
   {v:"20.26",d:"2026-12-21",t:"📋 Price List — Product বাদ দেওয়ার টিক · পুরো Software Scan", li:["Price List এ প্রতিটা Product এর পাশে টিক — টিক তুলে দিলে সেই Product Print / PDF / Excel এ যাবে না (স্ক্রিনে ঝাপসা ও কাটা দাগ দিয়ে দেখায়)","উপরের টিক দিয়ে সব একসাথে চালু / বন্ধ; কয়টা বাদ আছে লেখা থাকে, “সব চালু করুন” এ এক চাপে ফেরত; বাছাই এই কম্পিউটারে মনে থাকে","টিক দিলে তালিকা আর উপরে লাফিয়ে যায় না, একই জায়গায় থাকে","FG Product মুছলে তার সাথে যুক্ত Costing থাকলে সতর্ক করে, আর ওই Costing এ শেষ দাম ও কার্টনের মাপ বসিয়ে রাখে — কিছু হারায় না","পুরো Software Scan (আসল Data দিয়ে): সব পাতা, 146টা Costing এর সব Tab, সব Print, Order, দরপত্র ও Monthly Budget এর হিসাব মিলিয়ে দেখা হয়েছে — কোনো NaN / ভুল হিসাব / Print এ বাংলা পাওয়া যায়নি"]},
@@ -25575,6 +25812,7 @@ const HELP=[
 
 /* ---------- User Guide engine ---------- */
 const CHANGELOG_EN=[
+  {v:"20.29",d:"2026-12-27",t:"📊 Shipment Report — several orders together", li:["New <b>📊 Shipment Report</b> button in the Order Requirement list — pick several orders and see their figures together","Period: this month / last 3 months / last 6 months / this year / all / custom dates (shipment date = delivery date, or order date if not delivered); type and “delivered only” filters; untick any order to leave it out","Choose what goes in — sections: by order, by month, by product, by buyer, product list of each order; 23 columns including Ctn, CBM, weight, US$, sales, RM/PM, mfg cost, forwarding, freight, total cost, gross / net profit and net %","Quick picks: 📦 Item qty & sales only · 🧾 Shipment summary · 📚 Full figures; editable title; choices remembered on this computer","Live print-style preview; print / PDF in English (landscape when there are many columns) and Excel with one sheet per section"]},
   {v:"20.28",d:"2026-12-26",t:"⚙ Settings now in tabs", li:["Settings are no longer all on one long page — 7 tabs at the top: 🏢 Company · 🖨 Print & PDF · 🎨 Look & menu · 🧮 Costing rules · ☁ Cloud Sync · 💾 Backup & data · 🔑 Security & license","The old big “Company information” box is split into its own tabs: print options → Print & PDF, menu → Look & menu, net profit and rate-rise warnings → Costing rules, auto logout → Security","Tabs that need saving have their own Save button; typing in one tab and moving to another keeps what you typed","The last tab you used is remembered; the License link on the dashboard opens the Security tab directly; on phones the tabs scroll sideways"]},
   {v:"20.27",d:"2026-12-26",t:"🧭 Menu in workflow order · top menu bar · 🎨 Cyan Green look", li:["The left menu is now grouped in workflow order: 1. Setup & masters (raw materials, packing, suppliers, machines, export setting) → 2. Product & costing (FG product master, FG product costing) → 3. Quotation & orders → 4. Budget & P&L → 5. Reports & analysis → Admin, with a small heading above each group","New <b>top menu bar</b>: choose “At the top” with the ▭ button in the top bar or in Settings → Look — the left menu moves to grouped drop-downs at the top and pages get the full width","Drop-downs open on hover or click; keyboard ↓ ↑ Enter and Esc work; a click outside closes them; remembered on this computer — phones always keep the usual menu","New <b>Cyan Green</b> look (Settings → Look): cyan-to-green buttons, menu, tabs and top menu bar, in light and dark; the Modern and Classic looks stay as they were, and print / PDF do not change"]},
   {v:"20.26",d:"2026-12-21",t:"📋 Price List — tick to leave products out · full software scan", li:["A tick beside each product in the Price List — untick to leave it out of print / PDF / Excel (shown faded and struck through on screen)","The header tick turns all on / off; the number left out is shown, with “Turn all on” to undo; the choice is remembered on this computer","Ticking no longer makes the list jump back to the top","Deleting an FG product now warns when costings are linked to it, and keeps their last price and carton size — nothing is lost","Full software scan with real data: all pages, all tabs of 146 costings, every print, orders, quotations and monthly budget totals checked — no NaN, wrong totals or Bangla in prints found"]},
