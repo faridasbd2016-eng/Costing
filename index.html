@@ -1452,6 +1452,7 @@ tr.sel{background:var(--ok-bg) !important;}
 .sr-ck{width:16px; height:16px; cursor:pointer; accent-color:var(--primary-2);}
 tr.sr-off td{opacity:.45;} tr.sr-off td:first-child{opacity:1;}
 .sr-qp{display:flex; gap:6px; flex-wrap:wrap;}
+.rp-warn{background:rgba(245,158,11,.10); border:1px solid rgba(245,158,11,.45); color:var(--text); border-radius:10px; padding:9px 12px; font-size:13px; margin-bottom:10px;}
 .sr-lbl{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--text-dim); margin-bottom:6px;}
 .sr-lbl a{font-weight:600; text-transform:none; letter-spacing:0;}
 .sr-cks{display:flex; flex-direction:column; gap:6px; font-size:13px;} .sr-cks label{display:flex; gap:7px; align-items:center; cursor:pointer;}
@@ -6713,7 +6714,7 @@ function renderFgPage(){ const r=fgRate(); const dims=fgHasDims(FG_TAB), usd=fgH
  '<input type="text" id="fgSearch" placeholder="Search FG products..." oninput="renderFgTable()"></div>'+
  '<div class="spacer"></div>'+
  (dims?('<div style="display:flex;align-items:center;gap:6px;margin-right:6px;white-space:nowrap;"><label style="font-size:12px;color:var(--text-dim);">Container CBM</label><input type="text" id="fgLoadCbm" value="'+money(fgLoadCbm(),2)+'" onchange="setFgLoadCbm(this.value)" title="এই CBM এর কন্টেইনারে কয় কার্টন ধরে তা Loading Ctn কলামে দেখাবে" style="width:72px;text-align:right;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);"></div>'):'')+
- '<button class="btn btn-accent btn-sm" onclick="openFgPriceList()" title="'+lgL('শুধু Product Name, CBM/Ctn, Loading Ctn ও দাম — Buyer কে পাঠানোর মতো তালিকা','Only product name, CBM/Ctn, loading Ctn and price — a list to send to buyers')+'">&#128203; Price List</button>'+
+ (can('fgproducts','pl')?'<button class="btn btn-accent btn-sm" onclick="openFgPriceList()" title="'+lgL('শুধু Product Name, CBM/Ctn, Loading Ctn ও দাম — Buyer কে পাঠানোর মতো তালিকা','Only product name, CBM/Ctn, loading Ctn and price — a list to send to buyers')+'">&#128203; Price List</button>':'')+
  '<button class="btn btn-ghost btn-sm" onclick="exportFgProducts()">&#8681; Excel</button>'+
  '<button class="btn btn-ghost btn-sm" onclick="pdfRun(printFgProducts,\'FG_Products\')">PDF</button>'+
  '<button class="btn btn-ghost btn-sm" onclick="printFgProducts()">&#128424; Print</button>'+
@@ -6771,22 +6772,24 @@ function renderFgTable(){
     return (m.ctype||'export')===FG_TAB && (!q||m.name.toLowerCase().indexOf(q)>-1);});
   const w=document.getElementById('fgTableWrap'); if(!w) return;
   const sorted=list.slice().sort(byName);
+  const P_PR=can('fgproducts','pr'), P_SZ=can('fgproducts','sz'), P_E=can('fgproducts','e'), P_D=can('fgproducts','d');
+  const roPr=P_PR?' data-ro-ok="1"':' readonly tabindex="-1" style="opacity:.7;cursor:not-allowed;"', roSz=P_SZ?'':' readonly tabindex="-1" style="opacity:.7;cursor:not-allowed;"';
   const rows=sorted.map(function(m,idx){ const LS=fgLossInfo(m);
      return '<tr id="tr_fg_'+m.id+'">'+
      '<td><b>'+esc(m.name)+'</b></td>'+
-     '<td class="mid">'+fgUnitSel('fun_'+idx,fgUnit(m),'setFgUnit(\''+m.id+'\',this.value)','min-width:78px;max-width:110px;')+'</td>'+
+     '<td class="mid">'+(P_SZ?fgUnitSel('fun_'+idx,fgUnit(m),'setFgUnit(\''+m.id+'\',this.value)','min-width:78px;max-width:110px;'):esc(fgUnit(m)))+'</td>'+
      (dims?(
-     '<td class="num"><input class="rate-inline" id="fl_'+idx+'" value="'+money(m.ctnL,2)+'" onfocus="this.select()" onchange="setFgInline(\''+m.id+'\',\'ctnL\',this.value)"></td>'+
-     '<td class="num"><input class="rate-inline" id="fw_'+idx+'" value="'+money(m.ctnW,2)+'" onfocus="this.select()" onchange="setFgInline(\''+m.id+'\',\'ctnW\',this.value)"></td>'+
-     '<td class="num"><input class="rate-inline" id="fh_'+idx+'" value="'+money(m.ctnH,2)+'" onfocus="this.select()" onchange="setFgInline(\''+m.id+'\',\'ctnH\',this.value)"></td>'+
+     '<td class="num"><input class="rate-inline" id="fl_'+idx+'" value="'+money(m.ctnL,2)+'" onfocus="this.select()" onchange="setFgInline(\''+m.id+'\',\'ctnL\',this.value)"'+roSz+'></td>'+
+     '<td class="num"><input class="rate-inline" id="fw_'+idx+'" value="'+money(m.ctnW,2)+'" onfocus="this.select()" onchange="setFgInline(\''+m.id+'\',\'ctnW\',this.value)"'+roSz+'></td>'+
+     '<td class="num"><input class="rate-inline" id="fh_'+idx+'" value="'+money(m.ctnH,2)+'" onfocus="this.select()" onchange="setFgInline(\''+m.id+'\',\'ctnH\',this.value)"'+roSz+'></td>'+
      '<td class="num" id="fcbm_'+idx+'">'+money(fgCbm(m),6)+'</td>'+'<td class="num" id="fload_'+idx+'">'+(function(){ if(!(fgCbm(m)>0)) return '—'; const li=fgLoadInfo(m); return money(li.qty,0)+(li.src==='costing'?('<span title="Costing এর Container CBM '+money(li.cbm,0)+' ধরে" style="color:#7FBE96;font-size:10px;margin-left:2px;">✓</span>'):('<span title="এই পণ্যের costing নেই — উপরের Container CBM '+money(li.cbm,0)+' ধরে দেখানো" style="color:#F2B94B;font-size:10px;margin-left:2px;">*</span>')); })()+'</td>'):'')+
-     (usd?('<td class="num"><input class="rate-inline'+(LS.usd&&LS.loss?' fg-loss':'')+'" id="fu_'+idx+'"'+(LS.usd&&LS.loss?' title="'+esc(LS.tip)+'"':'')+' value="'+money(m.sellUsd,2)+'" onfocus="this.select()" onchange="setFgInline(\''+m.id+'\',\'sellUsd\',this.value)"></td>'+
+     (usd?('<td class="num"><input class="rate-inline'+(LS.usd&&LS.loss?' fg-loss':'')+'" id="fu_'+idx+'"'+(LS.usd&&LS.loss?' title="'+esc(LS.tip)+'"':'')+' value="'+money(m.sellUsd,2)+'" onfocus="this.select()" onchange="setFgInline(\''+m.id+'\',\'sellUsd\',this.value)"'+roPr+'></td>'+
            '<td id="fhu_'+idx+'">'+fgHistCell(m,'sellUsd')+'</td>'):'')+
-     '<td class="num"><input class="rate-inline'+(!LS.usd&&LS.loss?' fg-loss':'')+'" id="fb_'+idx+'"'+(!LS.usd&&LS.loss?' title="'+esc(LS.tip)+'"':'')+' value="'+money(m.sellBdt,2)+'" onfocus="this.select()" onchange="setFgInline(\''+m.id+'\',\'sellBdt\',this.value)"></td>'+
+     '<td class="num"><input class="rate-inline'+(!LS.usd&&LS.loss?' fg-loss':'')+'" id="fb_'+idx+'"'+(!LS.usd&&LS.loss?' title="'+esc(LS.tip)+'"':'')+' value="'+money(m.sellBdt,2)+'" onfocus="this.select()" onchange="setFgInline(\''+m.id+'\',\'sellBdt\',this.value)"'+roPr+'></td>'+
      '<td id="fhb_'+idx+'">'+fgHistCell(m,'sellBdt')+'</td>'+
      '<td class="muted" id="fupd_'+idx+'">'+fmtDate(m.updatedAt)+'</td>'+
-     '<td class="mid"><div class="row-actions"><button class="btn btn-sm btn-ghost" onclick="openFgModal(\''+m.id+'\')">Edit</button>'+
-     '<button class="btn btn-sm btn-danger" onclick="deleteFg(\''+m.id+'\')">Del</button></div></td></tr>'; }).join('');
+     '<td class="mid"><div class="row-actions">'+((P_E||P_PR)?'<button class="btn btn-sm btn-ghost"'+(P_E?'':' data-ro-done="1"')+' onclick="openFgModal(\''+m.id+'\')">Edit</button>':'')+
+     (P_D?'<button class="btn btn-sm btn-danger" onclick="deleteFg(\''+m.id+'\')">Del</button>':'')+'</div></td></tr>'; }).join('');
   const emptyMsg = (!sorted.length && !FG_ADDING)
     ? '<tr><td colspan="'+fgColCount()+'" style="text-align:center;color:var(--text-dim);padding:14px;">'+
       (q?('"'+esc(q)+'" নামে কিছু পাওয়া যায়নি।'):'এখনো এই ধরনে কোনো FG Product নেই — নিচে + চেপে যোগ করুন।')+'</td></tr>' : '';
@@ -6828,7 +6831,7 @@ function saveFgDraft(){
   saveDB(); fillDatalists(); renderFgTable(); toast('যোগ হয়েছে');
 }
 function setFgUnit(id,val){
-  if(!need('fgproducts','e','Unit বদলানো')) { renderFgTable(); return; }
+  if(!need('fgproducts','sz','Unit বদলানো')) { renderFgTable(); return; }
   const m=(DB.fgProducts||[]).find(function(x){return x.id===id;}); if(!m) return;
   const v=String(val||'').trim()||'Ctn';
   if(v!==fgUnit(m)) audit('edit','fgproduct',m.name,'Unit: '+fgUnit(m)+' → '+v);
@@ -6861,7 +6864,9 @@ function fgRefreshRow(id){
   gridPrep();
 }
 function setFgInline(id,field,val){
-  if(!need('fgproducts','e','দাম/মাপ বদলানো')) { renderFgTable(); return; }
+  /* v20.30 — দাম বদলাতে শুধু “দাম বদলানো” অনুমতিই যথেষ্ট; মাপের জন্য “কার্টনের মাপ” অনুমতি */
+  if(field==='sellUsd'||field==='sellBdt'){ if(!need('fgproducts','pr','দাম বদলানো')) { renderFgTable(); return; } }
+  else if(!need('fgproducts','sz','কার্টনের মাপ বদলানো')) { renderFgTable(); return; }
   const m=(DB.fgProducts||[]).find(function(x){return x.id===id;}); if(!m) return;
   const old=m[field], nv=n(val);
   if(field==='sellUsd'||field==='sellBdt'){
@@ -6899,20 +6904,31 @@ function openFgModal(id){
   const rr=fgRate();
   const rh=document.getElementById('fgRateHintTxt');
   if(rh) rh.textContent = rr>0 ? ('US$ বসালে ৳ নিজে থেকেই হিসাব হবে (rate ৳'+money(rr,2)+')') : 'Export Setting এ Rate নেই — দুইটাই হাতে বসান';
+  /* v20.30 — অনুমতি অনুযায়ী ঘর খোলা / বন্ধ */
+  try{ const pE=can('fgproducts','e'), pPr=can('fgproducts','pr'), pSz=can('fgproducts','sz');
+    ['fg_name'].forEach(function(i){ const el=document.getElementById(i); if(el) el.readOnly=!pE; });
+    ['fg_unit','fg_l','fg_w','fg_h'].forEach(function(i){ const el=document.getElementById(i); if(el){ el.readOnly=!(pE&&pSz); el.disabled=(el.tagName==='SELECT')&&!(pE&&pSz); } });
+    ['fg_sellUsd','fg_sellBdt'].forEach(function(i){ const el=document.getElementById(i); if(el) el.readOnly=!pPr; }); }catch(e){}
   openModal('fgModal');
 }
 function fgUsdInput(v){ const r=fgRate(); if(r>0) setV('fg_sellBdt', money(n(v)*r,2)); }
 function fgBdtInput(v){ const r=fgRate(); if(r>0) setV('fg_sellUsd', money(n(v)/r,2)); }
 function saveFg(){
   const id=gv('fg_id'); const name=gv('fg_name').trim();
-  if(!need('fgproducts', 'e','FG Product সেভ')) return;
+  const pE=can('fgproducts','e'), pPr=can('fgproducts','pr');
+  if(!pE && !pPr){ need('fgproducts','e','FG Product সেভ'); return; }
   if(!name){ toast('Product Name দিন',true); return; }
   const dup=(DB.fgProducts||[]).find(function(x){return x.id!==id && x.name.trim().toLowerCase()===name.toLowerCase();});
   if(dup){ toast('এই নামে আরেকটা FG Product আগে থেকেই আছে',true); return; }
   const m=(DB.fgProducts||[]).find(function(x){return x.id===id;}); if(!m) return;
   const dims=fgHasDims(m.ctype||'export'), usd=fgHasUsd(m.ctype||'export');
   const priceCh = (usd && n(gv('fg_sellUsd'))!==n(m.sellUsd)) || n(gv('fg_sellBdt'))!==n(m.sellBdt);
-  if(priceCh && !can('fgproducts','pr')){ toast('দাম বদলানোর অনুমতি আপনার নেই',true); return; }
+  if(priceCh && !pPr){ toast('দাম বদলানোর অনুমতি আপনার নেই',true); return; }
+  if(!pE){   /* v20.30 — শুধু দাম বদলানোর অনুমতি: বাকি কিছু না ছুঁয়ে শুধু দাম সেভ */
+    if(!priceCh){ closeModal('fgModal'); return; }
+    fgApplyPrice(m,'sellUsd', usd?n(gv('fg_sellUsd')):0); fgApplyPrice(m,'sellBdt', n(gv('fg_sellBdt')));
+    m.updatedAt=nowISO(); audit('edit','fgproduct',m.name,'দাম বদলানো');
+    saveDB(); closeModal('fgModal'); fillDatalists(); render(); toast('দাম সেভ হয়েছে'); return; }
   m.name=name; m.unit=gv('fg_unit').trim()||fgUnit(m);
   fgApplyPrice(m,'sellUsd', usd?n(gv('fg_sellUsd')):0);
   fgApplyPrice(m,'sellBdt', n(gv('fg_sellBdt')));
@@ -7031,6 +7047,7 @@ function exportFgProducts(){
 let FG_PL_NOZERO=false;
 /* v20.24 — Break-even কলাম চাইলে চালু / বন্ধ (এই কম্পিউটারে মনে রাখে) */
 let FG_PL_BE=(function(){ try{ return localStorage.getItem('amaz_pl_be')==='1'; }catch(e){ return false; } })();
+function fgBeOn(){ return FG_PL_BE && fgCanBe(); }
 function fgPlBe(on){ FG_PL_BE=!!on; try{ localStorage.setItem('amaz_pl_be',on?'1':'0'); }catch(e){} renderFgPriceList(); }
 /* Break-even = পণ্যের Costing এর “Sales / Break-even” (Export এ US$/Ctn, অন্য ধরনে ৳) */
 /* v20.26 — Price List এ কোন Product Print / PDF / Excel এ যাবে না — টিক তুলে বাদ (এই কম্পিউটারে মনে রাখে) */
@@ -7040,7 +7057,7 @@ function fgPlTog(id,on){ if(on) FG_PL_OFF.delete(id); else FG_PL_OFF.add(id); fg
 function fgPlAll(on){ fgPlRows().rows.forEach(function(r){ if(on) FG_PL_OFF.delete(r.m.id); else FG_PL_OFF.add(r.m.id); }); fgPlOffSave(); renderFgPriceList(); }
 function fgPlPrintRows(){ const P=fgPlRows(); P.rows=P.rows.filter(function(r){ return !r.off; }); return P; }
 /* v20.25 — দাম Break-even এর নিচে হলে লাল (লোকসান) */
-function fgLossInfo(m){ const usd=fgHasUsd((m&&m.ctype)||'export'), price=usd?n(m.sellUsd):n(m.sellBdt), be=fgBeOf(m,usd);
+function fgLossInfo(m){ if(!fgCanBe()) return {usd:fgHasUsd((m&&m.ctype)||'export'), price:0, be:0, loss:false, gap:0, tip:''}; const usd=fgHasUsd((m&&m.ctype)||'export'), price=usd?n(m.sellUsd):n(m.sellBdt), be=fgBeOf(m,usd);
   const loss=price>0 && be>0 && be>price+0.004;
   return {usd:usd, price:price, be:be, loss:loss, gap:loss?be-price:0,
     tip:loss?lgL('দাম Break-even এর নিচে — Break-even ','Price is below break-even — break-even ')+money(be,2)+lgL(', প্রতি একক লোকসান ',', loss per unit ')+money(be-price,2):''}; }
@@ -7052,9 +7069,10 @@ function fgPlRows(){
   const pr=function(m){ return usd?n(m.sellUsd):n(m.sellBdt); };
   if(FG_PL_NOZERO) list=list.filter(function(m){ return pr(m)>0; });
   return {dims:dims, usd:usd, q:q, rows:list.map(function(m){ const c=fgCbm(m), li=(dims&&c>0)?fgLoadInfo(m):null;
-    return {m:m, name:m.name||'', unit:fgUnit(m), cbm:c, load:li?li.qty:0, lsrc:li?li.src:'', price:pr(m), be:fgBeOf(m,usd), off:FG_PL_OFF.has(m.id)}; }).map(function(r){ r.loss=r.price>0 && r.be>0 && r.be>r.price+0.004; return r; })};
+    return {m:m, name:m.name||'', unit:fgUnit(m), cbm:c, load:li?li.qty:0, lsrc:li?li.src:'', price:pr(m), be:fgCanBe()?fgBeOf(m,usd):0, off:FG_PL_OFF.has(m.id)}; }).map(function(r){ r.loss=r.price>0 && r.be>0 && r.be>r.price+0.004; return r; })};
 }
-function openFgPriceList(){ renderFgPriceList(); openModal('fgPlModal'); }
+function openFgPriceList(){ if(!need('fgproducts','pl','Price List')) return; renderFgPriceList(); openModal('fgPlModal'); }
+function fgCanBe(){ return can('fgproducts','be') && canTool('money'); }
 function fgPlNoZero(on){ FG_PL_NOZERO=!!on; renderFgPriceList(); }
 function renderFgPriceList(){
   const b=document.getElementById('fgPlBody'); if(!b) return; const P=fgPlRows(), cur=P.usd?'US$':'৳';
@@ -7063,12 +7081,12 @@ function renderFgPriceList(){
     (function(){ const k=P.rows.filter(function(r){ return r.loss; }).length; return k?'<div class="pl-loss-chip">● '+k+lgL(' টি Product এর দাম Break-even এর নিচে (লাল)',' products priced below break-even (red)')+'</div>':''; })()+
     (function(){ const k=P.rows.filter(function(r){ return r.off; }).length; return k?'<div class="pl-off-chip">⊘ '+k+lgL(' টি Print এ যাবে না',' left out of print')+' <a href="#" onclick="fgPlAll(true);return false;">'+lgL('সব চালু করুন','Turn all on')+'</a></div>':''; })()+
     (P.dims?'<div class="muted">'+lgL('Loading Ctn: পণ্যের Costing এর Container ধরে, Costing না থাকলে ','Loading Ctn: by each product\'s costing container, otherwise ')+money(fgLoadCbm(),0)+' CBM</div>':'')+
-    '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-left:auto;"><input type="checkbox" '+(FG_PL_BE?'checked ':'')+'onchange="fgPlBe(this.checked)"> '+lgL('Break-even কলাম দেখান','Show break-even column')+'</label>'+
+    (fgCanBe()?'<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-left:auto;"><input type="checkbox" '+(fgBeOn()?'checked ':'')+'onchange="fgPlBe(this.checked)"> '+lgL('Break-even কলাম দেখান','Show break-even column')+'</label>':'<span style="margin-left:auto;"></span>')+
     '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" '+(FG_PL_NOZERO?'checked ':'')+'onchange="fgPlNoZero(this.checked)"> '+lgL('দাম শূন্য এমন Product বাদ দিন','Hide products with no price')+'</label></div>';
   const allOn=P.rows.length && P.rows.every(function(r){ return !r.off; });
   h+='<div class="hint" style="margin:0 0 6px;">'+lgL('টিক তুলে দিলে সেই Product Print / PDF / Excel এ যাবে না।','Untick a product to leave it out of print / PDF / Excel.')+'</div>';
-  h+='<div class="table-wrap"><table><thead><tr><th class="mid" style="width:40px;"><input type="checkbox" class="pl-ck" '+(allOn?'checked ':'')+'onchange="fgPlAll(this.checked)" title="'+lgL('সব চালু / বন্ধ','All on / off')+'"></th><th class="mid" style="width:44px;">#</th><th>Product Name</th>'+(FG_PL_BE?'<th class="num" title="'+lgL('পণ্যের Costing এর Break-even','Break-even from the product\'s costing')+'">Break-even '+cur+'</th>':'')+(P.dims?'<th class="num">CBM/Ctn</th><th class="num">Loading Ctn</th>':'<th class="mid">Unit</th>')+'<th class="num">'+lgL('আসল দাম ','Actual Price ')+cur+'</th></tr></thead><tbody>'+
-    (P.rows.length?P.rows.map(function(r,i){ return '<tr'+(r.loss||r.off?' class="'+(r.loss?'pl-loss':'')+(r.off?' pl-off':'')+'"':'')+(r.loss?' title="'+esc(lgL('দাম Break-even এর নিচে — প্রতি একক লোকসান ','Price below break-even — loss per unit ')+money(r.be-r.price,2))+'"':'')+'><td class="mid"><input type="checkbox" class="pl-ck" '+(r.off?'':'checked ')+'onchange="fgPlTog(\''+r.m.id+'\',this.checked)"></td><td class="mid muted">'+(i+1)+'</td><td><b>'+esc(r.name)+'</b></td>'+(FG_PL_BE?'<td class="num">'+(r.be>0?money(r.be,2):'<span class="muted" title="'+lgL('এই পণ্যের Costing নেই','No costing for this product')+'">—</span>')+'</td>':'')+
+  h+='<div class="table-wrap"><table><thead><tr><th class="mid" style="width:40px;"><input type="checkbox" class="pl-ck" '+(allOn?'checked ':'')+'onchange="fgPlAll(this.checked)" title="'+lgL('সব চালু / বন্ধ','All on / off')+'"></th><th class="mid" style="width:44px;">#</th><th>Product Name</th>'+(fgBeOn()?'<th class="num" title="'+lgL('পণ্যের Costing এর Break-even','Break-even from the product\'s costing')+'">Break-even '+cur+'</th>':'')+(P.dims?'<th class="num">CBM/Ctn</th><th class="num">Loading Ctn</th>':'<th class="mid">Unit</th>')+'<th class="num">'+lgL('আসল দাম ','Actual Price ')+cur+'</th></tr></thead><tbody>'+
+    (P.rows.length?P.rows.map(function(r,i){ return '<tr'+(r.loss||r.off?' class="'+(r.loss?'pl-loss':'')+(r.off?' pl-off':'')+'"':'')+(r.loss?' title="'+esc(lgL('দাম Break-even এর নিচে — প্রতি একক লোকসান ','Price below break-even — loss per unit ')+money(r.be-r.price,2))+'"':'')+'><td class="mid"><input type="checkbox" class="pl-ck" '+(r.off?'':'checked ')+'onchange="fgPlTog(\''+r.m.id+'\',this.checked)"></td><td class="mid muted">'+(i+1)+'</td><td><b>'+esc(r.name)+'</b></td>'+(fgBeOn()?'<td class="num">'+(r.be>0?money(r.be,2):'<span class="muted" title="'+lgL('এই পণ্যের Costing নেই','No costing for this product')+'">—</span>')+'</td>':'')+
       (P.dims?'<td class="num">'+(r.cbm>0?money(r.cbm,6):'—')+'</td><td class="num">'+(r.load>0?money(r.load,0):'—')+'</td>':'<td class="mid">'+esc(r.unit)+'</td>')+
       '<td class="num"><b>'+(r.price>0?money(r.price,2):'—')+'</b></td></tr>'; }).join('')
       :'<tr><td colspan="7" style="text-align:center;color:var(--text-dim);padding:14px;">'+lgL('কোনো Product নেই','No products')+'</td></tr>')+
@@ -7092,10 +7110,10 @@ function printFgPriceList(){
     '<div style="font-size:14px;font-weight:bold;text-decoration:underline;margin-top:4px;">Product Price List &mdash; '+esc(ctypeLabel(FG_TAB))+'</div>'+
     '<div style="font-size:10.5px;margin-top:2px;">Date: '+fmtDate(nowISO())+' &nbsp;·&nbsp; '+P.rows.length+' Products</div></div>'+
     '<table style="width:100%;border-collapse:collapse;'+S+'font-size:11px;"><thead><tr style="font-weight:bold;border-top:1.5px solid #000;border-bottom:1.5px solid #000;background:#eee;">'+
-    '<td style="'+cl+'text-align:center;width:34px;">Sl</td><td style="'+cl+'">Product Name</td>'+(FG_PL_BE?'<td style="'+cl+R+'">Break-even ('+cur+')</td>':'')+
+    '<td style="'+cl+'text-align:center;width:34px;">Sl</td><td style="'+cl+'">Product Name</td>'+(fgBeOn()?'<td style="'+cl+R+'">Break-even ('+cur+')</td>':'')+
     (P.dims?'<td style="'+cl+R+'">CBM / Ctn</td><td style="'+cl+R+'">Loading Ctn</td>':'<td style="'+cl+'text-align:center;">Unit</td>')+
     '<td style="'+cl+R+'">Price ('+cur+')</td></tr></thead><tbody>'+
-    P.rows.map(function(r,i){ return '<tr style="border-bottom:1px solid #ccc;'+(FG_PL_BE&&r.loss?'color:#C62828;':'')+'"><td style="'+cl+'text-align:center;">'+(i+1)+'</td><td style="'+cl+'">'+esc(r.name)+'</td>'+(FG_PL_BE?'<td style="'+cl+R+'">'+(r.be>0?(P.usd?'$':'')+money(r.be,2):'—')+'</td>':'')+
+    P.rows.map(function(r,i){ return '<tr style="border-bottom:1px solid #ccc;'+(fgBeOn()&&r.loss?'color:#C62828;':'')+'"><td style="'+cl+'text-align:center;">'+(i+1)+'</td><td style="'+cl+'">'+esc(r.name)+'</td>'+(fgBeOn()?'<td style="'+cl+R+'">'+(r.be>0?(P.usd?'$':'')+money(r.be,2):'—')+'</td>':'')+
       (P.dims?'<td style="'+cl+R+'">'+(r.cbm>0?money(r.cbm,6):'—')+'</td><td style="'+cl+R+'">'+(r.load>0?money(r.load,0):'—')+'</td>':'<td style="'+cl+'text-align:center;">'+esc(r.unit)+'</td>')+
       '<td style="'+cl+R+'font-weight:bold;">'+(r.price>0?(P.usd?'$':'')+money(r.price,2):'—')+'</td></tr>'; }).join('')+
     '</tbody></table>'+(P.dims?'<div style="font-size:9.5px;margin-top:5px;">Loading Ctn = cartons per container.</div>':'')+printFooterHTML()+'</div>';
@@ -7103,7 +7121,7 @@ function printFgPriceList(){
 }
 function exportFgPriceList(){
   const P=fgPlPrintRows(); if(!P.rows.length){ toast(lgL('Export করার ডাটা নেই — সব Product এর টিক তোলা','No data to export — every product is unticked'),true); return; }
-  exportSheet(P.rows.map(function(r,i){ const o={Sl:i+1,'Product Name':r.name}; if(FG_PL_BE) o[P.usd?'Break-even (US$)':'Break-even (Tk)']=+n(r.be).toFixed(4);
+  exportSheet(P.rows.map(function(r,i){ const o={Sl:i+1,'Product Name':r.name}; if(fgBeOn()) o[P.usd?'Break-even (US$)':'Break-even (Tk)']=+n(r.be).toFixed(4);
     if(P.dims){ o['CBM / Ctn']=+r.cbm.toFixed(6); o['Loading Ctn']=Math.round(r.load); } else o.Unit=r.unit;
     o[P.usd?'Price (US$)':'Price (Tk)']=r.price; return o; }), 'Price_List_'+FG_TAB);
 }
@@ -12002,7 +12020,7 @@ function ordRateTick(k,on){ if(!ORD_RSEL) return; if(on) ORD_RSEL.k[k]=1; else d
 function ordRateAll(on){ const o=orderPlan(); if(!ORD_RSEL) return; ORD_RSEL.k={}; if(on) ordRateDiffs(o).forEach(function(x){ ORD_RSEL.k[x.kind+':'+x.id]=1; }); ordRateModal(); }
 function ordRateClose(){ ORD_RSEL=null; const m=document.getElementById('ordRateModal'); if(m) m.remove(); }
 function ordRateApplySel(){
-  if(!need('orderreq','e','Order এর দর বদলানো')) return;
+  if(!need('orderreq','rt','Order এর দর বদলানো')) return;
   const o=orderPlan(); if(!o||!o.id||ordIsLocked(o)) return;
   const pick=ordRateDiffs(o).filter(function(x){ return ORD_RSEL&&ORD_RSEL.k[x.kind+':'+x.id]; });
   if(!pick.length){ toast('কোনো Material বাছা হয়নি',true); return; }
@@ -13175,7 +13193,7 @@ function ordNextChallan(){
   return 'DC-'+yr+'-'+String(mx+1).padStart(4,'0');
 }
 function ordDeliverOpen(id){
-  if(!need('orderreq','e','Order Delivered করা')) return;
+  if(!need('orderreq','dl','Order Delivered করা')) return;
   const o=ordById(id); if(!o) return;
   if(!(o.lines||[]).length){ toast('আগে Product ও Qty বসান',true); return; }
   const old=document.getElementById('ordDlvModal'); if(old) old.remove();
@@ -13199,7 +13217,7 @@ function ordDeliverOpen(id){
 }
 function closeOrdDlv(){ const m=document.getElementById('ordDlvModal'); if(m){ m.classList.remove('open'); setTimeout(function(){ if(m&&m.parentNode) m.remove(); },200); } }
 function ordDeliver(id){
-  if(!need('orderreq','e','Order Delivered করা')) return;
+  if(!need('orderreq','dl','Order Delivered করা')) return;
   const o=ordById(id); if(!o) return;
   const g=function(k){ return (((document.getElementById(k)||{}).value)||'').trim(); };
   const dt=toISODate(g('dl_date'))||todayISO(), no=g('dl_no')||ordNextChallan();
@@ -13221,7 +13239,7 @@ function ordDeliver(id){
   saveDB(); closeOrdDlv(); render(); toast('Delivered হয়েছে — এখন "Delivery Challan" Print করতে পারবেন');
 }
 function ordUndeliver(id){
-  if(!need('orderreq','e','Delivery বাতিল')) return;
+  if(!need('orderreq','dl','Delivery বাতিল')) return;
   const o=ordById(id); if(!o) return;
   if(!confirm('Delivery বাতিল করবেন?\n\nOrder আবার চলমান হবে (Lock খুলবে), RM/PM এর দর আগের মতোই থাকবে। Challan No. '+(o.challanNo||'')+' মুছে যাবে।')) return;
   const no=o.challanNo;
@@ -13429,7 +13447,7 @@ let SR=(function(){ let o={}; try{ o=JSON.parse(localStorage.getItem('amaz_shipr
   SR_SECS.forEach(function(c){ if(o.secs[c.k]===undefined) o.secs[c.k]=c.def; });
   return o; })();
 function srSave(){ try{ localStorage.setItem('amaz_shiprpt',JSON.stringify(SR)); }catch(e){} }
-function srOpen(){ if(!need('orderreq','v','Shipment Report')) return; SR_ON=true; OR_CUR=null; render(); window.scrollTo(0,0); }
+function srOpen(){ if(!need('orderreq','sr','Shipment Report')) return; SR_ON=true; OR_CUR=null; render(); window.scrollTo(0,0); }
 function srClose(){ SR_ON=false; render(); window.scrollTo(0,0); }
 /* Shipment তারিখ: Delivery তারিখ, না থাকলে Order তারিখ */
 function srShipISO(o){ return toISODate(o.deliveryDate) || (o.deliveredAt?String(o.deliveredAt).slice(0,10):'') || toISODate(o.date) || String(o.createdAt||'').slice(0,10); }
@@ -13613,10 +13631,10 @@ function renderOrderReqPage(){
   ordMigrate();
   if(!DB.products.length) return '<div class="panel"><div class="panel-body">'+emptyState('আগে Product Costing তৈরি করুন।')+'</div></div>';
   const o=ordById(OR_CUR);
-  if(!o && SR_ON) return srPageHTML();
+  if(!o && SR_ON && can('orderreq','sr')) return srPageHTML();
   if(!o) return '<div class="page-toolbar">'+orTabsHTML()+'<div class="tb-row">'+
     '<h3 class="tb-title">'+ctypeLabel(OR_TAB)+' — সংরক্ষিত Order</h3><div class="spacer"></div>'+
-    '<button class="btn btn-accent btn-sm" onclick="srOpen()" title="'+TT('কয়েকটা Order বাছাই করে একসাথে Shipment এর হিসাব','Shipment figures of several orders together')+'">📊 Shipment Report</button>'+
+    (can('orderreq','sr')?'<button class="btn btn-accent btn-sm" onclick="srOpen()" title="'+TT('কয়েকটা Order বাছাই করে একসাথে Shipment এর হিসাব','Shipment figures of several orders together')+'">📊 Shipment Report</button>':'')+
     '<button class="btn btn-primary btn-sm" onclick="ordNew()">+ নতুন Order</button></div></div>'+
     '<div class="panel" style="margin-bottom:14px;"><div class="panel-body"><p class="hint" style="margin:0;">প্রতিটা Order আলাদা করে সেভ থাকে। Order বানানোর সময়ের RM/PM দরই সবসময় ধরা থাকে — পরে Master এ দর বদলালেও Order বদলায় না (চাইলে Order এর ভেতরে “দর মিলিয়ে দেখুন” থেকে বেছে নতুন দর নেওয়া যায়)। <b>Delivered</b> করলে Order নিজে থেকেই Lock হয়ে যায়।</p></div></div>'+
     renderOrdersList();
@@ -13635,10 +13653,10 @@ function renderOrderForm(o){
    '<button class="btn btn-ghost btn-sm" onclick="ordBack()">&#8592; তালিকায় ফিরুন</button>'+
    '<h3><span class="ctype-badge '+ct+'">'+ctypeLabel(ct)+'</span> &nbsp;'+esc(o.ref||'নতুন Order')+' &nbsp;'+ordBadge(o)+'</h3>'+
    '<div class="spacer"></div>'+
-   (dlv ? '<button class="btn btn-ghost btn-sm" onclick="ordUndeliver(\''+o.id+'\')" title="ভুলে Delivered হলে ফিরিয়ে নিন">↩ Delivery বাতিল</button>'
-    : (lk ? '<button class="btn btn-ghost btn-sm" onclick="ordUnlock(\''+o.id+'\')">🔓 আবার খুলুন</button>'
-          : ordRateBtn(o))+
-      '<button class="btn btn-sm" style="background:#1D4E89;color:#fff;border-color:#1D4E89;" onclick="ordDeliverOpen(\''+o.id+'\')" title="মাল Delivery হয়ে গেলে চাপুন">🚚 Delivered</button>')+
+   (dlv ? (can('orderreq','dl')?'<button class="btn btn-ghost btn-sm" onclick="ordUndeliver(\''+o.id+'\')" title="ভুলে Delivered হলে ফিরিয়ে নিন">↩ Delivery বাতিল</button>':'')
+    : (lk ? (can('orderreq','lk')?'<button class="btn btn-ghost btn-sm" onclick="ordUnlock(\''+o.id+'\')">🔓 আবার খুলুন</button>':'')
+          : (can('orderreq','rt')?ordRateBtn(o):''))+
+      (can('orderreq','dl')?'<button class="btn btn-sm" style="background:#1D4E89;color:#fff;border-color:#1D4E89;" onclick="ordDeliverOpen(\''+o.id+'\')" title="মাল Delivery হয়ে গেলে চাপুন">🚚 Delivered</button>':''))+
    (lk?'':'<button class="btn btn-ghost btn-sm" onclick="orAddAll()">সব Product যোগ</button>')+
    (lk?'':'<button class="btn btn-primary btn-sm" onclick="orAdd()">+ Product যোগ করুন</button>')+
    '<button class="btn btn-ghost btn-sm" onclick="exportOrderReq()" title="Excel">&#8681;</button>'+
@@ -20198,8 +20216,8 @@ const PERM_X={
  products:[{a:'cp',l:'Copy / Template / অন্য Section এ',fb:'a'},{a:'pr',l:'বিক্রয়মূল্য ও Margin বদলানো',fb:'e'},{a:'hi',l:'আগের Version ফেরানো',fb:'e'},{a:'mt',l:'একই পণ্য মেলানো',fb:'e'}],
  rawmaterials:[{a:'rt',l:'দর (Rate) বদলানো',fb:'e'},{a:'im',l:'Excel থেকে Import',fb:'a'}],
  packaging:[{a:'rt',l:'দর (Rate) বদলানো',fb:'e'},{a:'im',l:'Excel থেকে Import',fb:'a'}],
- fgproducts:[{a:'pr',l:'দাম বদলানো',fb:'e'},{a:'im',l:'Excel থেকে Import',fb:'a'}],
- orderreq:[{a:'lk',l:'Order Lock / আবার খোলা',fb:'e'}],
+ fgproducts:[{a:'pr',l:'দাম বদলানো (শুধু দাম — সম্পাদনা ছাড়াও চলে)',fb:'e'},{a:'sz',l:'কার্টনের মাপ ও Unit বদলানো',fb:'e'},{a:'im',l:'Excel থেকে Import',fb:'a'},{a:'pl',l:'Price List দেখা ও Print',fb:'v'},{a:'be',l:'Break-even দেখা (Price List ও লাল দাম)',fb:'v'}],
+ orderreq:[{a:'lk',l:'Order Lock / আবার খোলা',fb:'e'},{a:'dl',l:'Delivered করা / Delivery বাতিল',fb:'e'},{a:'rt',l:'Master এর নতুন দর নেওয়া',fb:'e'},{a:'sr',l:'Shipment Report',fb:'v'}],
  users:[{a:'pw',l:'পাসওয়ার্ড রিসেট',fb:'e'},{a:'pm',l:'User এর আলাদা অনুমতি দেওয়া',fb:'e'}],
  approval:[{a:'ck',l:'যাচাই করা (Checked)',fb:'e'}]
 };
@@ -22612,12 +22630,23 @@ function openRole(id){
   renderRolePerms(ro);
   openModal('roleModal');
 }
+/* v20.30 — Menu এর মতো কাজের ধারা অনুযায়ী দল */
 const ROLE_GROUPS=[
- {l:'Costing', mods:['dashboard','products','approval']},
- {l:'Master (Material, Machine, FG)', mods:['rawmaterials','packaging','suppliers','machines','fgproducts']},
- {l:'বিক্রয় ও Order', mods:['quotation','orderreq','budget','exportset']},
- {l:'Report ও Analysis', mods:['reports','analysis','pnl','pbud']},
- {l:'সিস্টেম', mods:['settings','users','roles','audit','loginhist','recycle']}];
+ {l:'হোম', mods:['dashboard']},
+ {l:'১. Setup ও Master', mods:['rawmaterials','packaging','suppliers','machines','exportset']},
+ {l:'২. Product ও Costing', mods:['fgproducts','products','approval']},
+ {l:'৩. দরপত্র ও Order', mods:['quotation','orderreq']},
+ {l:'৪. Budget ও লাভ-ক্ষতি', mods:['budget','pbud','pnl']},
+ {l:'৫. Report ও Analysis', mods:['reports','analysis']},
+ {l:'Admin', mods:['settings','users','roles','audit','loginhist','recycle']}];
+function rpGrp(gi,on){ const g=ROLE_GROUPS[gi]; if(!g||R_CUR.builtin) return; const P=R_CUR.perms;
+  g.mods.forEach(function(k){ const mm=MODULES.find(function(x){return x.k===k;}); if(!mm) return; if(!P[k]) P[k]={};
+    mm.acts.forEach(function(a){ P[k][a]=on?1:0; }); (PERM_X[k]||[]).forEach(function(x){ P[k][x.a]=on?1:0; }); }); renderRolePerms(false); }
+function rpAllSpecial(on){ if(R_CUR.builtin) return; const P=R_CUR.perms;
+  Object.keys(PERM_X).forEach(function(k){ if(!P[k]) P[k]={}; PERM_X[k].forEach(function(x){ P[k][x.a]=on?1:0; }); if(on){ const mm=MODULES.find(function(m){ return m.k===k; }); if(mm&&mm.acts.indexOf('v')>-1) P[k].v=1; } }); renderRolePerms(false); }
+/* এই Role এর যাদের নিজের আলাদা অনুমতি — Role বদলালে তাদের উপর কাজ করে না */
+function rpCustomUsers(){ if(!R_CUR||!R_CUR.id||R_CUR.__user) return []; return (DB.users||[]).filter(function(u){ return u.roleId===R_CUR.id && u.permMode==='custom'; }); }
+function rpResetUsers(on){ R_CUR.__resetUsers=!!on; renderRolePerms(!!R_CUR.builtin); }
 /* Role এ নতুন সারি এখনো না থাকলে আগের নিয়মে (alias) যা চলত সেটাই দেখাই, যাতে খুললেই সব ঠিক দেখায় */
 function rpFill(P){ MODULES.forEach(function(m){ if(!P[m.k] && m.alias && P[m.alias]){ P[m.k]={}; m.acts.forEach(function(a){ P[m.k][a]=P[m.alias][a]?1:0; }); } }); return P; }
 function rpEff(P,k,a){ const x=P[k]||{}; if(x[a]!==undefined) return !!x[a]; const s=permX(k,a); return s?!!x[s.fb]:false; }
@@ -22659,7 +22688,9 @@ function renderRolePerms(ro){
       return '<th style="width:84px;text-align:center;">'+ACT_LABEL[a]+'<div style="margin-top:3px;">'+(ro?'':ck(all,'rpCol(\''+a+'\',this.checked)'))+'</div></th>'; }).join('')+
     '<th style="width:60px;text-align:center;">সব</th></tr></thead><tbody>';
   ROLE_GROUPS.forEach(function(g){
-    h+='<tr><td colspan="6" style="background:var(--panel-2);font-weight:700;font-size:11.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.03em;">'+esc(g.l)+'</td></tr>';
+    const gAll=g.mods.every(function(k){ const mm=MODULES.find(function(x){return x.k===k;}); if(!mm) return true; return mm.acts.every(function(a){ return P[k]&&P[k][a]; }) && (PERM_X[k]||[]).every(function(x){ return rpEff(P,k,x.a); }); });
+    h+='<tr><td colspan="5" style="background:var(--panel-2);font-weight:700;font-size:11.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.03em;">'+esc(g.l)+'</td>'+
+      '<td style="background:var(--panel-2);text-align:center;">'+(ro?'':ck(gAll,'rpGrp('+ROLE_GROUPS.indexOf(g)+',this.checked)'))+'</td></tr>';
     g.mods.forEach(function(k){
       const m=MODULES.find(function(x){return x.k===k;}); if(!m) return;
       if(!P[k]) P[k]={};
@@ -22675,6 +22706,7 @@ function renderRolePerms(ro){
     });
   });
   h+='</tbody></table>'+
+    (ro?'':'<div style="margin-top:8px;font-size:12.5px;">বিশেষ কাজ: <a href="#" onclick="rpAllSpecial(true);return false;">সব চালু</a> · <a href="#" onclick="rpAllSpecial(false);return false;">সব বন্ধ</a></div>')+
     '<div class="sec-title" style="margin-top:16px;">অন্যান্য অনুমতি</div>'+
     '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px;">'+
     TOOLS.map(function(t){
@@ -22683,6 +22715,12 @@ function renderRolePerms(ro){
       return '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;">'+
         ck(on,'rpTool(\''+t.k+'\',this.checked)')+'<span>'+esc(t.l)+'</span></label>'; }).join('')+'</div>'+
     '<p class="hint" style="margin-top:10px;">কিছু (তৈরি / সম্পাদনা / মোছা) চালু করলে ওই পেজের <b>দেখা</b> নিজে থেকে চালু হয়; <b>দেখা</b> বন্ধ করলে ওই পেজের সব বন্ধ হয়ে যায়। Costing তৈরি বা সম্পাদনার অধিকার আলাদা করে দেওয়া/বন্ধ করা যায় — “FG Product Costing” সারিতে।</p>';
+  /* v20.30 — যাদের নিজের আলাদা অনুমতি, তাদের কথা উপরে জানাই */
+  const cu=rpCustomUsers();
+  if(cu.length) h='<div class="rp-warn">⚠ '+lgL('এই Role এর ','')+cu.length+lgL(' জন User এর নিজের আলাদা অনুমতি আছে',' user(s) in this role have their own permissions')+' (<b>'+cu.map(function(u){ return esc(u.name||u.username); }).join(', ')+'</b>) — '+
+    lgL('এখানে যা বদলাবেন তাদের উপর কাজ করবে না।','changes here do not apply to them.')+
+    (ro||!can('users','pm')?'':'<label style="display:flex;align-items:center;gap:7px;margin-top:6px;cursor:pointer;font-weight:600;"><input type="checkbox" '+(R_CUR.__resetUsers?'checked ':'')+'onchange="rpResetUsers(this.checked)" style="width:16px;height:16px;"> '+
+      lgL('Save করলে ওদেরও এই Role এর অনুমতি দিন (আলাদা অনুমতি বাদ)','On save, give them this role\'s permissions too (drop their own)')+'</label>')+'</div>'+h;
   document.getElementById('rmPerms').innerHTML=h;
   const cp=document.getElementById('rmCopy'); if(cp) cp.style.display=ro?'none':'';
 }
@@ -22703,6 +22741,8 @@ function saveRole(){
   const nm=(document.getElementById('roleName').value||'').trim();
   if(!nm){ toast('Role এর নাম দিন',true); return; }
   R_CUR.name=nm; R_CUR.note=(document.getElementById('roleNote').value||'').trim() || rpSummary(R_CUR);
+  const rst=!!R_CUR.__resetUsers && can('users','pm'); delete R_CUR.__resetUsers;
+  if(rst && R_CUR.id) (DB.users||[]).forEach(function(u){ if(u.roleId===R_CUR.id && u.permMode==='custom'){ delete u.permMode; delete u.perms; u._ts=Date.now(); u.updatedAt=nowISO(); audit('update','user',u.username,'আলাদা অনুমতি বাদ — Role এর অনুমতি'); } });
   if(R_CUR.id){
     const i=DB.roles.findIndex(function(x){return x.id===R_CUR.id;});
     if(i>=0) DB.roles[i]=R_CUR;
@@ -22759,6 +22799,7 @@ function hTbl(hd,rows){
 
 /* ---------- CHANGELOG (নতুনটা সবসময় সবার উপরে) ---------- */
 const CHANGELOG=[
+  {v:"20.30",d:"2026-12-29",t:"🔐 Role এর অনুমতি আরও বিস্তারিত", li:["Role এর অনুমতির তালিকা এখন Menu এর মতো কাজের ধারা অনুযায়ী দলে (Setup → Product ও Costing → দরপত্র ও Order → Budget → Report → Admin); প্রতিটা দলে এক টিকে সব চালু / বন্ধ; নিচে “বিশেষ কাজ: সব চালু / সব বন্ধ”","নতুন বিশেষ কাজ — FG Product Master: দাম বদলানো, কার্টনের মাপ ও Unit বদলানো, Price List দেখা ও Print, Break-even দেখা · Order Requirement: Delivered করা / বাতিল, Master এর নতুন দর নেওয়া, Shipment Report","Bug ঠিক: “দাম বদলানো” অনুমতি একা দিলে আগে কাজ করত না (সাধারণ সম্পাদনাও লাগত) — এখন শুধু এই অনুমতিতেই দামের ঘর খোলে, Edit জানালায় শুধু দাম বদলানো যায়, বাকি ঘর বন্ধ থাকে","কোনো Role এর User এর নিজের আলাদা অনুমতি থাকলে Role জানালার উপরে সতর্কতা দেখায় (Role বদলালে তার উপর কাজ করে না) — টিক দিয়ে Save করলে তাকেও Role এর অনুমতিতে ফেরানো যায়","অনুমতি না থাকলে FG Product Master এর দাম / মাপের ঘর, Edit / Del, Price List, Break-even এবং Order এর Delivered / দর মিলানো / Shipment Report বোতাম নিজে থেকে বন্ধ বা লুকানো"]},
   {v:"20.29",d:"2026-12-27",t:"📊 Shipment Report — কয়েকটা Order একসাথে", li:["Order Requirement এর তালিকায় নতুন বোতাম <b>📊 Shipment Report</b> — কয়েকটা Order বাছাই করে একসাথে হিসাব","সময় বাছাই: এই মাস / গত ৩ মাস / গত ৬ মাস / এ বছর / সব / নিজে তারিখ দিয়ে (Shipment তারিখ = Delivery তারিখ, না থাকলে Order তারিখ); ধরন আর “শুধু Delivered” ছাঁকনি; তালিকা থেকে টিক তুলে যেকোনো Order বাদ","Report এ কী থাকবে নিজে ঠিক করুন — অংশ: Order অনুযায়ী, মাস অনুযায়ী, Product অনুযায়ী, Buyer অনুযায়ী, প্রতিটা Order এর Product তালিকা; কলাম: Ctn, CBM, ওজন, US$, বিক্রি, RM/PM, উৎপাদন খরচ, Forwarding, Freight, মোট খরচ, Gross / Net Profit, Net % সহ ২৩টা","এক চাপে বাছাই: 📦 শুধু Item Qty ও Sales · 🧾 Shipment সারাংশ · 📚 পুরো হিসাব; শিরোনাম বদলানো যায়; বাছাই এই কম্পিউটারে মনে থাকে","নিচে সাথে সাথে Print এর মতো Preview; Print / PDF (ইংরেজিতে, কলাম বেশি হলে আড়াআড়ি পাতা) আর Excel (প্রতিটা অংশ আলাদা Sheet)"]},
   {v:"20.28",d:"2026-12-26",t:"⚙ Settings এখন ট্যাবে সাজানো", li:["Settings এর সব কিছু আর এক পাতায় গাদাগাদি নয় — উপরে ৭টা ট্যাব: 🏢 কোম্পানি · 🖨 Print ও PDF · 🎨 চেহারা ও Menu · 🧮 Costing এর নিয়ম · ☁ Cloud Sync · 💾 Backup ও ডাটা · 🔑 নিরাপত্তা ও License","আগের বড় “কোম্পানির তথ্য” ঘরটা ভেঙে নিজ নিজ ট্যাবে: Print এর বিকল্প → Print ও PDF, Menu → চেহারা ও Menu, Net Profit ও দর বৃদ্ধির সতর্কতা → Costing এর নিয়ম, Auto Logout → নিরাপত্তা","যেসব ট্যাবে সেভ লাগে সেখানে নিজের “সেভ করুন” বোতাম; এক ট্যাবে লিখে অন্য ট্যাবে গেলেও লেখা হারায় না","শেষ যে ট্যাবে ছিলেন সেটা মনে থাকে; Dashboard এর License লিংক সরাসরি নিরাপত্তা ট্যাবে নিয়ে যায়; মোবাইলে ট্যাব পাশে সরিয়ে দেখা যায়"]},
   {v:"20.27",d:"2026-12-26",t:"🧭 কাজের ধারা অনুযায়ী Menu · উপরের Menu bar · 🎨 Cyan Green চেহারা", li:["বাম পাশের Menu এখন কাজের ধারা অনুযায়ী দলে সাজানো: ১. Setup ও Master (Raw Materials, Packing, Suppliers, Machine, Export Setting) → ২. Product ও Costing (FG Product Master, FG Product Costing) → ৩. দরপত্র ও Order → ৪. Budget ও লাভ-ক্ষতি → ৫. Report ও Analysis → Admin; প্রতিটা দলের উপরে ছোট শিরোনাম","নতুন <b>উপরের Menu bar</b> (Top Menu bar): উপরের বারের ▭ বোতাম বা Settings → চেহারা থেকে “উপরে” বাছুন — বাম পাশের Menu সরে গিয়ে উপরে দলভিত্তিক ড্রপডাউন আসে, পাতা পুরো চওড়া হয়","Top Menu bar এ মাউস রাখলে বা ক্লিক করলে ড্রপডাউন খোলে; কী-বোর্ডে ↓ ↑ Enter ও Esc চলে; বাইরে ক্লিক করলে বন্ধ হয়; এই কম্পিউটারে মনে থাকে — মোবাইলে সবসময় আগের মতো","নতুন চেহারা <b>Cyan Green</b> (Settings → চেহারা): Cyan থেকে Green রঙের বোতাম, Menu, Tab ও Top Menu bar — Light ও Dark দুটোতেই; আধুনিক ও ক্লাসিক চেহারা আগের মতোই থাকে, Print / PDF বদলায় না"]},
@@ -25812,6 +25853,7 @@ const HELP=[
 
 /* ---------- User Guide engine ---------- */
 const CHANGELOG_EN=[
+  {v:"20.30",d:"2026-12-29",t:"🔐 More detailed role permissions", li:["Role permissions are grouped in workflow order like the menu (Setup → Product & costing → Quotation & orders → Budget → Reports → Admin); one tick turns a whole group on / off; “Special actions: all on / all off” below","New special actions — FG Product Master: change price, change carton size & unit, view & print Price List, see break-even · Order Requirement: mark delivered / undo, take new master rates, Shipment Report","Bug fixed: “change price” alone did not work before (general edit was also needed) — now it opens the price cells on its own; the Edit window allows only the price, other fields stay locked","When users of a role have their own permissions, the role window warns at the top (role changes do not reach them) — tick it and save to put them back on the role permissions","Without permission, FG Product Master price / size cells, Edit / Del, Price List and break-even, and the order Delivered / rate check / Shipment Report buttons are locked or hidden"]},
   {v:"20.29",d:"2026-12-27",t:"📊 Shipment Report — several orders together", li:["New <b>📊 Shipment Report</b> button in the Order Requirement list — pick several orders and see their figures together","Period: this month / last 3 months / last 6 months / this year / all / custom dates (shipment date = delivery date, or order date if not delivered); type and “delivered only” filters; untick any order to leave it out","Choose what goes in — sections: by order, by month, by product, by buyer, product list of each order; 23 columns including Ctn, CBM, weight, US$, sales, RM/PM, mfg cost, forwarding, freight, total cost, gross / net profit and net %","Quick picks: 📦 Item qty & sales only · 🧾 Shipment summary · 📚 Full figures; editable title; choices remembered on this computer","Live print-style preview; print / PDF in English (landscape when there are many columns) and Excel with one sheet per section"]},
   {v:"20.28",d:"2026-12-26",t:"⚙ Settings now in tabs", li:["Settings are no longer all on one long page — 7 tabs at the top: 🏢 Company · 🖨 Print & PDF · 🎨 Look & menu · 🧮 Costing rules · ☁ Cloud Sync · 💾 Backup & data · 🔑 Security & license","The old big “Company information” box is split into its own tabs: print options → Print & PDF, menu → Look & menu, net profit and rate-rise warnings → Costing rules, auto logout → Security","Tabs that need saving have their own Save button; typing in one tab and moving to another keeps what you typed","The last tab you used is remembered; the License link on the dashboard opens the Security tab directly; on phones the tabs scroll sideways"]},
   {v:"20.27",d:"2026-12-26",t:"🧭 Menu in workflow order · top menu bar · 🎨 Cyan Green look", li:["The left menu is now grouped in workflow order: 1. Setup & masters (raw materials, packing, suppliers, machines, export setting) → 2. Product & costing (FG product master, FG product costing) → 3. Quotation & orders → 4. Budget & P&L → 5. Reports & analysis → Admin, with a small heading above each group","New <b>top menu bar</b>: choose “At the top” with the ▭ button in the top bar or in Settings → Look — the left menu moves to grouped drop-downs at the top and pages get the full width","Drop-downs open on hover or click; keyboard ↓ ↑ Enter and Esc work; a click outside closes them; remembered on this computer — phones always keep the usual menu","New <b>Cyan Green</b> look (Settings → Look): cyan-to-green buttons, menu, tabs and top menu bar, in light and dark; the Modern and Classic looks stay as they were, and print / PDF do not change"]},
@@ -26618,6 +26660,7 @@ function voRelabel(){
   c.querySelectorAll('button[onclick]').forEach(function(b){
     const m=(b.getAttribute('onclick')||'').match(/^\s*(?:closeMixView\(\);\s*)?(open[A-Za-z]+)\('([^']+)'/); if(!m) return;
     const mod=VO_BTN[m[1]]; if(!mod || canE(mod) || !can(mod,'v')) return;
+    if(mod==='fgproducts' && can('fgproducts','pr')) return;
     if(b.classList.contains('pca-btn')) return;   /* আইকন-বোতাম — title এই দেখুন বলা আছে */
     if(!b.hasAttribute('data-vorl')){ b.setAttribute('data-vorl','1'); b.innerHTML='👁 '+(window.LANG==='en'?'View':'দেখুন'); b.title=window.LANG==='en'?'View only':'শুধু দেখা'; }
   });
@@ -26626,6 +26669,7 @@ function voRelabel(){
 function voIsOn(id){
   const d=VO_DEF[id]; if(!d) return false;
   if(id==='roleModal' && window.R_CUR && R_CUR.__user) return !(can('users','pm')||canE('users'));
+  if(id==='fgModal' && can('fgproducts','pr') && !(ME && licBlocks('fgproducts','e'))) return false;   /* v20.30 — শুধু দাম বদলানোর অনুমতি: দামের ঘর খোলা থাকে, বাকিগুলো openFgModal নিজে বন্ধ করে */
   const ex=d.ex?d.ex():(d.fn?!!VO_EXIST[id]:true);
   return !canE(d.m) && (ex || !canA(d.m));
 }
@@ -30819,7 +30863,7 @@ function startApp(){
    ['setMatField',function(a){return [M(a[0]),'e'];}],['setBuyByInline',function(a){return [M(a[0]),'e'];}],['bulkBuyBy',function(a){return [M(a[0]),'e'];}],
    ['applyOne','rawmaterials','e'],['applyAllConv','rawmaterials','e'],['saveConv','rawmaterials','e'],
    ['beFixApply','products','e'],['beFixAutoOn','products','e'],['doCostOrg','products','e'],['addCustomSection','products','a'],
-   ['ordSetStock','orderreq','e'],['ordClearStock','orderreq','e'],['ordRefreshRates','orderreq','e'],['ordRateApplySel','orderreq','e'],['orMeta','orderreq','e'],['orSetProduct','orderreq','e'],
+   ['ordSetStock','orderreq','e'],['ordClearStock','orderreq','e'],['ordRefreshRates','orderreq','e'],['ordRateApplySel','orderreq','rt'],['orMeta','orderreq','e'],['orSetProduct','orderreq','e'],
    ['orAdd','orderreq','a'],['orAddAll','orderreq','a'],['orDel','orderreq','d'],['orClear','orderreq','d'],['orUpd','orderreq','e'],
    ['ordSetTransport','orderreq','e'],['ordSetPaid','orderreq','e'],['ordSetPrev','orderreq','e'],
    ['demSet','orderreq','e'],['demInfoSet','orderreq','e'],['aprCheckToggle','settings','e'],['weeklyEmailSet','settings','e'],['demAdd','orderreq','e'],['demDel','orderreq','e'],['demTitle','orderreq','e'],['demSigSet','orderreq','e'],['demHdr','orderreq','e'],
