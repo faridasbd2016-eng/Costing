@@ -3506,6 +3506,7 @@ function saveDB(){
   clearTimeout(window._stampT);              /* ভারী fingerprint কাজ debounce — প্রতি সেভে নয়, থামলে একবার */
   window._stampT=setTimeout(function(){ try{ if(!SYNC_APPLYING && (supAuto()|fgAuto())) saveDB(); }catch(e){} try{ stampChanges(); updateSyncIndicator(); }catch(e){} try{ syncSoon(); }catch(e){} }, 500);
   try{ migrateOhDiv(DB); }catch(e){}     /* v19.44 — Restore / Sync এ আসা পুরোনো Costing ও নতুন নিয়মে */
+  try{ if(OR_CUR!=='__bud__') dropBudGhost(); }catch(e){}   /* v20.31 */
   let saved=false, freed=false;
   if(window.__NOSAVE) return;
   try{ abTick(); }catch(e){}
@@ -13761,6 +13762,9 @@ function findOrProduct(txt){
   }
   return hit||null;
 }
+/* v20.31 — সারির পুরনো Product মুছে গিয়ে থাকলে, নতুন Product বাছলে সারি নতুন করে আঁকতে হয় */
+function lineNeedsRedraw(before,after){ if(!!before !== !!after) return true;
+  return before!==after && !DB.products.some(function(x){ return x.id===before; }); }
 function orSetProduct(i, txt){
   const o=orderPlan(); if(!o.id||ordIsLocked(o)) return;
   if(!o.lines[i]) return;
@@ -13771,7 +13775,7 @@ function orSetProduct(i, txt){
   const inp=document.getElementById('orp_'+i);
   if(inp) inp.style.borderColor = (String(txt||'').trim() && !hit) ? 'var(--danger)' : '';
   /* সারির গড়ন বদলালে (ফাঁকা ↔ বাছা) তখনই কেবল নতুন করে আঁকি */
-  if(!!before !== !!o.lines[i].prodId) renderOrderReq();
+  if(lineNeedsRedraw(before,o.lines[i].prodId)) renderOrderReq();
   else { orRefresh(); renderOrSummary(orderCalc()); }
 }
 function orAdd(){
@@ -22799,6 +22803,7 @@ function hTbl(hd,rows){
 
 /* ---------- CHANGELOG (নতুনটা সবসময় সবার উপরে) ---------- */
 const CHANGELOG=[
+  {v:"20.31",d:"2026-12-29",t:"🛠 Budget / Projection — “এই Product আর নেই” সমস্যা ঠিক", li:["Budget এ নতুন সারিতে Product বসালে “এই Product আর নেই” আসত — ঠিক হয়েছে","কারণ: হিসাব করার অস্থায়ী তথ্য ভুল করে Save হয়ে থেকে যেত, তাই Budget পুরনো সারি ধরে হিসাব করত। আটকে থাকা তথ্য নিজে থেকেই মুছে যাবে","আগে নেওয়া Budget Print এ পুরনো সংখ্যা থাকতে পারে — একবার মিলিয়ে নিন","মুছে যাওয়া Product এর সারিতে নতুন Product বাছলে সারি সাথে সাথে ঠিক হয়"]},
   {v:"20.30",d:"2026-12-29",t:"🔐 Role এর অনুমতি আরও বিস্তারিত", li:["Role এর অনুমতির তালিকা এখন Menu এর মতো কাজের ধারা অনুযায়ী দলে (Setup → Product ও Costing → দরপত্র ও Order → Budget → Report → Admin); প্রতিটা দলে এক টিকে সব চালু / বন্ধ; নিচে “বিশেষ কাজ: সব চালু / সব বন্ধ”","নতুন বিশেষ কাজ — FG Product Master: দাম বদলানো, কার্টনের মাপ ও Unit বদলানো, Price List দেখা ও Print, Break-even দেখা · Order Requirement: Delivered করা / বাতিল, Master এর নতুন দর নেওয়া, Shipment Report","Bug ঠিক: “দাম বদলানো” অনুমতি একা দিলে আগে কাজ করত না (সাধারণ সম্পাদনাও লাগত) — এখন শুধু এই অনুমতিতেই দামের ঘর খোলে, Edit জানালায় শুধু দাম বদলানো যায়, বাকি ঘর বন্ধ থাকে","কোনো Role এর User এর নিজের আলাদা অনুমতি থাকলে Role জানালার উপরে সতর্কতা দেখায় (Role বদলালে তার উপর কাজ করে না) — টিক দিয়ে Save করলে তাকেও Role এর অনুমতিতে ফেরানো যায়","অনুমতি না থাকলে FG Product Master এর দাম / মাপের ঘর, Edit / Del, Price List, Break-even এবং Order এর Delivered / দর মিলানো / Shipment Report বোতাম নিজে থেকে বন্ধ বা লুকানো"]},
   {v:"20.29",d:"2026-12-27",t:"📊 Shipment Report — কয়েকটা Order একসাথে", li:["Order Requirement এর তালিকায় নতুন বোতাম <b>📊 Shipment Report</b> — কয়েকটা Order বাছাই করে একসাথে হিসাব","সময় বাছাই: এই মাস / গত ৩ মাস / গত ৬ মাস / এ বছর / সব / নিজে তারিখ দিয়ে (Shipment তারিখ = Delivery তারিখ, না থাকলে Order তারিখ); ধরন আর “শুধু Delivered” ছাঁকনি; তালিকা থেকে টিক তুলে যেকোনো Order বাদ","Report এ কী থাকবে নিজে ঠিক করুন — অংশ: Order অনুযায়ী, মাস অনুযায়ী, Product অনুযায়ী, Buyer অনুযায়ী, প্রতিটা Order এর Product তালিকা; কলাম: Ctn, CBM, ওজন, US$, বিক্রি, RM/PM, উৎপাদন খরচ, Forwarding, Freight, মোট খরচ, Gross / Net Profit, Net % সহ ২৩টা","এক চাপে বাছাই: 📦 শুধু Item Qty ও Sales · 🧾 Shipment সারাংশ · 📚 পুরো হিসাব; শিরোনাম বদলানো যায়; বাছাই এই কম্পিউটারে মনে থাকে","নিচে সাথে সাথে Print এর মতো Preview; Print / PDF (ইংরেজিতে, কলাম বেশি হলে আড়াআড়ি পাতা) আর Excel (প্রতিটা অংশ আলাদা Sheet)"]},
   {v:"20.28",d:"2026-12-26",t:"⚙ Settings এখন ট্যাবে সাজানো", li:["Settings এর সব কিছু আর এক পাতায় গাদাগাদি নয় — উপরে ৭টা ট্যাব: 🏢 কোম্পানি · 🖨 Print ও PDF · 🎨 চেহারা ও Menu · 🧮 Costing এর নিয়ম · ☁ Cloud Sync · 💾 Backup ও ডাটা · 🔑 নিরাপত্তা ও License","আগের বড় “কোম্পানির তথ্য” ঘরটা ভেঙে নিজ নিজ ট্যাবে: Print এর বিকল্প → Print ও PDF, Menu → চেহারা ও Menu, Net Profit ও দর বৃদ্ধির সতর্কতা → Costing এর নিয়ম, Auto Logout → নিরাপত্তা","যেসব ট্যাবে সেভ লাগে সেখানে নিজের “সেভ করুন” বোতাম; এক ট্যাবে লিখে অন্য ট্যাবে গেলেও লেখা হারায় না","শেষ যে ট্যাবে ছিলেন সেটা মনে থাকে; Dashboard এর License লিংক সরাসরি নিরাপত্তা ট্যাবে নিয়ে যায়; মোবাইলে ট্যাব পাশে সরিয়ে দেখা যায়"]},
@@ -25853,6 +25858,7 @@ const HELP=[
 
 /* ---------- User Guide engine ---------- */
 const CHANGELOG_EN=[
+  {v:"20.31",d:"2026-12-29",t:"🛠 Budget / Projection — fixed “product no longer exists”", li:["Adding a product on a new Budget row showed “This Product no longer exists” — fixed","Cause: temporary calculation data was saved by mistake, so the Budget kept calculating from old rows. The stuck data is removed automatically","Budget printouts taken earlier may hold old figures — please check them again","Choosing a new product on a row whose product was deleted now updates the row at once"]},
   {v:"20.30",d:"2026-12-29",t:"🔐 More detailed role permissions", li:["Role permissions are grouped in workflow order like the menu (Setup → Product & costing → Quotation & orders → Budget → Reports → Admin); one tick turns a whole group on / off; “Special actions: all on / all off” below","New special actions — FG Product Master: change price, change carton size & unit, view & print Price List, see break-even · Order Requirement: mark delivered / undo, take new master rates, Shipment Report","Bug fixed: “change price” alone did not work before (general edit was also needed) — now it opens the price cells on its own; the Edit window allows only the price, other fields stay locked","When users of a role have their own permissions, the role window warns at the top (role changes do not reach them) — tick it and save to put them back on the role permissions","Without permission, FG Product Master price / size cells, Edit / Del, Price List and break-even, and the order Delivered / rate check / Shipment Report buttons are locked or hidden"]},
   {v:"20.29",d:"2026-12-27",t:"📊 Shipment Report — several orders together", li:["New <b>📊 Shipment Report</b> button in the Order Requirement list — pick several orders and see their figures together","Period: this month / last 3 months / last 6 months / this year / all / custom dates (shipment date = delivery date, or order date if not delivered); type and “delivered only” filters; untick any order to leave it out","Choose what goes in — sections: by order, by month, by product, by buyer, product list of each order; 23 columns including Ctn, CBM, weight, US$, sales, RM/PM, mfg cost, forwarding, freight, total cost, gross / net profit and net %","Quick picks: 📦 Item qty & sales only · 🧾 Shipment summary · 📚 Full figures; editable title; choices remembered on this computer","Live print-style preview; print / PDF in English (landscape when there are many columns) and Excel with one sheet per section"]},
   {v:"20.28",d:"2026-12-26",t:"⚙ Settings now in tabs", li:["Settings are no longer all on one long page — 7 tabs at the top: 🏢 Company · 🖨 Print & PDF · 🎨 Look & menu · 🧮 Costing rules · ☁ Cloud Sync · 💾 Backup & data · 🔑 Security & license","The old big “Company information” box is split into its own tabs: print options → Print & PDF, menu → Look & menu, net profit and rate-rise warnings → Costing rules, auto logout → Security","Tabs that need saving have their own Save button; typing in one tab and moving to another keeps what you typed","The last tab you used is remembered; the License link on the dashboard opens the Security tab directly; on phones the tabs scroll sideways"]},
@@ -28193,7 +28199,7 @@ function budSetProduct(i,txt){
   b.updatedAt=nowISO(); saveDB();
   const inp=document.getElementById('bp_'+i);
   if(inp) inp.style.borderColor=(t && !hit)?'var(--danger)':'';
-  if(!!before !== !!b.lines[i].prodId) renderBudTable(); else budRefresh();
+  if(lineNeedsRedraw(before,b.lines[i].prodId)) renderBudTable(); else budRefresh();
 }
 /* v13.6 — প্রতিটি সারি জানে সে কোন ধারার। পুরনো Budget এ st না থাকলে
    পণ্যের Section দেখে ঠিক করে নেওয়া হয়। */
@@ -28224,16 +28230,25 @@ function budDel(i){ const b=budCurrent(); if(!b) return;
 /* ---------- হিসাব ---------- */
 /* Order Requirement এর orderCalc() কে সাময়িকভাবে এই Budget এর
    লাইনগুলো দিয়ে চালাই — তাই দুই জায়গার সংখ্যা এক থাকে। */
+function dropBudGhost(){
+  const ghost=function(o){ return o && (o.id==='__bud__' || o.rid==='__bud__'); };
+  if(Array.isArray(DB.orders) && DB.orders.some(ghost)) DB.orders=DB.orders.filter(function(o){ return !ghost(o); });
+  if(Array.isArray(DB.recycleBin) && DB.recycleBin.some(ghost)) DB.recycleBin=DB.recycleBin.filter(function(o){ return !ghost(o); });
+  try{ if(BIN_SHADOW.orders) delete BIN_SHADOW.orders.__bud__; }catch(e){}
+}
 function budCalc(){
   const b=budCurrent(); if(!b) return null;
   const fake={ id:'__bud__', ctype:b.ctype||'export', ref:b.name, buyer:'', date:'',
     presetId:b.presetId||'', containers:n(b.containers)||1, lines:b.lines||[],
     status:'draft', snap:null };
-  const savedCur=OR_CUR, savedOrders=DB.orders;
-  DB.orders=(DB.orders||[]).concat([fake]); OR_CUR='__bud__';
+  /* v20.31 — orderCalc() দর স্থির করে saveDB() করত, তাই অস্থায়ী Order টা Save হয়ে থেকে যেত।
+     এখন কিছু Save করে না এমন orderCalc0() ডাকি, আর আগের আটকে থাকা নকল Order সরিয়ে দিই। */
+  dropBudGhost();
+  const savedCur=OR_CUR, savedOrders=DB.orders||[];
+  DB.orders=savedOrders.concat([fake]); OR_CUR='__bud__';
   let d=null;
-  try{ d=orderCalc(); }catch(e){ d=null; }
-  OR_CUR=savedCur; DB.orders=savedOrders;
+  try{ d=orderCalc0(); }catch(e){ d=null; }
+  finally{ OR_CUR=savedCur; DB.orders=savedOrders; }
   if(!d) return null;
   /* খাত ধরে ভাঙা — এখানেই বাজেটের আসল কাজ */
   const cat={ rm:0, pk:0, labor:0, dep:0, otherFoh:0, ho:0, bank:0, risk:0, soh:0, power:{} };
@@ -31171,7 +31186,7 @@ function orPickProd(i,id,fromBlur){
   const o=orderPlan(); if(!o||!o.id||ordIsLocked(o)||!o.lines[i]) return;
   const before=o.lines[i].prodId; o.lines[i].prodId=id||''; o.updatedAt=nowISO(); saveDB();
   const inp=document.getElementById('orp_'+i); if(inp) inp.style.borderColor='';
-  if(!!before!==!!o.lines[i].prodId) renderOrderReq(); else { orRefresh(); renderOrSummary(orderCalc()); }
+  if(lineNeedsRedraw(before,o.lines[i].prodId)) renderOrderReq(); else { orRefresh(); renderOrSummary(orderCalc()); }
   if(id && !fromBlur) setTimeout(function(){ const q=document.getElementById('orq_'+i); if(q){ q.focus(); try{ q.select(); }catch(_){} } },30);
 }
 /* বাছার পরে: Budget */
@@ -31179,7 +31194,7 @@ function budPickProd(i,id,fromBlur){
   const b=budCurrent(); if(!b||!b.lines[i]) return;
   const before=b.lines[i].prodId; b.lines[i].prodId=id||''; b.updatedAt=nowISO(); saveDB();
   const inp=document.getElementById('bp_'+i); if(inp) inp.style.borderColor='';
-  if(!!before!==!!b.lines[i].prodId) renderBudTable(); else budRefresh();
+  if(lineNeedsRedraw(before,b.lines[i].prodId)) renderBudTable(); else budRefresh();
   if(id && !fromBlur) setTimeout(function(){ const q=document.getElementById('bq_'+i); if(q){ q.focus(); try{ q.select(); }catch(_){} } },30);
 }
 /* বাছার পরে: Quotation */
