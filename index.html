@@ -2274,6 +2274,42 @@ html.ui-modern[data-theme="dark"] .pl-tabs button.on{background:var(--grad);bord
 .pl-ord.on{border-color:var(--primary-2);box-shadow:inset 0 0 0 1px var(--primary-2);}
 .pl-kpi.pl-kpi2{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
 .pl-kpi.pl-kpi2 .value{font-size:22px;white-space:nowrap;}
+
+/* ===== v20.32 — table এর উপরের অংশ compact (শুধু বড় screen; Classic look ও print অপরিবর্তিত) ===== */
+@media screen and (min-width:901px){
+html.ui-modern{--topbar-h:54px; --tabs-h:40px;}
+html.ui-modern #topbar#topbar{padding:5px 22px; min-height:54px;}
+html.ui-modern.nav-top #topbar#topbar{--tb-px:22px; --tb-pb:5px;}
+html.ui-modern.nav-top #topbar#topbar #topNav{margin-top:4px;}
+html.ui-modern #topbar#topbar .page-title{font-size:18px; line-height:1.2;}
+html.ui-modern #topbar#topbar .page-sub{font-size:11px; line-height:1.25; margin-top:0;}
+html.ui-modern #content#content{padding:8px 16px 40px;}
+html.ui-modern #content#content .page-toolbar{margin-bottom:8px; padding-bottom:0;}
+html.ui-modern #content#content .sec-tabs{padding:3px;}
+html.ui-modern #content#content .sec-tab{padding:5px 13px;}
+html.ui-modern #content#content .tb-row{padding:5px 10px;}
+html.ui-modern #content#content .tb-row .btn{padding-top:4px; padding-bottom:4px;}
+html.ui-modern #content#content .pl-tbin{padding:5px 10px;}
+html.ui-modern #content#content .pl-nav{margin-bottom:8px;}
+html.ui-modern #content#content .panel{margin-bottom:8px; border-radius:14px;}
+html.ui-modern #content#content .panel-head{padding:6px 14px; min-height:0;}
+html.ui-modern #content#content .panel-head h3{font-size:15px;}
+html.ui-modern #content#content .panel-head .btn{padding-top:4px; padding-bottom:4px;}
+html.ui-modern #content#content .panel-body{padding:8px 14px;}
+html.ui-modern #content#content .panel .hint{margin-top:4px; margin-bottom:4px; line-height:1.35;}
+html.ui-modern #content#content .field-row{gap:10px; margin-bottom:6px;}
+html.ui-modern #content#content .panel-body .field{margin-bottom:4px;}
+html.ui-modern #content#content .field label{margin-bottom:2px; font-size:11.5px;}
+html.ui-modern #content#content .field input:not([type=checkbox]):not([type=radio]), html.ui-modern #content#content .field select{padding-top:5px; padding-bottom:5px; min-height:0;}
+/* Tab আর বোতামের সারি জায়গা থাকলে এক লাইনে */
+html.ui-modern #content#content .page-toolbar{display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
+html.ui-modern #content#content .page-toolbar > .sec-tabs{flex:0 1 auto; max-width:100%; margin:0;}
+html.ui-modern #content#content .page-toolbar > .tb-row{flex:1 1 auto; margin:0; border-radius:14px; border:1px solid var(--border);}
+html.ui-modern #content#content #budProgress > div{margin-top:0!important; padding:4px 12px!important;}
+html.ui-modern #content#content #budProgress > div > div{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;}
+html.ui-modern #content#content #budProgress > div > div:nth-child(2):not(:last-child), html.ui-modern #content#content #budProgress > div > div[style*="flex:1"]{display:block;}
+html.ui-modern #content#content #budProgress div[style*="height:14px"]{height:7px!important; margin:2px 0!important;}
+}
 </style>
 </head>
 <body>
@@ -22803,6 +22839,7 @@ function hTbl(hd,rows){
 
 /* ---------- CHANGELOG (নতুনটা সবসময় সবার উপরে) ---------- */
 const CHANGELOG=[
+  {v:"20.32",d:"2026-12-30",t:"📐 Table এর উপরের অংশ compact · Budget এর amount ঘর ঠিক", li:["Budget / Projection এর “Company budget” অংশের ঘরে একটানা পুরো অঙ্ক লেখা যায় — আগে একটা অঙ্কের পরই থেমে যেত","ঘর খালি করলে হিসাবের অঙ্ক সাথে সাথে ফিরে আসে না, ঘর ছাড়লে বসে","বড় screen এ (Modern ও Cyan Green চেহারা) উপরের বার, Tab, বোতামের সারি ও card গুলো ছোট করা হয়েছে — Table অনেক উপরে উঠেছে","Classic চেহারা, মোবাইল ও Print আগের মতোই আছে"]},
   {v:"20.31",d:"2026-12-29",t:"🛠 Budget / Projection — “এই Product আর নেই” সমস্যা ঠিক", li:["Budget এ নতুন সারিতে Product বসালে “এই Product আর নেই” আসত — ঠিক হয়েছে","কারণ: হিসাব করার অস্থায়ী তথ্য ভুল করে Save হয়ে থেকে যেত, তাই Budget পুরনো সারি ধরে হিসাব করত। আটকে থাকা তথ্য নিজে থেকেই মুছে যাবে","আগে নেওয়া Budget Print এ পুরনো সংখ্যা থাকতে পারে — একবার মিলিয়ে নিন","মুছে যাওয়া Product এর সারিতে নতুন Product বাছলে সারি সাথে সাথে ঠিক হয়"]},
   {v:"20.30",d:"2026-12-29",t:"🔐 Role এর অনুমতি আরও বিস্তারিত", li:["Role এর অনুমতির তালিকা এখন Menu এর মতো কাজের ধারা অনুযায়ী দলে (Setup → Product ও Costing → দরপত্র ও Order → Budget → Report → Admin); প্রতিটা দলে এক টিকে সব চালু / বন্ধ; নিচে “বিশেষ কাজ: সব চালু / সব বন্ধ”","নতুন বিশেষ কাজ — FG Product Master: দাম বদলানো, কার্টনের মাপ ও Unit বদলানো, Price List দেখা ও Print, Break-even দেখা · Order Requirement: Delivered করা / বাতিল, Master এর নতুন দর নেওয়া, Shipment Report","Bug ঠিক: “দাম বদলানো” অনুমতি একা দিলে আগে কাজ করত না (সাধারণ সম্পাদনাও লাগত) — এখন শুধু এই অনুমতিতেই দামের ঘর খোলে, Edit জানালায় শুধু দাম বদলানো যায়, বাকি ঘর বন্ধ থাকে","কোনো Role এর User এর নিজের আলাদা অনুমতি থাকলে Role জানালার উপরে সতর্কতা দেখায় (Role বদলালে তার উপর কাজ করে না) — টিক দিয়ে Save করলে তাকেও Role এর অনুমতিতে ফেরানো যায়","অনুমতি না থাকলে FG Product Master এর দাম / মাপের ঘর, Edit / Del, Price List, Break-even এবং Order এর Delivered / দর মিলানো / Shipment Report বোতাম নিজে থেকে বন্ধ বা লুকানো"]},
   {v:"20.29",d:"2026-12-27",t:"📊 Shipment Report — কয়েকটা Order একসাথে", li:["Order Requirement এর তালিকায় নতুন বোতাম <b>📊 Shipment Report</b> — কয়েকটা Order বাছাই করে একসাথে হিসাব","সময় বাছাই: এই মাস / গত ৩ মাস / গত ৬ মাস / এ বছর / সব / নিজে তারিখ দিয়ে (Shipment তারিখ = Delivery তারিখ, না থাকলে Order তারিখ); ধরন আর “শুধু Delivered” ছাঁকনি; তালিকা থেকে টিক তুলে যেকোনো Order বাদ","Report এ কী থাকবে নিজে ঠিক করুন — অংশ: Order অনুযায়ী, মাস অনুযায়ী, Product অনুযায়ী, Buyer অনুযায়ী, প্রতিটা Order এর Product তালিকা; কলাম: Ctn, CBM, ওজন, US$, বিক্রি, RM/PM, উৎপাদন খরচ, Forwarding, Freight, মোট খরচ, Gross / Net Profit, Net % সহ ২৩টা","এক চাপে বাছাই: 📦 শুধু Item Qty ও Sales · 🧾 Shipment সারাংশ · 📚 পুরো হিসাব; শিরোনাম বদলানো যায়; বাছাই এই কম্পিউটারে মনে থাকে","নিচে সাথে সাথে Print এর মতো Preview; Print / PDF (ইংরেজিতে, কলাম বেশি হলে আড়াআড়ি পাতা) আর Excel (প্রতিটা অংশ আলাদা Sheet)"]},
@@ -25858,6 +25895,7 @@ const HELP=[
 
 /* ---------- User Guide engine ---------- */
 const CHANGELOG_EN=[
+  {v:"20.32",d:"2026-12-30",t:"📐 Compact area above tables · Budget amount boxes fixed", li:["The Company budget boxes in Budget / Projection now accept a full number — earlier typing stopped after one digit","Clearing a box no longer brings the calculated figure back while you are still typing","On large screens (Modern and Cyan Green looks) the top bar, tabs, button rows and cards are smaller, so tables sit much higher","Classic look, mobile and print are unchanged"]},
   {v:"20.31",d:"2026-12-29",t:"🛠 Budget / Projection — fixed “product no longer exists”", li:["Adding a product on a new Budget row showed “This Product no longer exists” — fixed","Cause: temporary calculation data was saved by mistake, so the Budget kept calculating from old rows. The stuck data is removed automatically","Budget printouts taken earlier may hold old figures — please check them again","Choosing a new product on a row whose product was deleted now updates the row at once"]},
   {v:"20.30",d:"2026-12-29",t:"🔐 More detailed role permissions", li:["Role permissions are grouped in workflow order like the menu (Setup → Product & costing → Quotation & orders → Budget → Reports → Admin); one tick turns a whole group on / off; “Special actions: all on / all off” below","New special actions — FG Product Master: change price, change carton size & unit, view & print Price List, see break-even · Order Requirement: mark delivered / undo, take new master rates, Shipment Report","Bug fixed: “change price” alone did not work before (general edit was also needed) — now it opens the price cells on its own; the Edit window allows only the price, other fields stay locked","When users of a role have their own permissions, the role window warns at the top (role changes do not reach them) — tick it and save to put them back on the role permissions","Without permission, FG Product Master price / size cells, Edit / Del, Price List and break-even, and the order Delivered / rate check / Shipment Report buttons are locked or hidden"]},
   {v:"20.29",d:"2026-12-27",t:"📊 Shipment Report — several orders together", li:["New <b>📊 Shipment Report</b> button in the Order Requirement list — pick several orders and see their figures together","Period: this month / last 3 months / last 6 months / this year / all / custom dates (shipment date = delivery date, or order date if not delivered); type and “delivered only” filters; untick any order to leave it out","Choose what goes in — sections: by order, by month, by product, by buyer, product list of each order; 23 columns including Ctn, CBM, weight, US$, sales, RM/PM, mfg cost, forwarding, freight, total cost, gross / net profit and net %","Quick picks: 📦 Item qty & sales only · 🧾 Shipment summary · 📚 Full figures; editable title; choices remembered on this computer","Live print-style preview; print / PDF in English (landscape when there are many columns) and Excel with one sheet per section"]},
@@ -28577,8 +28615,23 @@ function budCoDelExtra(side,i){
   arr.splice(i,1); saveDB(); renderBudCo();
 }
 
+/* v20.32 — লেখার সময় অংশটা নতুন করে আঁকা হয়, তাই কোন ঘরে ছিলেন আর কার্সর কোথায় ছিল তা ফিরিয়ে দিই */
 function renderBudCo(){
   const w=document.getElementById('budCo'); if(!w) return;
+  const a=document.activeElement, id=(a && a!==w && w.contains(a))?a.id:'';
+  let s0=null, s1=null; try{ s0=a.selectionStart; s1=a.selectionEnd; }catch(e){}
+  const typed=(id && a.tagName==='INPUT')?a.value:null;
+  renderBudCoDraw(w);
+  if(!id) return;
+  const el=document.getElementById(id); if(!el || el===document.activeElement) return;
+  /* __kbEd: লেখা চলছে — নাহলে ঘরে ঢোকার সময় পুরো লেখা বাছাই হয়ে পরের অঙ্ক আগেরটা মুছে দেয় */
+  try{
+    /* যা লেখা ছিল তাই থাকে — ঘর খালি করলে সাথে সাথে হিসাবের অঙ্ক বসে যায় না; ঘর ছাড়লে বসে */
+    if(typed!==null && el.value!==typed){ el.value=typed;
+      if(typed==='') el.addEventListener('blur',function(){ setTimeout(function(){ if(document.activeElement!==el) renderBudCo(); },150); },{once:true}); }
+    el.focus({preventScroll:true}); el.__kbEd=true; if(s0!==null) el.setSelectionRange(s0,s1); }catch(e){}
+}
+function renderBudCoDraw(w){
   const k=budCo(); if(!k){ w.innerHTML=''; return; }
   const co=k.co, P=k.pctOf;
   const lbl=function(l){ return '<td style="padding:5px 8px;">'+esc(l)+'</td>'; };
