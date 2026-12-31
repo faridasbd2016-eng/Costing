@@ -4743,7 +4743,7 @@ function dmList(){
 }
 function openDM(){ if(!DM_TAB||DM_TAB==='carton'){ DM_TAB=(DB.packaging||[]).some(function(m){return dmType(m)==='carton';})?'carton':'all'; } renderDM(); openModal('dmModal'); }
 function dmTab(t){ DM_TAB=t; renderDM(); }
-function dmQ(v){ DM_Q=v; renderDM(); const e=document.getElementById('dmQ'); if(e){ e.focus(); e.setSelectionRange(v.length,v.length); } }
+function dmQ(v){ DM_Q=v; searchLater(function(){ searchRedraw('dmQ',renderDM); }); }
 function renderDM(){
   const list=dmList(), car=(DM_TAB==='carton'||DM_TAB==='all'||(DM_TAB!=='none'&&demT(DM_TAB).lay==='carton'));
   const cnt=function(t){ if(t==='all') return (DB.packaging||[]).length; return (DB.packaging||[]).filter(function(m){return dmType(m)===t;}).length; };
@@ -4894,7 +4894,7 @@ function renderSuppliers(){
     '<div class="panel"><div class="panel-body"><div class="table-wrap"><table id="supTbl"><thead><tr><th>#</th><th>Supplier</th><th>ফোন</th><th>ঠিকানা</th><th>নোট</th><th class="num">RM</th><th class="num">PM</th><th></th></tr></thead><tbody>'+
     (rows||'<tr><td colspan="8" class="muted" style="padding:16px;">এখনো কোনো Supplier নেই — Material এ Supplier লিখুন অথবা "+ নতুন Supplier" চাপুন</td></tr>')+'</tbody></table></div></div></div>';
 }
-function supQ(v){ SUP_Q=v; document.getElementById('content').innerHTML=renderSuppliers(); const e=document.getElementById('supQ'); if(e){ e.focus(); e.setSelectionRange(v.length,v.length); } }
+function supQ(v){ SUP_Q=v; searchLater(function(){ searchRedraw('supQ',function(){ document.getElementById('content').innerHTML=renderSuppliers(); }); }); }
 function supToggle(id){ SUP_OPEN=(SUP_OPEN===id?'':id); render(); }
 function supAdd(){
   const nm=(prompt('Supplier এর নাম:','')||'').trim(); if(!nm) return;
@@ -4972,7 +4972,15 @@ function ctnRow(id,f,v){
   document.addEventListener('click',function(){ setTimeout(release,0); },true);
   window.addEventListener('scroll',function(){ if(window.scrollY<=0 && document.querySelector('.typing-held')) release(); },{passive:true});
 })();
-function ctnQ(v){ CTN_Q=v; renderCtn(true); }   /* v20.33 — শুধু সারিগুলো বদলায়, search ঘর ও বাকি অংশ নড়ে না */
+/* v20.34 — লেখা থামলে তবেই তালিকা আঁকি; প্রতি অক্ষরে আঁকলে লেখা আটকে আটকে আসে */
+let _srchT=null;
+function searchLater(fn){ const el=document.activeElement; clearTimeout(_srchT);
+  _srchT=setTimeout(function(){ if(!el || el.isConnected) fn(); },280); }
+/* পুরো অংশ নতুন করে আঁকলে search ঘরে কার্সর আগের জায়গায় ফিরিয়ে দিই */
+function searchRedraw(id,draw){ const a=document.getElementById(id), on=!!a && a===document.activeElement;
+  const s0=on?a.selectionStart:0, s1=on?a.selectionEnd:0; draw();
+  const e=document.getElementById(id); if(on && e){ e.focus({preventScroll:true}); try{ e.setSelectionRange(s0,s1); }catch(_){} } }
+function ctnQ(v){ CTN_Q=v; searchLater(function(){ renderCtn(true); }); }   /* v20.33 — শুধু সারিগুলো বদলায়, search ঘর ও বাকি অংশ নড়ে না */
 /* ---- in-place আপডেট: ঘর বদলালে পুরো টেবিল নতুন করে আঁকি না, তাই Tab / Arrow / Enter ঠিকমতো চলে ---- */
 function ctnCalcCells(m){
   const inf=ctnInfo(m), cur=n(m.unitPrice), diff=inf.ok?(inf.price-cur):0;
@@ -6241,7 +6249,7 @@ function dashCharts(rows){
 /* ================= MACHINE / UTILITY MASTER (v15.9) ================= */
 function renderMCPage(){ return returnBannerHTML()+'<div class="panel"><div class="panel-head">'+
  '<div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'+
- '<input type="text" id="mcSearch" placeholder="Search machines..." oninput="renderMCTable()"></div>'+
+ '<input type="text" id="mcSearch" placeholder="Search machines..." oninput="searchLater(renderMCTable)"></div>'+
  '<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-dim);white-space:nowrap;cursor:pointer;">'+
  '<input type="checkbox" id="mcZeroOnly" onchange="renderMCTable()"> শুধু দর নেই</label><h3 style="flex:1"></h3>'+
  '<button class="btn btn-ghost btn-sm" onclick="exportMachines()">&#8681; Excel</button>'+
@@ -6596,7 +6604,7 @@ function printMachines(){
 }
 function renderRMPage(){ return returnBannerHTML()+'<div class="panel"><div class="panel-head">'+
  '<div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'+
- '<input type="text" id="rmSearch" placeholder="Search materials..." oninput="renderRMTable()"></div>'+
+ '<input type="text" id="rmSearch" placeholder="Search materials..." oninput="searchLater(renderRMTable)"></div>'+
  '<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-dim);white-space:nowrap;cursor:pointer;">'+
  '<input type="checkbox" id="rmZeroOnly" onchange="renderRMTable()"> শুধু Rate নেই</label><h3 style="flex:1"></h3>'+
  '<button class="btn btn-ghost btn-sm" onclick="exportRawMaterials()">&#8681; Excel</button>'+
@@ -6786,7 +6794,7 @@ function fgTabsHTML(){
 function renderFgPage(){ const r=fgRate(); const dims=fgHasDims(FG_TAB), usd=fgHasUsd(FG_TAB);
  return returnBannerHTML()+'<div class="page-toolbar">'+fgTabsHTML()+'<div class="tb-row">'+
  '<div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'+
- '<input type="text" id="fgSearch" placeholder="Search FG products..." oninput="renderFgTable()"></div>'+
+ '<input type="text" id="fgSearch" placeholder="Search FG products..." oninput="searchLater(renderFgTable)"></div>'+
  '<div class="spacer"></div>'+
  (dims?('<div style="display:flex;align-items:center;gap:6px;margin-right:6px;white-space:nowrap;"><label style="font-size:12px;color:var(--text-dim);">Container CBM</label><input type="text" id="fgLoadCbm" value="'+money(fgLoadCbm(),2)+'" onchange="setFgLoadCbm(this.value)" title="এই CBM এর কন্টেইনারে কয় কার্টন ধরে তা Loading Ctn কলামে দেখাবে" style="width:72px;text-align:right;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);"></div>'):'')+
  (can('fgproducts','pl')?'<button class="btn btn-accent btn-sm" onclick="openFgPriceList()" title="'+lgL('শুধু Product Name, CBM/Ctn, Loading Ctn ও দাম — Buyer কে পাঠানোর মতো তালিকা','Only product name, CBM/Ctn, loading Ctn and price — a list to send to buyers')+'">&#128203; Price List</button>':'')+
@@ -7285,7 +7293,7 @@ function migrateFgActualPriceV2(){
 
 function renderPKPage(){ return returnBannerHTML()+'<div class="panel"><div class="panel-head">'+
  '<div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'+
- '<input type="text" id="pkSearch" placeholder="Search packing..." oninput="renderPKTable()"></div>'+
+ '<input type="text" id="pkSearch" placeholder="Search packing..." oninput="searchLater(renderPKTable)"></div>'+
  '<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-dim);white-space:nowrap;cursor:pointer;">'+
  '<input type="checkbox" id="pkZeroOnly" onchange="renderPKTable()"> শুধু Rate নেই</label><h3 style="flex:1"></h3>'+
  '<button class="btn btn-ghost btn-sm" onclick="exportPackaging()">&#8681; Excel</button>'+
@@ -11569,7 +11577,7 @@ function tbMoreTog(){ TB_MORE=!TB_MORE; const t=document.querySelector('#content
   const b=document.querySelector('#content .tb-more'); if(b){ b.innerHTML=TB_MORE?'&#10005; '+TT('কম','Less'):'&#8943; '+TT('আরও','More'); b.setAttribute('aria-expanded',TB_MORE?'true':'false'); } }
 function renderProductsPage(){ return '<div class="page-toolbar pt-prod'+(TB_MORE?' tb-open':'')+(pselCount()>0?' psel-on':'')+'">'+prodTabsHTML()+'<div class="tb-row">'+
  '<div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'+
- '<input type="text" id="prodSearch" placeholder="Search products..." oninput="renderProductsGrid()"></div>'+
+ '<input type="text" id="prodSearch" placeholder="Search products..." oninput="searchLater(renderProductsGrid)"></div>'+
  '<button class="btn btn-ghost btn-sm tb-more" onclick="tbMoreTog()" aria-expanded="'+(TB_MORE?'true':'false')+'">'+(TB_MORE?'&#10005; '+TT('কম','Less'):'&#8943; '+TT('আরও','More'))+'</button>'+
  '<div class="spacer"></div>'+
  reseqBtnHTML()+
@@ -16166,7 +16174,7 @@ function qTotalOf(r){
   try{ return {t:qCalcRows().grand, sym:qSym()}; } finally { QUOTE=prev; }
 }
 function qSetFilt(v){ Q_FILT=v; render(); }
-function qSetSearch(v){ Q_SEARCH=v; const pos=v.length; render(); const e=document.getElementById('qSearch'); if(e){ e.focus(); try{ e.setSelectionRange(pos,pos); }catch(_){} } }
+function qSetSearch(v){ Q_SEARCH=v; searchLater(function(){ searchRedraw('qSearch',render); }); }
 function qBackfillCbm(){      /* পুরনো দরপত্রে CBM ঘর ছিল না — খুললে Costing থেকে বসিয়ে দিই (সেভ না করা পর্যন্ত শুধু স্ক্রিনে) */
   (QUOTE.lines||[]).forEach(function(L){
     if(L.cbm===undefined){ L.cbm=0;
@@ -22877,6 +22885,7 @@ function hTbl(hd,rows){
 
 /* ---------- CHANGELOG (নতুনটা সবসময় সবার উপরে) ---------- */
 const CHANGELOG=[
+  {v:"20.34",d:"2026-12-31",t:"⚡ Search ঘরে লেখা আর আটকায় না", li:["Search এ লেখার সময় অক্ষর দেরিতে আসত — ঠিক হয়েছে","লেখা একটু থামলেই (প্রায় সিকি সেকেন্ড) তালিকা দেখায়","Material, Packing, Machine, FG Product, Costing, Supplier, Quotation ও Carton দাম — সব Search এ"]},
   {v:"20.33",d:"2026-12-31",t:"🔍 Search ঘরে লেখার সময় screen আর লাফায় না", li:["নিচে scroll করা অবস্থায় Search এ লিখলে পাতা হঠাৎ উপরে লাফ দিত — ঠিক হয়েছে","Carton দাম এর Search এ প্রতি অক্ষরে পুরো জানালা নতুন করে আঁকা হতো — এখন শুধু তালিকা বদলায়","scrollbar আসা-যাওয়ায় পাতা ডানে-বামে সরে না"]},
   {v:"20.32",d:"2026-12-30",t:"📐 Table এর উপরের অংশ compact · Budget এর amount ঘর ঠিক", li:["Budget / Projection এর “Company budget” অংশের ঘরে একটানা পুরো অঙ্ক লেখা যায় — আগে একটা অঙ্কের পরই থেমে যেত","ঘর খালি করলে হিসাবের অঙ্ক সাথে সাথে ফিরে আসে না, ঘর ছাড়লে বসে","বড় screen এ (Modern ও Cyan Green চেহারা) উপরের বার, Tab, বোতামের সারি ও card গুলো ছোট করা হয়েছে — Table অনেক উপরে উঠেছে","Classic চেহারা, মোবাইল ও Print আগের মতোই আছে"]},
   {v:"20.31",d:"2026-12-29",t:"🛠 Budget / Projection — “এই Product আর নেই” সমস্যা ঠিক", li:["Budget এ নতুন সারিতে Product বসালে “এই Product আর নেই” আসত — ঠিক হয়েছে","কারণ: হিসাব করার অস্থায়ী তথ্য ভুল করে Save হয়ে থেকে যেত, তাই Budget পুরনো সারি ধরে হিসাব করত। আটকে থাকা তথ্য নিজে থেকেই মুছে যাবে","আগে নেওয়া Budget Print এ পুরনো সংখ্যা থাকতে পারে — একবার মিলিয়ে নিন","মুছে যাওয়া Product এর সারিতে নতুন Product বাছলে সারি সাথে সাথে ঠিক হয়"]},
@@ -25934,6 +25943,7 @@ const HELP=[
 
 /* ---------- User Guide engine ---------- */
 const CHANGELOG_EN=[
+  {v:"20.34",d:"2026-12-31",t:"⚡ Search typing no longer lags", li:["Letters appeared late while typing in search — fixed","The list updates as soon as you pause (about a quarter of a second)","Applies to Material, Packing, Machine, FG Product, Costing, Supplier, Quotation and Carton rate search"]},
   {v:"20.33",d:"2026-12-31",t:"🔍 No more screen jumping while typing in search", li:["Typing in a search box while scrolled down made the page jump to the top — fixed","Carton rate search redrew the whole window on every letter — now only the list changes","The page no longer shifts sideways when the scrollbar appears or disappears"]},
   {v:"20.32",d:"2026-12-30",t:"📐 Compact area above tables · Budget amount boxes fixed", li:["The Company budget boxes in Budget / Projection now accept a full number — earlier typing stopped after one digit","Clearing a box no longer brings the calculated figure back while you are still typing","On large screens (Modern and Cyan Green looks) the top bar, tabs, button rows and cards are smaller, so tables sit much higher","Classic look, mobile and print are unchanged"]},
   {v:"20.31",d:"2026-12-29",t:"🛠 Budget / Projection — fixed “product no longer exists”", li:["Adding a product on a new Budget row showed “This Product no longer exists” — fixed","Cause: temporary calculation data was saved by mistake, so the Budget kept calculating from old rows. The stuck data is removed automatically","Budget printouts taken earlier may hold old figures — please check them again","Choosing a new product on a row whose product was deleted now updates the row at once"]},
