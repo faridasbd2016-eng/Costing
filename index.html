@@ -2275,6 +2275,9 @@ html.ui-modern[data-theme="dark"] .pl-tabs button.on{background:var(--grad);bord
 .pl-kpi.pl-kpi2{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
 .pl-kpi.pl-kpi2 .value{font-size:22px;white-space:nowrap;}
 
+/* v20.33 — scrollbar আসা-যাওয়ায় পাতা ডানে-বামে সরে না; লেখার সময় রঙের transition বন্ধ */
+@media screen and (min-width:901px){ html{scrollbar-gutter:stable;} }
+.typing-hold, .typing-hold *{transition:none !important;}
 /* ===== v20.32 — table এর উপরের অংশ compact (শুধু বড় screen; Classic look ও print অপরিবর্তিত) ===== */
 @media screen and (min-width:901px){
 html.ui-modern{--topbar-h:54px; --tabs-h:40px;}
@@ -4936,7 +4939,40 @@ function ctnRow(id,f,v){
   else { m[f]=v; }
   m.updatedAt=nowISO(); if(ctnCfg().auto) ctnApplyOne(m); saveDB(); ctnUpdRow(id); ctnSum();
 }
-function ctnQ(v){ CTN_Q=v; renderCtn(); const e=document.getElementById('ctnQ'); if(e){ e.focus(); e.setSelectionRange(v.length,v.length); } }
+/* ===== v20.33 — search ঘরে লেখার সময় পাতা / জানালা লাফায় না ===== */
+(function(){
+  function isSearch(t){ return t && t.tagName==='INPUT' && (t.type==='search' || /search|খুঁজ/i.test(t.placeholder||'')); }
+  function boxOf(t){ return t.closest('.modal') || document.getElementById('content'); }
+  document.addEventListener('input',function(e){
+    const t=e.target; if(!isSearch(t)) return;
+    const box=boxOf(t); if(!box) return;
+    box.style.minHeight=Math.max(box.offsetHeight, parseFloat(box.style.minHeight)||0)+'px';   /* তালিকা ছোট হলেও উচ্চতা একই থাকে */
+    box.classList.add('typing-hold');
+    if(box.id==='content') listTop(t);
+  },true);
+  /* নিচে scroll করা অবস্থায় search করলে তালিকার শুরুতে যাই — search ঘর যেখানে ছিল সেখানেই থাকে */
+  function listTop(t){
+    const y=window.scrollY; if(y<=0) return;
+    let el=t; while(el && el!==document.body && getComputedStyle(el).position!=='sticky') el=el.parentElement;
+    if(!el || el===document.body) return;                    /* ঘরটা আটকানো (sticky) না হলে কিছু করি না */
+    const y0=t.getBoundingClientRect().top; let lo=0, hi=Math.round(y);
+    while(lo<hi){ const m=(lo+hi)>>1; window.scrollTo({top:m,behavior:'instant'}); if(Math.abs(t.getBoundingClientRect().top-y0)<0.6) hi=m; else lo=m+1; }
+    window.scrollTo({top:lo,behavior:'instant'});
+  }
+  /* অন্য কোথাও click করলে ধরে রাখা উচ্চতা ছাড়ি — যতটুকু ছাড়লে চোখের সামনের অংশ নড়বে না */
+  function release(){
+    if(isSearch(document.activeElement)) return;
+    [].forEach.call(document.querySelectorAll('.typing-hold'),function(box){
+      let need=0; if(box.id==='content' && window.scrollY>0) need=window.scrollY+window.innerHeight-(box.getBoundingClientRect().top+window.scrollY);
+      box.style.minHeight=need>0?need+'px':''; box.classList.remove('typing-hold');
+      if(need>0) box.classList.add('typing-held');
+    });
+    if(window.scrollY<=0) [].forEach.call(document.querySelectorAll('.typing-held'),function(x){ x.style.minHeight=''; x.classList.remove('typing-held'); });
+  }
+  document.addEventListener('click',function(){ setTimeout(release,0); },true);
+  window.addEventListener('scroll',function(){ if(window.scrollY<=0 && document.querySelector('.typing-held')) release(); },{passive:true});
+})();
+function ctnQ(v){ CTN_Q=v; renderCtn(true); }   /* v20.33 — শুধু সারিগুলো বদলায়, search ঘর ও বাকি অংশ নড়ে না */
 /* ---- in-place আপডেট: ঘর বদলালে পুরো টেবিল নতুন করে আঁকি না, তাই Tab / Arrow / Enter ঠিকমতো চলে ---- */
 function ctnCalcCells(m){
   const inf=ctnInfo(m), cur=n(m.unitPrice), diff=inf.ok?(inf.price-cur):0;
@@ -4977,7 +5013,7 @@ function kgNav(e,el,root){
   t.focus(); if(t.select && t.tagName==='INPUT' && t.type!=='checkbox') try{ t.select(); }catch(x){}
 }
 function ctnKey(e,el){ kgNav(e,el,document.getElementById('ctnBody')); }
-function renderCtn(){
+function renderCtn(onlyRows){
   const c=ctnCfg(), list=ctnList();
   const F=function(k,lbl,w,r){ return '<div class="field" style="min-width:'+(w||110)+'px;"><label>'+lbl+'</label><input type="number" step="any" class="gk" data-r="-1" data-c="'+r+'" value="'+c[k]+'" onfocus="this.select()" onkeydown="ctnTop(event,this)" onchange="ctnSet(\''+k+'\',this.value)"></div>'; };
   const G=function(key,lbl){ const g=c.g[key]; return '<tr><td>'+lbl+'</td><td><input class="rate-inline" style="width:70px" type="number" value="'+g[0]+'" onchange="ctnGsm(\''+key+'\',0,this.value)"></td>'+
@@ -4993,6 +5029,8 @@ function renderCtn(){
       '<td class="num cp"><b>'+cc.price+'</b></td><td class="num cc">'+cc.cur+'</td>'+
       '<td class="num cd" style="color:'+cc.col+'">'+cc.diff+'</td>'+
       '<td style="text-align:center"><input type="checkbox" class="gk" data-r="'+i+'" data-c="6" onkeydown="ctnKey(event,this)" '+(on?'checked ':'')+'onchange="ctnRow(\''+m.id+'\',\'ctnAuto\',this.checked)" title="টিক থাকলে Rate নিজে থেকে বদলাবে"></td></tr>'; }).join('');
+  if(onlyRows){ const tb=document.querySelector('#ctnBody .table-wrap tbody');
+    if(tb){ tb.innerHTML=rows||'<tr><td colspan="12" class="muted" style="padding:14px;">কোনো Carton পাওয়া যায়নি</td></tr>'; ctnFoot(); ctnSum(); return; } }
   document.getElementById('ctnBody').innerHTML=
     '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px;">'+
       F('bangla','Liner — Bangla (৳/Kg)',110,0)+F('tanbin','Liner — Tanbin (৳/Kg)',110,1)+F('media','Media (৳/Kg)',110,2)+
@@ -22839,6 +22877,7 @@ function hTbl(hd,rows){
 
 /* ---------- CHANGELOG (নতুনটা সবসময় সবার উপরে) ---------- */
 const CHANGELOG=[
+  {v:"20.33",d:"2026-12-31",t:"🔍 Search ঘরে লেখার সময় screen আর লাফায় না", li:["নিচে scroll করা অবস্থায় Search এ লিখলে পাতা হঠাৎ উপরে লাফ দিত — ঠিক হয়েছে","Carton দাম এর Search এ প্রতি অক্ষরে পুরো জানালা নতুন করে আঁকা হতো — এখন শুধু তালিকা বদলায়","scrollbar আসা-যাওয়ায় পাতা ডানে-বামে সরে না"]},
   {v:"20.32",d:"2026-12-30",t:"📐 Table এর উপরের অংশ compact · Budget এর amount ঘর ঠিক", li:["Budget / Projection এর “Company budget” অংশের ঘরে একটানা পুরো অঙ্ক লেখা যায় — আগে একটা অঙ্কের পরই থেমে যেত","ঘর খালি করলে হিসাবের অঙ্ক সাথে সাথে ফিরে আসে না, ঘর ছাড়লে বসে","বড় screen এ (Modern ও Cyan Green চেহারা) উপরের বার, Tab, বোতামের সারি ও card গুলো ছোট করা হয়েছে — Table অনেক উপরে উঠেছে","Classic চেহারা, মোবাইল ও Print আগের মতোই আছে"]},
   {v:"20.31",d:"2026-12-29",t:"🛠 Budget / Projection — “এই Product আর নেই” সমস্যা ঠিক", li:["Budget এ নতুন সারিতে Product বসালে “এই Product আর নেই” আসত — ঠিক হয়েছে","কারণ: হিসাব করার অস্থায়ী তথ্য ভুল করে Save হয়ে থেকে যেত, তাই Budget পুরনো সারি ধরে হিসাব করত। আটকে থাকা তথ্য নিজে থেকেই মুছে যাবে","আগে নেওয়া Budget Print এ পুরনো সংখ্যা থাকতে পারে — একবার মিলিয়ে নিন","মুছে যাওয়া Product এর সারিতে নতুন Product বাছলে সারি সাথে সাথে ঠিক হয়"]},
   {v:"20.30",d:"2026-12-29",t:"🔐 Role এর অনুমতি আরও বিস্তারিত", li:["Role এর অনুমতির তালিকা এখন Menu এর মতো কাজের ধারা অনুযায়ী দলে (Setup → Product ও Costing → দরপত্র ও Order → Budget → Report → Admin); প্রতিটা দলে এক টিকে সব চালু / বন্ধ; নিচে “বিশেষ কাজ: সব চালু / সব বন্ধ”","নতুন বিশেষ কাজ — FG Product Master: দাম বদলানো, কার্টনের মাপ ও Unit বদলানো, Price List দেখা ও Print, Break-even দেখা · Order Requirement: Delivered করা / বাতিল, Master এর নতুন দর নেওয়া, Shipment Report","Bug ঠিক: “দাম বদলানো” অনুমতি একা দিলে আগে কাজ করত না (সাধারণ সম্পাদনাও লাগত) — এখন শুধু এই অনুমতিতেই দামের ঘর খোলে, Edit জানালায় শুধু দাম বদলানো যায়, বাকি ঘর বন্ধ থাকে","কোনো Role এর User এর নিজের আলাদা অনুমতি থাকলে Role জানালার উপরে সতর্কতা দেখায় (Role বদলালে তার উপর কাজ করে না) — টিক দিয়ে Save করলে তাকেও Role এর অনুমতিতে ফেরানো যায়","অনুমতি না থাকলে FG Product Master এর দাম / মাপের ঘর, Edit / Del, Price List, Break-even এবং Order এর Delivered / দর মিলানো / Shipment Report বোতাম নিজে থেকে বন্ধ বা লুকানো"]},
@@ -25895,6 +25934,7 @@ const HELP=[
 
 /* ---------- User Guide engine ---------- */
 const CHANGELOG_EN=[
+  {v:"20.33",d:"2026-12-31",t:"🔍 No more screen jumping while typing in search", li:["Typing in a search box while scrolled down made the page jump to the top — fixed","Carton rate search redrew the whole window on every letter — now only the list changes","The page no longer shifts sideways when the scrollbar appears or disappears"]},
   {v:"20.32",d:"2026-12-30",t:"📐 Compact area above tables · Budget amount boxes fixed", li:["The Company budget boxes in Budget / Projection now accept a full number — earlier typing stopped after one digit","Clearing a box no longer brings the calculated figure back while you are still typing","On large screens (Modern and Cyan Green looks) the top bar, tabs, button rows and cards are smaller, so tables sit much higher","Classic look, mobile and print are unchanged"]},
   {v:"20.31",d:"2026-12-29",t:"🛠 Budget / Projection — fixed “product no longer exists”", li:["Adding a product on a new Budget row showed “This Product no longer exists” — fixed","Cause: temporary calculation data was saved by mistake, so the Budget kept calculating from old rows. The stuck data is removed automatically","Budget printouts taken earlier may hold old figures — please check them again","Choosing a new product on a row whose product was deleted now updates the row at once"]},
   {v:"20.30",d:"2026-12-29",t:"🔐 More detailed role permissions", li:["Role permissions are grouped in workflow order like the menu (Setup → Product & costing → Quotation & orders → Budget → Reports → Admin); one tick turns a whole group on / off; “Special actions: all on / all off” below","New special actions — FG Product Master: change price, change carton size & unit, view & print Price List, see break-even · Order Requirement: mark delivered / undo, take new master rates, Shipment Report","Bug fixed: “change price” alone did not work before (general edit was also needed) — now it opens the price cells on its own; the Edit window allows only the price, other fields stay locked","When users of a role have their own permissions, the role window warns at the top (role changes do not reach them) — tick it and save to put them back on the role permissions","Without permission, FG Product Master price / size cells, Edit / Del, Price List and break-even, and the order Delivered / rate check / Shipment Report buttons are locked or hidden"]},
